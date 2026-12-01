@@ -1,0 +1,27 @@
+{
+  "durationSeconds": 60,
+  "aspectRatio": "16:9",
+  "variants": {
+    "desktop": {
+      "frameCount": 1440,
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "startNumber": 1,
+      "urlPattern": "/nutrielan/frames/desktop/frame_{index:04d}.webp",
+      "totalBytes": 59226458
+    },
+    "mobile": {
+      "frameCount": 720,
+      "width": 640,
+      "height": 360,
+      "fps": 12,
+      "startNumber": 1,
+      "urlPattern": "/nutrielan/frames/mobile/frame_{index:04d}.webp",
+      "totalBytes": 11207050
+    }
+  },
+  "poster": "/nutrielan/poster.webp",
+  "endStill": "/nutrielan/end.webp",
+  "indexing": "File indices are one-based. index = round(progress * (frameCount - 1)) + 1."
+}
