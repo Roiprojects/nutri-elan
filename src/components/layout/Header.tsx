@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from './Logo';
 import { useCart } from '../../context/CartContext';
+import { useWishlist } from '../../context/WishlistContext';
 import { PRODUCTS } from '../../data/products';
 import {
   Search,
@@ -21,6 +22,7 @@ import {
   HelpCircle,
   Plus,
   Check,
+  Heart,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -67,6 +69,7 @@ const QUICK_PAGES = [
 export const Header: React.FC<HeaderProps> = () => {
   const router = useRouter();
   const { totalItems, setIsCartOpen, addToCart } = useCart();
+  const { count: wishlistCount } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -329,7 +332,7 @@ export const Header: React.FC<HeaderProps> = () => {
               </div>
             </nav>
 
-            {/* Right: Command Search Pill + Royal Cobalt Bag Pill + Mobile Menu */}
+            {/* Right: Command Search Pill + Wishlist Heart + Royal Cobalt Bag Pill + Mobile Menu */}
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
@@ -342,6 +345,23 @@ export const Header: React.FC<HeaderProps> = () => {
                   ⌘K
                 </span>
               </button>
+
+              <Link
+                href="/wishlist"
+                aria-label={`Open wishlist, ${wishlistCount} saved items`}
+                className="relative hidden sm:flex w-9 h-9 rounded-full bg-[#EEF6FC] hover:bg-[#0C458F] hover:text-white text-[#0C458F] items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0C458F]"
+              >
+                <Heart
+                  className={`w-4 h-4 stroke-[2.2] ${
+                    wishlistCount > 0 ? 'fill-[#E5484D] text-[#E5484D]' : ''
+                  }`}
+                />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#E5484D] text-white font-mono text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
 
               <motion.button
                 type="button"

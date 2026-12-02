@@ -116,13 +116,13 @@ export const TiffinBoxBuilder: React.FC = () => {
     if (totalPacks === 0) return;
     PRODUCTS.forEach((p) => {
       const qty = counts[p.id] || 0;
-      if (qty > 0) addToCart(p, qty);
+      if (qty > 0) addToCart(p, qty, { silent: true });
     });
     setAddedFeedback(true);
     setTimeout(() => {
       setAddedFeedback(false);
       setIsCartOpen(true);
-    }, 550);
+    }, 450);
   };
 
   const cardBgTints = [

@@ -5,9 +5,19 @@ export interface CartItem {
   quantity: number;
 }
 
+export interface CartToastItem {
+  id: number;
+  product: Product;
+  quantityAdded: number;
+}
+
 export interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    options?: { openDrawer?: boolean; silent?: boolean }
+  ) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -15,4 +25,6 @@ export interface CartContextType {
   subtotal: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
+  activeToast: CartToastItem | null;
+  dismissToast: () => void;
 }

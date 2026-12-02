@@ -19,7 +19,7 @@ export const FloatingActions: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-30 flex flex-col items-end gap-2.5 pointer-events-none">
+    <div className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-30 flex flex-col items-end gap-2.5 pointer-events-none">
       {/* Smooth Back-to-Top Glass Pill */}
       <AnimatePresence>
         {showTop && (

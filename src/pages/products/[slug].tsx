@@ -12,6 +12,7 @@ import { ProductCard } from '../../components/products/ProductCard';
 import { PRODUCTS, getProductBySlug } from '../../data/products';
 import { Product } from '../../types/product';
 import { useCart } from '../../context/CartContext';
+import { useWishlist } from '../../context/WishlistContext';
 import {
   Star,
   ShoppingBag,
@@ -26,6 +27,7 @@ import {
   Check,
   Zap,
   AlertCircle,
+  Heart,
 } from 'lucide-react';
 
 interface ProductPageProps {
@@ -36,6 +38,7 @@ interface ProductPageProps {
 export default function ProductDetailPage({ product, relatedProducts }: ProductPageProps) {
   const router = useRouter();
   const { addToCart, setIsCartOpen } = useCart();
+  const { isSaved, toggleWishlist } = useWishlist();
   const [quantity, setQuantity] = useState(1);
   const [addedPulse, setAddedPulse] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
@@ -68,10 +71,12 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, { silent: true });
     setIsCartOpen(false);
     router.push('/checkout');
   };
+
+  const saved = isSaved(product.id);
 
   return (
     <>
@@ -314,6 +319,19 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                   >
                     <Zap className="w-4 h-4 text-[#E59A2E]" />
                     <span>Buy Now</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleWishlist(product.id)}
+                    aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                    className={`w-14 h-14 flex-shrink-0 rounded-full border flex items-center justify-center transition-all ${
+                      saved
+                        ? 'bg-[#FFF0F0] border-[#E5484D]/35 text-[#E5484D]'
+                        : 'bg-white border-[#0C458F]/20 text-[#4A5B72] hover:text-[#E5484D] hover:border-[#E5484D]/35'
+                    }`}
+                  >
+                    <Heart className={`w-5 h-5 ${saved ? 'fill-current' : ''}`} />
                   </button>
                 </div>
 
@@ -569,7 +587,7 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed bottom-4 inset-x-0 z-30 px-4 pointer-events-none flex justify-center"
+            className="fixed bottom-20 lg:bottom-4 inset-x-0 z-30 px-4 pointer-events-none flex justify-center"
           >
             <div className="pointer-events-auto w-full max-w-3xl rounded-full bg-white/95 backdrop-blur-xl border border-[#0C458F]/20 shadow-[0_22px_55px_rgba(12,69,143,0.28)] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">

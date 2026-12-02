@@ -60,20 +60,21 @@ export const TestimonialsSection: React.FC = () => {
   return (
     <section className="py-20 sm:py-28 bg-transparent relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* Two-Tone Heading directly matching nutrielan.com */}
+        {/* Two-Tone Heading directly matching nutrielan.com + Verified Rating Summary */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto"
+          className="text-center max-w-2xl mx-auto space-y-3"
         >
-          <span className="text-[11px] font-mono font-bold uppercase tracking-[0.24em] text-[#0C458F] block mb-2">
-            Trusted by Indian Families
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FEF4DF] border border-[#F7D081]/70 text-[11px] font-mono font-bold text-[#9A6310]">
+            <Star className="w-3.5 h-3.5 fill-[#E59A2E] text-[#E59A2E]" />
+            <span>4.9 / 5.0 · Loved by Indian Families</span>
           </span>
           <h2 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F223D]">
             Happy Parents,{' '}
-            <span className="text-[#0C458F]">Healthy Kids</span>
+            <span className="text-[#0C458F] font-serif italic font-semibold">Healthy Kids</span>
           </h2>
         </motion.div>
 
@@ -86,17 +87,17 @@ export const TestimonialsSection: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
-              className="bg-[#F4F9FE] rounded-3xl p-6 border border-[#0C458F]/15 shadow-xs hover:shadow-[0_18px_45px_rgba(12,69,143,0.10)] transition-all flex flex-col justify-between"
+              className="group relative bg-white rounded-[2rem] p-6 sm:p-7 border border-[#0C458F]/15 shadow-xs hover:shadow-[0_24px_55px_-20px_rgba(12,69,143,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
             >
               <div className="flex items-start gap-4">
                 {/* Real Official Pack Cutout Thumbnail */}
-                <div className="relative w-16 h-20 rounded-2xl bg-white border border-[#0C458F]/10 p-1.5 flex-shrink-0 shadow-xs">
+                <div className="relative w-16 h-20 rounded-2xl bg-gradient-to-b from-[#F2F8FD] to-[#FEF5E3] border border-[#0C458F]/10 p-1.5 flex-shrink-0 shadow-xs">
                   <Image
                     src={rev.productImg}
                     alt={rev.product}
                     fill
                     sizes="64px"
-                    className="object-contain p-1"
+                    className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
 
@@ -114,10 +115,10 @@ export const TestimonialsSection: React.FC = () => {
 
               <footer className="mt-6 pt-4 border-t border-[#0C458F]/10 flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-sm font-bold text-[#0F223D] block">{rev.name}</span>
+                  <span className="text-sm font-extrabold text-[#0F223D] block">{rev.name}</span>
                   <span className="text-[11px] text-[#4A5B72]">{rev.role}</span>
                 </div>
-                <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-white text-[#0C458F] border border-[#0C458F]/15">
+                <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#F2F8FD] text-[#0C458F] border border-[#0C458F]/15">
                   {rev.product}
                 </span>
               </footer>
@@ -126,16 +127,19 @@ export const TestimonialsSection: React.FC = () => {
         </div>
 
         {/* 4 Royal Cobalt Trust Badges Strip (echoing nutrielan.com's 4 trust icons) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white rounded-3xl p-6 sm:p-8 border border-[#0C458F]/15 shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-[#F2F8FD] rounded-[2rem] p-6 sm:p-8 border border-[#0C458F]/15">
           {trustItems.map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-[#E3F1FC] text-[#0C458F] flex items-center justify-center flex-shrink-0">
+              <div
+                key={item.title}
+                className="flex items-center gap-3.5 bg-white rounded-2xl p-4 border border-[#0C458F]/10 shadow-xs"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#E3F1FC] text-[#0C458F] flex items-center justify-center flex-shrink-0">
                   <Icon className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div>
-                  <h3 className="font-sans text-xs sm:text-sm font-bold text-[#0F223D] leading-snug">
+                  <h3 className="font-sans text-xs sm:text-sm font-extrabold text-[#0F223D] leading-snug">
                     {item.title}
                   </h3>
                   <p className="text-[11px] text-[#4A5B72] mt-0.5">{item.desc}</p>

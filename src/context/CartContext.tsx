@@ -1,6 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product } from '../types/product';
-import { CartItem, CartContextType } from '../types/cart';
+import { CartItem, CartContextType, CartToastItem } from '../types/cart';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -10,8 +10,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [activeToast, setActiveToast] = useState<CartToastItem | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Restore cart on client mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem(CART_STORAGE_KEY);
@@ -19,22 +20,36 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setItems(JSON.parse(stored));
       }
     } catch {
-      // Ignore local storage error in restricted contexts
+      // Ignore storage read error
     }
     setIsHydrated(true);
   }, []);
 
-  // Save cart changes
   useEffect(() => {
     if (!isHydrated) return;
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     } catch {
-      // Handle storage quota or privacy mode gracefully
+      // Ignore storage write error
     }
   }, [items, isHydrated]);
 
-  const addToCart = (product: Product, quantity = 1) => {
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const dismissToast = () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setActiveToast(null);
+  };
+
+  const addToCart = (
+    product: Product,
+    quantity = 1,
+    options?: { openDrawer?: boolean; silent?: boolean }
+  ) => {
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -46,7 +61,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, { product, quantity }];
     });
-    setIsCartOpen(true);
+
+    if (options?.openDrawer) {
+      dismissToast();
+      setIsCartOpen(true);
+      return;
+    }
+
+    if (!options?.silent) {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      setActiveToast({ id: Date.now(), product, quantityAdded: quantity });
+      toastTimerRef.current = setTimeout(() => {
+        setActiveToast(null);
+      }, 3400);
+    }
   };
 
   const removeFromCart = (productId: string) => {
@@ -70,10 +98,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.product.mrp * item.quantity,
-    0
-  );
+  const subtotal = items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0);
 
   return (
     <CartContext.Provider
@@ -87,6 +112,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         subtotal,
         isCartOpen,
         setIsCartOpen,
+        activeToast,
+        dismissToast,
       }}
     >
       {children}

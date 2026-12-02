@@ -6,30 +6,24 @@ import { Footer } from '../components/layout/Footer';
 import { ProductCard } from '../components/products/ProductCard';
 import { PRODUCTS } from '../data/products';
 import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 import { Heart, ArrowRight, ChevronRight, ShoppingBag, Check } from 'lucide-react';
 
 export default function WishlistPage() {
   const { addToCart, setIsCartOpen } = useCart();
-  const [savedIds, setSavedIds] = useState<string[]>([
-    'choco-millet-nutri-bar',
-    'millet-nutri-bar',
-    'ragi-bhel',
-  ]);
+  const { savedIds, toggleWishlist } = useWishlist();
   const [addedAll, setAddedAll] = useState(false);
 
   const savedProducts = PRODUCTS.filter((p) => savedIds.includes(p.id));
 
-  const toggleSaved = (id: string) => {
-    setSavedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
   const handleAddAll = () => {
-    savedProducts.forEach((p) => addToCart(p, 1));
+    if (savedProducts.length === 0) return;
+    savedProducts.forEach((p) => addToCart(p, 1, { silent: true }));
     setAddedAll(true);
     setTimeout(() => {
       setAddedAll(false);
       setIsCartOpen(true);
-    }, 450);
+    }, 350);
   };
 
   return (
@@ -64,7 +58,8 @@ export default function WishlistPage() {
               <span className="font-serif italic font-semibold text-[#FEF4DF]">Wishlist</span>
             </h1>
             <p className="mt-3 text-sm sm:text-base text-[#DCEBFA] max-w-xl mx-auto">
-              Save and reorder the nutritious millet &amp; ragi packs your kids love most.
+              Heart any pack across the store to save your family&apos;s go-to snacks here for
+              one-tap reordering.
             </p>
           </div>
 
@@ -98,14 +93,18 @@ export default function WishlistPage() {
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => toggleSaved(p.id)}
+                      onClick={() => toggleWishlist(p.id)}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold transition-all ${
                         isSaved
                           ? 'bg-[#0C458F] text-white shadow-xs'
                           : 'bg-white text-[#4A5B72] border border-[#0C458F]/15 hover:text-[#0C458F]'
                       }`}
                     >
-                      <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#FEF4DF] text-[#FEF4DF]' : ''}`} />
+                      <Heart
+                        className={`w-3.5 h-3.5 ${
+                          isSaved ? 'fill-[#FEF4DF] text-[#FEF4DF]' : ''
+                        }`}
+                      />
                       <span>{p.name}</span>
                     </button>
                   );
@@ -122,7 +121,11 @@ export default function WishlistPage() {
                       : 'bg-[#0C458F] hover:bg-[#083269] text-white shadow-sm'
                   }`}
                 >
-                  {addedAll ? <Check className="w-3.5 h-3.5" /> : <ShoppingBag className="w-3.5 h-3.5" />}
+                  {addedAll ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                  )}
                   <span>
                     {addedAll ? 'Added All to Bag!' : `Add All ${savedProducts.length} to Bag`}
                   </span>
@@ -132,12 +135,15 @@ export default function WishlistPage() {
 
             {savedProducts.length === 0 ? (
               <div className="bg-white rounded-[2rem] border border-[#0C458F]/15 p-12 text-center space-y-4">
-                <Heart className="w-10 h-10 text-[#0C458F] mx-auto opacity-40" />
+                <div className="w-14 h-14 rounded-full bg-[#EEF6FC] text-[#0C458F] flex items-center justify-center mx-auto">
+                  <Heart className="w-6 h-6" />
+                </div>
                 <h2 className="font-sans text-xl font-extrabold text-[#0F223D]">
-                  No favorites selected yet
+                  No favorites saved yet
                 </h2>
-                <p className="text-sm text-[#4A5B72]">
-                  Tap any pack pill above to add it to your family wishlist.
+                <p className="text-sm text-[#4A5B72] max-w-md mx-auto">
+                  Tap any pack pill above or click the heart icon on any product card to save your
+                  family&apos;s favorites.
                 </p>
               </div>
             ) : (
