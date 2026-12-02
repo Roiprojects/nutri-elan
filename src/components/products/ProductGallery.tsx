@@ -62,9 +62,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             </div>
           </div>
         ) : (
-          <div className="relative w-full aspect-square bg-gradient-to-b from-[#F3F8FE] via-white to-[#FEF6E4] rounded-[2rem] overflow-hidden border border-[#0C458F]/15 p-8 sm:p-12 shadow-[0_24px_60px_-28px_rgba(12,69,143,0.22)] flex items-center justify-center group">
-            <div className="absolute bottom-8 w-1/2 h-4 bg-[#0C458F]/15 rounded-full blur-md" />
-
+          <div className="relative w-full aspect-square bg-gradient-to-b from-[#F3F8FE] via-white to-[#FEF6E4] rounded-[2rem] overflow-hidden border border-[#0C458F]/15 shadow-[0_24px_60px_-28px_rgba(12,69,143,0.22)] flex items-center justify-center group">
             <button
               type="button"
               onClick={() => setLightboxOpen(true)}
@@ -74,19 +72,23 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               <AnimatePresence mode="wait">
                 <motion.div
                   key={images[selectedIndex]}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.24 }}
                   className="relative w-full h-full"
                 >
                   <Image
                     src={images[selectedIndex]}
-                    alt={`${productName} ${selectedIndex === 0 ? 'front packaging' : 'back nutrition label'}`}
+                    alt={`${productName} ${selectedIndex === 0 ? 'studio photograph' : 'back nutrition label'}`}
                     fill
                     priority
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-contain p-2 drop-shadow-[0_18px_30px_rgba(12,69,143,0.18)] group-hover:scale-[1.03] transition-transform duration-300"
+                    className={
+                      selectedIndex === 0
+                        ? 'object-cover group-hover:scale-[1.03] transition-transform duration-500'
+                        : 'object-contain p-8 sm:p-10 drop-shadow-[0_18px_30px_rgba(12,69,143,0.18)] group-hover:scale-[1.03] transition-transform duration-300'
+                    }
                   />
                 </motion.div>
               </AnimatePresence>
@@ -103,7 +105,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             </button>
 
             <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#0C458F] border border-[#0C458F]/15 shadow-xs z-20">
-              {selectedIndex === 0 ? 'Front Packaging' : 'Back Label & Nutrition'}
+              {selectedIndex === 0 ? 'Studio View' : 'Back Label & Nutrition'}
             </div>
           </div>
         )}
@@ -121,7 +123,9 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   setSelectedIndex(idx);
                 }}
                 aria-label={`Select ${idx === 0 ? 'front' : 'back'} view`}
-                className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#F4F9FE] p-2 transition-all ${
+                className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#F4F9FE] transition-all ${
+                  idx === 0 ? 'p-0' : 'p-2'
+                } ${
                   isActive
                     ? 'border-[#0C458F] ring-2 ring-[#0C458F]/20 shadow-md'
                     : 'border-[#0C458F]/15 hover:border-[#0C458F]/45 opacity-80 hover:opacity-100'
@@ -133,7 +137,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     alt={`${productName} thumbnail ${idx + 1}`}
                     fill
                     sizes="96px"
-                    className="object-contain drop-shadow-sm"
+                    className={idx === 0 ? 'object-cover' : 'object-contain drop-shadow-sm'}
                   />
                 </div>
               </button>

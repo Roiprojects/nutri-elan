@@ -27,13 +27,13 @@ export const CartToast: React.FC = () => {
             className="pointer-events-auto w-full max-w-sm rounded-3xl bg-white/95 backdrop-blur-xl border border-[#0C458F]/20 shadow-[0_24px_60px_rgba(12,69,143,0.26)] p-4 space-y-3"
           >
             <div className="flex items-center gap-3.5">
-              <div className="relative w-12 h-14 rounded-2xl bg-[#F2F8FD] border border-[#0C458F]/10 p-1 flex-shrink-0">
+              <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-[#F2F8FD] border border-[#0C458F]/10 flex-shrink-0">
                 <Image
                   src={activeToast.product.primaryImage}
                   alt={activeToast.product.name}
                   fill
-                  sizes="48px"
-                  className="object-contain p-0.5"
+                  sizes="56px"
+                  className="object-cover"
                 />
               </div>
 

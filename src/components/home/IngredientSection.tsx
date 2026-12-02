@@ -135,10 +135,14 @@ export const IngredientSection: React.FC = () => {
                   >
                     <Image
                       src={displayImage}
-                      alt={`${activeProduct.name} ${showFront ? 'front packaging' : 'back ingredient label'}`}
+                      alt={`${activeProduct.name} ${showFront ? 'studio photograph' : 'back ingredient label'}`}
                       fill
                       sizes="(max-width: 1024px) 100vw, 42vw"
-                      className="object-contain p-2 drop-shadow-[0_22px_36px_rgba(0,0,0,0.5)] group-hover:scale-[1.03] transition-transform duration-300"
+                      className={
+                        showFront
+                          ? 'object-cover rounded-2xl shadow-2xl'
+                          : 'object-contain p-2 drop-shadow-[0_22px_36px_rgba(0,0,0,0.5)] group-hover:scale-[1.03] transition-transform duration-300'
+                      }
                     />
                   </motion.div>
                 </AnimatePresence>

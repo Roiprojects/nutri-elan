@@ -135,13 +135,13 @@ export const ProductShowcase: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative w-11 h-14 flex-shrink-0">
+                  <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#F5F9FD] flex-shrink-0 shadow-xs">
                     <Image
                       src={item.primaryImage}
                       alt={item.name}
                       fill
                       sizes="56px"
-                      className="object-contain drop-shadow-[0_6px_10px_rgba(12,69,143,0.16)] group-hover:scale-105 transition-transform"
+                      className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                   <div className="min-w-0">
@@ -195,16 +195,16 @@ export const ProductShowcase: React.FC = () => {
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pt-2"
           >
-            {/* Left 6 Cols: Massive Floating Pack OR Full-Bleed Product Studio Film */}
+            {/* Left 6 Cols: Full-Bleed Commercial Studio Photo OR HD Product Studio Film OR Back Label */}
             <div className="lg:col-span-6 flex flex-col items-center gap-6">
-              <div className="relative w-full max-w-lg aspect-[4/4.1] flex items-center justify-center">
+              <div className="relative w-full max-w-lg aspect-square flex items-center justify-center">
                 <AnimatePresence mode="wait">
                   {mediaMode === 'video' && product.videoUrl ? (
                     <motion.div
                       key="video"
-                      initial={{ opacity: 0, scale: 0.96 }}
+                      initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
+                      exit={{ opacity: 0, scale: 0.97 }}
                       transition={{ duration: 0.28 }}
                       className="relative w-full h-full rounded-[2.25rem] overflow-hidden bg-[#0A2652] shadow-[0_32px_70px_-20px_rgba(12,69,143,0.35)]"
                     >
@@ -217,23 +217,39 @@ export const ProductShowcase: React.FC = () => {
                         className={`w-full h-full object-cover ${product.videoFocusClass || 'object-center'}`}
                       />
                     </motion.div>
+                  ) : mediaMode === 'back' ? (
+                    <motion.div
+                      key="back"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.26 }}
+                      className="relative w-full h-full rounded-[2.25rem] overflow-hidden bg-gradient-to-b from-[#F4F9FE] via-white to-[#FEF6E6] border border-[#0C458F]/15 shadow-[0_28px_65px_-22px_rgba(12,69,143,0.22)] flex items-center justify-center p-6"
+                    >
+                      <Image
+                        src={backImg}
+                        alt={`${product.name} back nutrition label`}
+                        fill
+                        sizes="(max-width: 1024px) 90vw, 520px"
+                        className="object-contain p-5 drop-shadow-[0_18px_28px_rgba(12,69,143,0.18)]"
+                      />
+                    </motion.div>
                   ) : (
                     <motion.div
-                      key={mediaMode}
-                      initial={{ opacity: 0, scale: 0.93, y: 12 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.94, y: -8 }}
-                      transition={{ type: 'spring', stiffness: 240, damping: 24 }}
-                      className="relative w-full h-full flex items-center justify-center"
+                      key="front"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.3 }}
+                      className="relative w-full h-full rounded-[2.25rem] overflow-hidden bg-[#FEF8EC] shadow-[0_32px_80px_-24px_rgba(12,69,143,0.28)] ring-1 ring-[#0C458F]/10"
                     >
-                      <div className="absolute bottom-3 w-3/5 h-6 rounded-full bg-[#0C458F]/20 blur-xl" />
                       <Image
-                        src={mediaMode === 'back' ? backImg : product.primaryImage}
-                        alt={`${product.name} ${mediaMode === 'back' ? 'back nutrition label' : 'packaging'}`}
+                        src={product.primaryImage}
+                        alt={`${product.name} studio photograph`}
                         fill
                         priority
-                        sizes="(max-width: 1024px) 90vw, 480px"
-                        className="object-contain p-3 drop-shadow-[0_28px_40px_rgba(12,69,143,0.22)]"
+                        sizes="(max-width: 1024px) 90vw, 540px"
+                        className="object-cover"
                       />
                     </motion.div>
                   )}

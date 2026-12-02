@@ -320,13 +320,13 @@ export default function ContactPage() {
                         href={`/products/${product.slug}`}
                         className={`group rounded-2xl border p-3.5 flex items-center gap-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${packTints[idx % packTints.length]}`}
                       >
-                        <div className="relative w-12 h-14 flex-shrink-0">
+                        <div className="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 shadow-xs">
                           <Image
                             src={product.primaryImage}
                             alt={product.name}
                             fill
                             sizes="64px"
-                            className="object-contain drop-shadow-[0_8px_10px_rgba(12,69,143,0.18)] group-hover:scale-105 transition-transform duration-300"
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
                         <div className="min-w-0">

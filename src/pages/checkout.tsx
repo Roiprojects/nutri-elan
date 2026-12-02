@@ -356,13 +356,13 @@ export default function CheckoutPage() {
                       className="pt-3 first:pt-0 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="relative w-10 h-11 rounded-lg bg-[#F2F8FD] p-1 flex-shrink-0">
+                        <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-[#F2F8FD] flex-shrink-0">
                           <Image
                             src={item.product.primaryImage}
                             alt={item.product.name}
                             fill
-                            sizes="40px"
-                            className="object-contain"
+                            sizes="44px"
+                            className="object-cover"
                           />
                         </div>
                         <div className="min-w-0">

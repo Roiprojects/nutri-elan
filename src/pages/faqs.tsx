@@ -398,13 +398,13 @@ export default function FAQsPage() {
                             href={`/products/${product.slug}`}
                             className="group bg-white rounded-2xl border border-[#0C458F]/15 p-3.5 flex items-center gap-3 hover:border-[#0C458F]/40 hover:-translate-y-0.5 hover:shadow-md transition-all"
                           >
-                            <div className="relative w-12 h-14 flex-shrink-0">
+                            <div className="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0">
                               <Image
                                 src={product.primaryImage}
                                 alt={product.name}
                                 fill
                                 sizes="64px"
-                                className="object-contain drop-shadow-[0_8px_10px_rgba(12,69,143,0.18)] group-hover:scale-105 transition-transform"
+                                className="object-cover group-hover:scale-105 transition-transform"
                               />
                             </div>
                             <div className="min-w-0">
@@ -477,13 +477,13 @@ export default function FAQsPage() {
                                   : 'bg-white/90 border-[#0C458F]/15 hover:border-[#0C458F]/40'
                               }`}
                             >
-                              <div className="relative w-12 h-14 flex-shrink-0">
+                              <div className="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0">
                                 <Image
                                   src={product.primaryImage}
                                   alt={product.name}
                                   fill
                                   sizes="64px"
-                                  className="object-contain drop-shadow-[0_8px_10px_rgba(12,69,143,0.18)]"
+                                  className="object-cover"
                                 />
                               </div>
                               <div className="min-w-0">

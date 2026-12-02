@@ -248,24 +248,26 @@ export default function StoryPage() {
                       <Link
                         key={prod.id}
                         href={`/products/${prod.slug}`}
-                        className={`group rounded-2xl p-4 sm:p-5 border flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${packCardTints[idx % packCardTints.length]}`}
+                        className={`group rounded-2xl overflow-hidden border flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-md bg-white ${packCardTints[idx % packCardTints.length]}`}
                       >
-                        <div className="relative w-full h-36 sm:h-44">
+                        <div className="relative w-full aspect-square overflow-hidden">
                           <Image
                             src={prod.primaryImage}
                             alt={prod.name}
                             fill
                             priority={idx < 2}
                             sizes="(max-width: 768px) 45vw, 240px"
-                            className="object-contain p-1 drop-shadow-[0_14px_20px_rgba(12,69,143,0.16)] transition-transform duration-300 group-hover:scale-105"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         </div>
-                        <span className="mt-2 font-sans text-xs sm:text-sm font-bold text-[#0F223D] text-center group-hover:text-[#0C458F]">
-                          {prod.name}
-                        </span>
-                        <span className="text-[10px] font-mono text-[#4A5B72]">
-                          {prod.netQty} · ₹{prod.mrp}
-                        </span>
+                        <div className="p-3 text-center bg-white">
+                          <span className="font-sans text-xs sm:text-sm font-bold text-[#0F223D] block group-hover:text-[#0C458F]">
+                            {prod.name}
+                          </span>
+                          <span className="text-[10px] font-mono text-[#4A5B72]">
+                            {prod.netQty} · ₹{prod.mrp}
+                          </span>
+                        </div>
                       </Link>
                     ))}
                   </div>

@@ -165,13 +165,13 @@ export default function CartPage() {
                   <div className="bg-white rounded-[2rem] p-6 sm:p-8 border border-[#0C458F]/15 shadow-xs divide-y divide-[#0C458F]/10">
                     {items.map((item) => (
                       <div key={item.product.id} className="py-5 first:pt-0 last:pb-0 flex gap-5">
-                        <div className="relative w-24 h-24 bg-gradient-to-b from-[#F2F8FD] to-[#FEF4DF] rounded-2xl border border-[#0C458F]/10 p-2 flex-shrink-0">
+                        <div className="relative w-24 h-24 rounded-2xl overflow-hidden border border-[#0C458F]/10 flex-shrink-0">
                           <Image
                             src={item.product.primaryImage}
                             alt={item.product.name}
                             fill
                             sizes="96px"
-                            className="object-contain p-1 drop-shadow-sm"
+                            className="object-cover"
                           />
                         </div>
 
@@ -243,13 +243,13 @@ export default function CartPage() {
                             className="bg-white rounded-2xl p-3.5 border border-[#0C458F]/10 flex items-center justify-between gap-3"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="relative w-11 h-12 flex-shrink-0">
+                              <div className="relative w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
                                 <Image
                                   src={prod.primaryImage}
                                   alt={prod.name}
                                   fill
                                   sizes="48px"
-                                  className="object-contain"
+                                  className="object-cover"
                                 />
                               </div>
                               <div className="min-w-0">

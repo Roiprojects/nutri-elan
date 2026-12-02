@@ -591,13 +591,13 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
           >
             <div className="pointer-events-auto w-full max-w-3xl rounded-full bg-white/95 backdrop-blur-xl border border-[#0C458F]/20 shadow-[0_22px_55px_rgba(12,69,143,0.28)] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-10 h-10 rounded-full bg-[#F2F8FD] border border-[#0C458F]/10 flex-shrink-0 p-1">
+                <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#F2F8FD] border border-[#0C458F]/10 flex-shrink-0">
                   <Image
                     src={product.primaryImage}
                     alt={product.name}
                     fill
-                    sizes="40px"
-                    className="object-contain p-0.5"
+                    sizes="44px"
+                    className="object-cover"
                   />
                 </div>
                 <div className="min-w-0">

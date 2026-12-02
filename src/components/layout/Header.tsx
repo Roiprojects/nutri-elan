@@ -455,13 +455,13 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                               className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#F5F9FD] hover:bg-[#E3F1FC] border border-[#0C458F]/10 text-left transition-colors group cursor-pointer"
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <div className="relative w-12 h-12 rounded-xl bg-white flex-shrink-0 p-1 shadow-xs">
+                                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white flex-shrink-0 shadow-xs">
                                   <Image
                                     src={p.primaryImage}
                                     alt={p.name}
                                     fill
                                     sizes="48px"
-                                    className="object-contain p-0.5"
+                                    className="object-cover"
                                   />
                                 </div>
                                 <div className="min-w-0">
@@ -538,13 +538,13 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                           className="w-full flex items-center justify-between p-3 rounded-2xl hover:bg-[#EEF6FC] transition-colors text-left cursor-pointer"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
-                            <div className="relative w-12 h-12 bg-[#F5F9FD] rounded-xl flex-shrink-0 p-1">
+                            <div className="relative w-12 h-12 bg-[#F5F9FD] rounded-xl overflow-hidden flex-shrink-0">
                               <Image
                                 src={prod.primaryImage}
                                 alt={prod.name}
                                 fill
                                 sizes="48px"
-                                className="object-contain p-1"
+                                className="object-cover"
                               />
                             </div>
                             <div className="min-w-0">

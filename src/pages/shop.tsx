@@ -238,13 +238,13 @@ export default function ShopPage() {
                         href={`/products/${prod.slug}`}
                         className="flex items-center gap-3 p-2 rounded-2xl hover:bg-[#F2F8FD] transition-colors group"
                       >
-                        <div className="relative w-12 h-14 rounded-xl bg-gradient-to-b from-[#F3F8FE] to-[#FEF7E8] border border-[#0C458F]/10 flex-shrink-0 p-1">
+                        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#F3F8FE] border border-[#0C458F]/10 flex-shrink-0">
                           <Image
                             src={prod.primaryImage}
                             alt={prod.name}
                             fill
                             sizes="48px"
-                            className="object-contain p-0.5"
+                            className="object-cover"
                           />
                         </div>
                         <div className="min-w-0">
@@ -366,17 +366,17 @@ export default function ShopPage() {
                           animate={{ opacity: 1, y: 0 }}
                           className="bg-white rounded-3xl border border-[#0C458F]/15 shadow-xs hover:shadow-[0_20px_50px_rgba(12,69,143,0.12)] transition-all overflow-hidden grid grid-cols-1 md:grid-cols-12"
                         >
-                          <div className="md:col-span-4 bg-gradient-to-b from-[#F3F8FE] to-[#FEF7E8] p-6 flex items-center justify-center relative min-h-[240px]">
+                          <div className="md:col-span-4 relative aspect-square md:aspect-auto md:min-h-[260px] overflow-hidden bg-[#FEF8EC]">
                             <Link
                               href={`/products/${product.slug}`}
-                              className="relative w-full h-52 block"
+                              className="relative w-full h-full block"
                             >
                               <Image
                                 src={product.primaryImage}
                                 alt={product.name}
                                 fill
-                                sizes="260px"
-                                className="object-contain p-2 drop-shadow-[0_16px_22px_rgba(12,69,143,0.16)] hover:scale-105 transition-transform duration-300"
+                                sizes="320px"
+                                className="object-cover hover:scale-105 transition-transform duration-500"
                               />
                             </Link>
                           </div>

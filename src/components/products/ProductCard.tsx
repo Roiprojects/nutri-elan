@@ -56,25 +56,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         onMouseLeave={() => setIsHovered(false)}
         className="group relative flex flex-col"
       >
-        {/* Frameless Editorial Gallery Visual Stage */}
-        <div className="relative rounded-[2rem] bg-gradient-to-b from-[#F4F9FE] via-[#FAFBFD] to-[#FEF6E6] p-5 overflow-hidden transition-shadow duration-500 group-hover:shadow-[0_26px_60px_-24px_rgba(12,69,143,0.22)]">
-          {/* Quiet Top Controls */}
-          <div className="relative z-20 flex items-center justify-between gap-2 mb-2">
+        {/* Frameless Editorial Gallery Visual Stage — Full-Bleed Commercial Studio Photo */}
+        <div className="relative rounded-[2rem] aspect-square bg-gradient-to-b from-[#F4F9FE] via-[#FAFBFD] to-[#FEF6E6] overflow-hidden ring-1 ring-[#0C458F]/10 transition-all duration-500 group-hover:shadow-[0_28px_65px_-22px_rgba(12,69,143,0.25)]">
+          {/* Quiet Floating Top Controls */}
+          <div className="absolute top-3.5 inset-x-3.5 z-20 flex items-center justify-between gap-2">
             <motion.button
               type="button"
               whileTap={{ scale: 0.85 }}
               onClick={() => toggleWishlist(product.id)}
               aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+              className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all ${
                 saved
-                  ? 'bg-[#FFF0F0] text-[#E5484D]'
+                  ? 'bg-[#FFF0F0]/95 text-[#E5484D]'
                   : 'bg-white/90 text-[#4A5B72] hover:text-[#E5484D]'
               }`}
             >
               <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
             </motion.button>
 
-            <div className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-xs">
+            <div className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm">
               {hasVideo && (
                 <button
                   type="button"
@@ -122,28 +122,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
             </div>
           </div>
 
-          {/* Oversized Pack Visual & Live Studio Video */}
+          {/* Full-Bleed Studio Hero Image / Back Label / Live Studio Video */}
           <Link
             href={`/products/${product.slug}`}
             aria-label={`View ${product.name}`}
-            className="relative block w-full aspect-[4/4.5] rounded-2xl overflow-hidden"
+            className="relative block w-full h-full overflow-hidden"
           >
-            <div className="relative w-full h-full transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]">
+            <div className="relative w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={viewMode === 'back' ? 'back' : 'front'}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.22 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.24 }}
                   className="relative w-full h-full"
                 >
                   <Image
                     src={viewMode === 'back' ? backImage : frontImage}
-                    alt={`${product.name} ${viewMode === 'back' ? 'back label' : 'pack'}`}
+                    alt={`${product.name} ${viewMode === 'back' ? 'back label' : 'studio photograph'}`}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
-                    className="object-contain p-2 drop-shadow-[0_18px_24px_rgba(12,69,143,0.18)]"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
+                    className={
+                      viewMode === 'back'
+                        ? 'object-contain p-6 pt-14 drop-shadow-[0_14px_20px_rgba(12,69,143,0.16)]'
+                        : 'object-cover'
+                    }
                     priority={index < 4}
                   />
                 </motion.div>
@@ -152,7 +156,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
 
             {hasVideo && (
               <div
-                className={`absolute inset-0 rounded-2xl overflow-hidden transition-opacity duration-500 ${
+                className={`absolute inset-0 overflow-hidden transition-opacity duration-500 ${
                   isVideoActive && videoReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
               >

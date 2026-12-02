@@ -292,13 +292,13 @@ export default function IngredientsPage() {
                               href={`/products/${p.slug}`}
                               className="flex items-center gap-3 group"
                             >
-                              <div className="relative w-9 h-10 flex-shrink-0">
+                              <div className="relative w-10 h-10 rounded-lg overflow-hidden flex-shrink-0">
                                 <Image
                                   src={p.primaryImage}
                                   alt={p.name}
                                   fill
                                   sizes="40px"
-                                  className="object-contain"
+                                  className="object-cover"
                                 />
                               </div>
                               <span className="font-bold text-[#0F223D] group-hover:text-[#0C458F]">
@@ -358,13 +358,13 @@ export default function IngredientsPage() {
                       <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
                         {/* Flippable Official Pack Cutout */}
                         <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                          <div className="relative w-28 h-32 rounded-2xl bg-gradient-to-b from-[#F2F8FD] to-[#FEF4DF] border border-[#0C458F]/10 p-2">
+                          <div className="relative w-32 h-32 rounded-2xl overflow-hidden bg-gradient-to-b from-[#F2F8FD] to-[#FEF4DF] border border-[#0C458F]/10">
                             <Image
                               src={showBack ? backImg : product.primaryImage}
-                              alt={`${product.name} ${showBack ? 'back label' : 'front pack'}`}
+                              alt={`${product.name} ${showBack ? 'back label' : 'studio photo'}`}
                               fill
-                              sizes="120px"
-                              className="object-contain p-1.5 drop-shadow-sm"
+                              sizes="128px"
+                              className={showBack ? 'object-contain p-2 drop-shadow-sm' : 'object-cover'}
                             />
                           </div>
                           <button

@@ -151,7 +151,11 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
                     alt={`${product.name} ${mediaTab} view`}
                     fill
                     sizes="(max-width: 768px) 90vw, 340px"
-                    className="object-contain p-2 drop-shadow-[0_18px_28px_rgba(12,69,143,0.18)]"
+                    className={
+                      mediaTab === 'back'
+                        ? 'object-contain p-3 drop-shadow-[0_14px_22px_rgba(12,69,143,0.18)]'
+                        : 'object-cover rounded-2xl'
+                    }
                   />
                 )}
               </div>

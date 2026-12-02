@@ -147,13 +147,13 @@ export const CartDrawer: React.FC = () => {
                           className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#F5F9FD] border border-[#0C458F]/10"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="relative w-11 h-11 rounded-xl bg-white p-1 flex-shrink-0">
+                            <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white flex-shrink-0">
                               <Image
                                 src={prod.primaryImage}
                                 alt={prod.name}
                                 fill
-                                sizes="44px"
-                                className="object-contain p-0.5"
+                                sizes="48px"
+                                className="object-cover"
                               />
                             </div>
                             <div className="min-w-0">
@@ -189,13 +189,13 @@ export const CartDrawer: React.FC = () => {
                     <div className="divide-y divide-[#0C458F]/10">
                       {items.map((item) => (
                         <div key={item.product.id} className="py-4 first:pt-0 flex gap-4">
-                          <div className="relative w-20 h-20 bg-[#F4F9FD] rounded-2xl overflow-hidden border border-[#0C458F]/10 flex-shrink-0 p-1.5">
+                          <div className="relative w-20 h-20 bg-[#F4F9FD] rounded-2xl overflow-hidden border border-[#0C458F]/10 flex-shrink-0">
                             <Image
                               src={item.product.primaryImage}
                               alt={item.product.name}
                               fill
                               sizes="80px"
-                              className="object-contain p-1 drop-shadow-sm"
+                              className="object-cover"
                             />
                           </div>
 
@@ -273,13 +273,13 @@ export const CartDrawer: React.FC = () => {
                               className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#FEF9ED] border border-[#F7D081]/60"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="relative w-10 h-10 rounded-xl bg-white p-1 flex-shrink-0">
+                                <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-white flex-shrink-0">
                                   <Image
                                     src={prod.primaryImage}
                                     alt={prod.name}
                                     fill
-                                    sizes="40px"
-                                    className="object-contain p-0.5"
+                                    sizes="44px"
+                                    className="object-cover"
                                   />
                                 </div>
                                 <div className="min-w-0">
