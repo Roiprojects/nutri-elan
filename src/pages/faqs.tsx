@@ -46,7 +46,7 @@ export default function FAQsPage() {
 
       <Header theme="light" />
 
-      <div className="pt-28 pb-20 bg-ivory-50 min-h-screen">
+      <div className="pt-36 pb-24 bg-oat-100 min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-xs font-semibold uppercase tracking-widest text-champagne-600 block mb-2">

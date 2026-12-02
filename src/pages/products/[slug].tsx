@@ -50,7 +50,7 @@ export default function ProductDetailPage({
 
       <Header theme="light" />
 
-      <div className="pt-28 pb-20 bg-ivory-50 min-h-screen">
+      <div className="pt-36 pb-24 bg-oat-100 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-8">

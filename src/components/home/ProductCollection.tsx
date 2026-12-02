@@ -8,90 +8,91 @@ import { ArrowRight } from 'lucide-react';
 interface ProductCollectionProps {
   products: Product[];
   selectedCategory?: string;
+  onSelectCategory?: (category: string) => void;
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.14, delayChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] as const },
-  },
-};
+const CATEGORIES = [
+  { label: 'All Products', value: 'All' },
+  { label: 'Nutri Bars', value: 'Nutri Bars' },
+  { label: 'Porridge & Health Mix', value: 'Porridge & Health Mix' },
+  { label: 'Crunchy Snacks', value: 'Crunchy Snacks' },
+];
 
 export const ProductCollection: React.FC<ProductCollectionProps> = ({
   products,
-  selectedCategory,
+  selectedCategory = 'All',
+  onSelectCategory,
 }) => {
-  const displayedProducts = selectedCategory
-    ? products.filter((p) => p.category === selectedCategory || selectedCategory === 'all')
-    : products;
-
-  const finalProducts = displayedProducts.length > 0 ? displayedProducts : products;
+  const activeCat = selectedCategory || 'All';
+  const displayedProducts =
+    activeCat === 'All' ? products : products.filter((p) => p.category === activeCat);
 
   return (
-    <section id="collection" className="py-24 sm:py-32 bg-[#F7EEDF] relative overflow-hidden">
-      {/* Soft ambient radial glow */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] pointer-events-none opacity-25 blur-3xl"
-        style={{
-          background: 'radial-gradient(ellipse at center top, #DDD0B5 0%, transparent 65%)',
-        }}
-      />
-
+    <section id="collection" className="py-20 sm:py-28 bg-oat-100 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
+        {/* Header Row */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex items-baseline justify-between pb-8 mb-12"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10"
         >
-          <div>
-            {/* Eyebrow label */}
-            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-semibold text-brand-burgundy/80 mb-3">
-              The Collection
-            </p>
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-brand-plum leading-[1.08]">
-              Find your favourite.
+          <div className="max-w-xl">
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-terracotta-600 block mb-3">
+              The Everyday Pantry
+            </span>
+            <h2 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-forest-900 leading-[1.08]">
+              Find your family&apos;s <span className="italic font-normal">favourite.</span>
             </h2>
           </div>
 
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 text-sm font-serif font-medium text-brand-plum hover:text-brand-burgundy transition-colors duration-200 group shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-forest-900 hover:text-terracotta-600 transition-colors group self-start md:self-auto"
           >
-            <span className="hidden sm:inline">View all</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            <span>Explore full shop</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </motion.div>
 
-        {/* Fine divider */}
-        <div className="w-full h-px bg-[rgba(53,16,29,0.14)] mb-12" />
+        {/* Interactive Category Pills */}
+        {onSelectCategory && (
+          <div className="flex flex-wrap items-center gap-2.5 pb-10">
+            {CATEGORIES.map((cat) => {
+              const isSelected = activeCat === cat.value;
+              return (
+                <button
+                  key={cat.value}
+                  type="button"
+                  onClick={() => onSelectCategory(cat.value)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 border ${
+                    isSelected
+                      ? 'bg-forest-900 text-oat-100 border-forest-900 shadow-sm'
+                      : 'bg-oat-50 text-[#4B4540] border-forest-900/12 hover:border-forest-900/35 hover:text-forest-900'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        {/* 4-Product Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
-        >
-          {finalProducts.map((product, idx) => (
-            <motion.div key={product.id} variants={itemVariants}>
+        {/* Product Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {displayedProducts.map((product, idx) => (
+            <motion.div
+              key={product.id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            >
               <ProductCard product={product} index={idx} />
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -62,7 +62,7 @@ export default function IngredientsPage() {
 
       <Header theme="light" />
 
-      <div className="pt-28 pb-20 bg-ivory-50 min-h-screen">
+      <div className="pt-36 pb-24 bg-oat-100 min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto">

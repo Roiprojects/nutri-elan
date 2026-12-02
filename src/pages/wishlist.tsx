@@ -20,7 +20,7 @@ export default function WishlistPage() {
 
       <Header theme="light" />
 
-      <main className="pt-28 pb-20 bg-ivory-50 min-h-screen">
+      <main className="pt-36 pb-24 bg-oat-100 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-semibold uppercase tracking-widest text-champagne-600 block mb-2">

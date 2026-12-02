@@ -2,94 +2,97 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export const StorySection: React.FC = () => {
+  const principles = [
+    'Parent-first mindset where clarity and safety come before loud marketing claims',
+    'Traditional Indian supergrains paired with modern food science & FSSAI hygiene',
+    'Designed for daily lunchboxes, easy digestion, and long-term growth foundations',
+  ];
+
   return (
-    <section className="py-24 sm:py-32 bg-[#F7EEDF] relative overflow-hidden">
-      {/* Soft ambient glow */}
-      <div
-        className="absolute top-1/2 right-0 w-[500px] h-[500px] pointer-events-none opacity-20 blur-3xl -translate-y-1/2"
-        style={{ background: 'radial-gradient(circle, #E8DCB9 0%, transparent 70%)' }}
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center">
-
-          {/* Left Column: Editorial Text */}
+    <section className="py-20 sm:py-28 bg-oat-100 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Column: Authentic Brand Story */}
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 space-y-6"
           >
-            {/* Eyebrow */}
-            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-semibold text-brand-burgundy/70">
-              Our story
-            </p>
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-terracotta-600 block">
+              Nourishing with Love
+            </span>
 
-            {/* Main heading */}
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-brand-plum leading-[1.08]">
+            <h2 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-forest-900 leading-[1.08]">
               Thoughtfully made.
               <br />
-              Simply enjoyed.
+              <span className="italic font-normal text-terracotta-500">Simply enjoyed.</span>
             </h2>
 
-            {/* Fine divider */}
-            <div className="w-16 h-px bg-brand-burgundy/40" />
-
-            <p className="text-base sm:text-lg text-brand-body/90 leading-relaxed max-w-lg font-sans">
-              From carefully chosen ingredients to kid-friendly favourites, Nutri Elan brings
-              wholesome, delicious options to your everyday table.
+            <p className="text-base text-[#4B4540] leading-relaxed">
+              Nutri Elan Foods Pvt. Ltd. is a Bengaluru-based kids and family nutrition company
+              focused on creating safe, gentle, and trustworthy foods for growing children.
             </p>
 
-            <p className="text-sm text-brand-body/70 leading-relaxed max-w-lg font-sans">
-              Rooted in Karnataka's rich tradition of supergrains — finger millet (ragi), little millet,
-              and jowar — combined with sun-dried dates, raw cocoa, and roasted nuts.
+            <p className="text-sm text-[#635B55] leading-relaxed">
+              Built with a parent-first mindset, we combine Karnataka&apos;s rich heritage of finger
+              millet (ragi), little millet, and jowar with sun-dried dates, pure cocoa, and roasted
+              nuts — so healthy eating feels natural, comforting, and joyful every single day.
             </p>
 
-            <div className="pt-2">
+            {/* 3 Clean Principles */}
+            <ul className="space-y-3 pt-2">
+              {principles.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-xs sm:text-sm text-forest-900 font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-elan-green flex-shrink-0 mt-0.5" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="pt-3">
               <Link
                 href="/story"
-                className="inline-flex items-center gap-2 text-base font-serif font-medium text-brand-plum hover:text-brand-burgundy transition-colors duration-200 group border-b border-brand-plum/25 hover:border-brand-burgundy/60 pb-0.5"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-forest-900 text-oat-100 text-xs sm:text-sm font-semibold hover:bg-terracotta-500 transition-colors shadow-sm group"
               >
-                <span>Our story</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <span>Read Our Full Story</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
           </motion.div>
 
-          {/* Right Column: Image */}
+          {/* Right Column: Editorial Still Life */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden shadow-[0_24px_64px_rgba(53,16,29,0.18)] border border-[rgba(53,16,29,0.1)]">
+            <div className="relative aspect-[4/3] w-full rounded-[2rem] overflow-hidden shadow-[0_28px_70px_rgba(20,51,38,0.16)] border border-forest-900/10">
               <Image
                 src="/images/story-still.jpg"
-                alt="Nutri Elan wholesome grains: finger millet in ceramic bowl, rolled oats, almonds on rustic wood"
+                alt="Whole finger millet in ceramic bowl, rolled oats, almonds, and natural ingredients"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
-              {/* Warm overlay */}
-              <div
-                className="absolute inset-0 pointer-events-none opacity-25"
-                style={{
-                  background:
-                    'radial-gradient(circle at 10% 20%, rgba(247,238,223,0.7) 0%, transparent 55%)',
-                }}
-              />
             </div>
 
-            {/* Decorative floating accent */}
-            <div className="absolute -bottom-4 -right-4 w-24 h-24 rounded-full bg-brand-burgundy/8 blur-xl pointer-events-none" />
+            {/* Floating Heritage Stat Card */}
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-oat-50 rounded-2xl p-5 shadow-xl border border-forest-900/10 max-w-xs">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-terracotta-600 font-semibold block">
+                Bengaluru Kitchen
+              </span>
+              <p className="font-serif text-base font-semibold text-forest-900 mt-1 leading-snug">
+                &ldquo;Real ingredients never need artificial chemistry to taste wonderful.&rdquo;
+              </p>
+            </div>
           </motion.div>
-
         </div>
       </div>
     </section>

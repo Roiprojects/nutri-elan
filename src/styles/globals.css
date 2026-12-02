@@ -3,12 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* Lenis smooth scrolling rules */
-html.lenis, html.lenis body {
+html.lenis,
+html.lenis body {
   height: auto;
 }
 
@@ -29,44 +31,58 @@ html.lenis, html.lenis body {
 }
 
 html {
-  color: #301C21;
-  background-color: #F7EEDF;
+  color: #231F1D;
+  background-color: #FAF7F2;
   text-rendering: optimizeLegibility;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #F7EEDF;
-  color: #301C21;
+  background-color: #FAF7F2;
+  color: #231F1D;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Luxury Editorial Scrollbar */
+/* Editorial optical serif refinements */
+.font-serif {
+  font-family: var(--font-serif);
+  font-variation-settings: 'SOFT' 50, 'WONK' 0;
+}
+
+/* Refined Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F7EEDF;
+  background: #FAF7F2;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(53, 16, 29, 0.25);
+  background: rgba(20, 51, 38, 0.24);
   border-radius: 9999px;
-  transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #780D26;
+  background: #C2592B;
 }
 
-/* Selection highlight in brand burgundy & champagne */
+/* Selection */
 ::selection {
-  background-color: #780D26;
-  color: #F7EEDF;
+  background-color: #143326;
+  color: #FAF7F2;
+}
+
+/* Hide scrollbar for horizontal tab strips */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 @layer utilities {

@@ -2,186 +2,192 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { PRODUCTS } from '../../data/products';
+
+const TAB_MAP = [
+  { id: 'choco-millet-nutri-bar', label: 'Choco Millet' },
+  { id: 'millet-nutri-bar', label: 'Millet Bar' },
+  { id: 'nutri-ragi-mix', label: 'Ragi Mix' },
+  { id: 'ragi-bhel', label: 'Ragi Bhel' },
+];
 
 export const IngredientSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'choco' | 'millet' | 'ragi-mix' | 'ragi-bhel'>('choco');
-
-  const tabs = [
-    {
-      id: 'choco' as const,
-      label: 'Choco Millet',
-      productName: 'Choco Millet Nutri Bar',
-      summary:
-        'A rich blend of dates, cocoa extract liquid, cocoa powder, dates syrup, honey, cardamom, almond, pumpkin seeds, ghee, jaggery, jowar millet, crisp rolled oats, guar gum, yellow raisins, and cashewnut.',
-    },
-    {
-      id: 'millet' as const,
-      label: 'Millet Bar',
-      productName: 'Millet Nutri Bar',
-      summary:
-        'Whole ancient grains power: dates, dates syrup, honey, little millet, cardamom, almond, pumpkin seed, ghee, jaggery, jowar millet, crisp rolled oats, guar gum, yellow raisins, and cashewnut.',
-    },
-    {
-      id: 'ragi-mix' as const,
-      label: 'Ragi Mix',
-      productName: 'Nutri Ragi Mix',
-      summary:
-        'Gentle traditional porridge: sprouted ragi, rice, wheat, toor dal, urad dal, chana dal, jeera, pepper, methi, mustard seed, curry leaves, flax seeds, almonds, cashew, walnuts, and peanuts.',
-    },
-    {
-      id: 'ragi-bhel' as const,
-      label: 'Ragi Bhel',
-      productName: 'Ragi Bhel',
-      summary:
-        'Crunchy party mix: crispy ragi murmura, peanut, fried gram, fried curry leaves, cashew, coconut slices, sunflower oil, sugar, and chat masala.',
-    },
-  ];
-
-  const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0];
+  const [activeId, setActiveId] = useState<string>(TAB_MAP[0].id);
+  const activeProduct = PRODUCTS.find((p) => p.id === activeId) || PRODUCTS[0];
+  const serving = activeProduct.nutritionPerServing || activeProduct.nutrition;
 
   return (
-    <section className="relative w-full bg-[#35101D] text-[#F7EEDF] overflow-hidden">
-      {/* Organic wave top divider — ivory → plum */}
-      <div className="w-full overflow-hidden leading-[0] bg-[#F7EEDF]" aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 80"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          className="w-full h-16 sm:h-20 block"
-        >
-          <path
-            d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z"
-            fill="#35101D"
-          />
-        </svg>
-      </div>
+    <section className="relative py-20 sm:py-28 bg-forest-900 text-oat-100 overflow-hidden">
+      {/* Ambient botanical light */}
+      <div
+        className="absolute top-0 right-0 w-[640px] h-[640px] rounded-full pointer-events-none opacity-20 blur-3xl -translate-y-1/3 translate-x-1/4"
+        style={{ background: 'radial-gradient(circle, #D49A3A 0%, transparent 70%)' }}
+      />
 
-      {/* Content */}
-      <div className="py-16 sm:py-24">
-        {/* Faint ambient glow */}
-        <div
-          className="absolute top-1/3 left-0 w-[500px] h-[500px] pointer-events-none opacity-10 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #780D26 0%, transparent 70%)' }}
-        />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left: Ingredient Still-Life Image */}
+          <motion.div
+            className="lg:col-span-5 relative"
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="relative aspect-[4/4.4] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.4)] border border-oat-100/12">
+              <Image
+                src="/images/ingredients-still.jpg"
+                alt="Nutri Elan whole ingredients: sun-ripened dates, pumpkin seeds, raw cocoa, roasted almonds"
+                fill
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/75 via-transparent to-transparent" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-
-            {/* Left Column: Ingredient Photography */}
-            <motion.div
-              className="lg:col-span-6 relative"
-              initial={{ opacity: 0, scale: 0.97 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.5)] border border-white/10">
-                <Image
-                  src="/images/ingredients-still.jpg"
-                  alt="Nutri Elan whole ingredients: sun-ripened dates, pumpkin seeds, raw cocoa, roasted almonds"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                  priority
-                />
-                {/* Warm vignette */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-[#35101D]/50 via-transparent to-black/15 pointer-events-none" />
+              {/* Bottom Verification Card */}
+              <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-forest-950/85 backdrop-blur-md border border-oat-100/15 p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-harvest-400/20 text-harvest-300 flex items-center justify-center flex-shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-semibold text-white block">
+                      100% Verbatim Packaging Labels
+                    </span>
+                    <span className="text-[11px] text-oat-200/70">
+                      Every grain, nut, and spice declared openly
+                    </span>
+                  </div>
+                </div>
               </div>
-            </motion.div>
+            </div>
+          </motion.div>
 
-            {/* Right Column: Heading, Tabs, Copy */}
-            <motion.div
-              className="lg:col-span-6 space-y-7"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {/* Eyebrow */}
-              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.3em] font-semibold text-[#F7EEDF]/50">
-                Transparency First
-              </p>
-
-              {/* Heading */}
-              <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
-                Know every ingredient.
+          {/* Right: Interactive Product Tabs + Verbatim Ingredients + Nutrition Snapshot */}
+          <motion.div
+            className="lg:col-span-7 space-y-7"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div>
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-harvest-300 block mb-3">
+                Radical Transparency
+              </span>
+              <h2 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08]">
+                Know every <span className="italic font-normal text-harvest-300">ingredient.</span>
               </h2>
+            </div>
 
-              {/* Product Tabs */}
-              <div className="border-b border-white/15 pb-1">
-                <nav aria-label="Ingredient tabs by product" className="flex items-center gap-6 sm:gap-8 overflow-x-auto scrollbar-none">
-                  {tabs.map((tab) => {
-                    const isActive = activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`relative pb-3 text-sm sm:text-base font-serif tracking-wide whitespace-nowrap transition-colors duration-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
-                          isActive ? 'text-white font-semibold' : 'text-white/50 hover:text-white/90'
-                        }`}
-                      >
-                        <span>{tab.label}</span>
-                        {isActive && (
-                          <motion.span
-                            layoutId="activeIngredientUnderline"
-                            className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#780D26]"
-                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-
-              {/* Tab Content */}
-              <div className="min-h-[90px] flex flex-col justify-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentTab.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className="space-y-2"
+            {/* Product Tabs */}
+            <div className="flex flex-wrap items-center gap-2 border-b border-oat-100/15 pb-4">
+              {TAB_MAP.map((tab) => {
+                const isActive = activeId === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveId(tab.id)}
+                    className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
+                      isActive
+                        ? 'bg-oat-100 text-forest-900 shadow-md'
+                        : 'bg-oat-100/8 text-oat-200/75 hover:bg-oat-100/15 hover:text-white'
+                    }`}
                   >
-                    <p className="text-sm sm:text-base text-white/80 leading-relaxed font-sans">
-                      {currentTab.summary}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* CTA Link */}
+            {/* Active Product Verbatim Ingredient Breakdown */}
+            <div className="min-h-[230px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeProduct.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28 }}
+                  className="space-y-6"
+                >
+                  {/* Ingredient Pills */}
+                  <div className="flex flex-wrap gap-2">
+                    {activeProduct.ingredients.map((ing) => (
+                      <span
+                        key={ing}
+                        className="px-3.5 py-1.5 rounded-full bg-oat-100/10 border border-oat-100/15 text-xs font-medium text-oat-100 capitalize"
+                      >
+                        {ing}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Per-Serving Verified Macros */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="rounded-2xl bg-forest-950/60 border border-oat-100/10 p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-oat-200/60 block">
+                        Energy ({serving.servingSize})
+                      </span>
+                      <span className="font-mono text-lg font-bold text-white mt-0.5 block">
+                        {serving.energyKcal} <span className="text-xs font-normal text-oat-200/70">kcal</span>
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-forest-950/60 border border-oat-100/10 p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-oat-200/60 block">
+                        Protein
+                      </span>
+                      <span className="font-mono text-lg font-bold text-white mt-0.5 block">
+                        {serving.proteinG}g
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-forest-950/60 border border-oat-100/10 p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-oat-200/60 block">
+                        Dietary Fibre
+                      </span>
+                      <span className="font-mono text-lg font-bold text-white mt-0.5 block">
+                        {serving.dietaryFibreG}g
+                      </span>
+                    </div>
+                    <div className="rounded-2xl bg-forest-950/60 border border-oat-100/10 p-3.5">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-oat-200/60 block">
+                        Added Sugar
+                      </span>
+                      <span className="font-mono text-lg font-bold text-harvest-300 mt-0.5 block">
+                        {serving.addedSugarsG}g
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Allergen clarity */}
+                  <p className="text-xs text-oat-200/65">
+                    <strong className="text-oat-100">Allergen info:</strong>{' '}
+                    {activeProduct.allergens.join(' ')}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Links */}
+            <div className="pt-2 flex flex-wrap items-center gap-6">
               <Link
                 href="/ingredients"
-                className="inline-flex items-center gap-2 text-sm sm:text-base font-serif font-medium text-white/90 hover:text-white transition-colors duration-200 group border-b border-white/25 hover:border-white pb-0.5"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-oat-100 text-forest-900 text-xs font-semibold hover:bg-harvest-300 transition-colors group"
               >
-                <span>Explore ingredients</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                <span>Explore Full Ingredient Glossary</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </Link>
-            </motion.div>
-
-          </div>
+              <Link
+                href={`/products/${activeProduct.slug}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-oat-200 hover:text-white transition-colors underline underline-offset-4"
+              >
+                <span>Inspect {activeProduct.name} Nutrition Table</span>
+              </Link>
+            </div>
+          </motion.div>
         </div>
-      </div>
-
-      {/* Organic wave bottom divider — plum → ivory */}
-      <div className="w-full overflow-hidden leading-[0] bg-[#F7EEDF]" aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 80"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          className="w-full h-16 sm:h-20 block"
-          style={{ transform: 'rotate(180deg)' }}
-        >
-          <path
-            d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z"
-            fill="#35101D"
-          />
-        </svg>
       </div>
     </section>
   );

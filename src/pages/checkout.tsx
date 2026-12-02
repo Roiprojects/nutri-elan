@@ -40,7 +40,7 @@ export default function CheckoutPage() {
           <title>Order Confirmed | Nutri Elan</title>
         </Head>
         <Header theme="light" />
-        <main className="pt-28 pb-20 bg-ivory-50 min-h-screen">
+        <main className="pt-36 pb-24 bg-oat-100 min-h-screen">
           <div className="max-w-xl mx-auto px-4 sm:px-6 text-center space-y-6 bg-white p-8 sm:p-12 rounded-3xl border border-ivory-300 shadow-sm mt-8">
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-10 h-10" />
@@ -84,7 +84,7 @@ export default function CheckoutPage() {
 
       <Header theme="light" />
 
-      <main className="pt-28 pb-20 bg-ivory-50 min-h-screen">
+      <main className="pt-36 pb-24 bg-oat-100 min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center max-w-xl mx-auto">
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-aubergine-950">

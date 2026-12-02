@@ -2,56 +2,62 @@ import React, { useState } from 'react';
 import Head from 'next/head';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
-import { CinematicSequence } from '../components/cinematic/CinematicSequence';
-import { CategoryStrip } from '../components/home/CategoryStrip';
+import { HeroSection } from '../components/home/HeroSection';
+import { TrustPillars } from '../components/home/TrustPillars';
 import { ProductCollection } from '../components/home/ProductCollection';
+import { BrandFilmSection } from '../components/home/BrandFilmSection';
+import { MilestonesSection } from '../components/home/MilestonesSection';
 import { IngredientSection } from '../components/home/IngredientSection';
 import { StorySection } from '../components/home/StorySection';
+import { TestimonialsSection } from '../components/home/TestimonialsSection';
 import { PRODUCTS } from '../data/products';
 
 export default function HomePage() {
-  const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   return (
     <>
       <Head>
-        <title>Nutri Elan | Little rituals. Extraordinary flavour.</title>
+        <title>Nutri Elan | Wholesome Millet &amp; Ragi Nutrition for Kids &amp; Families</title>
         <meta
           name="description"
-          content="Wholesome snacks and mixes crafted with thoughtful ingredients, for everyday moments that feel special. Handcrafted in Bengaluru."
+          content="Parent-first millet bars, sprouted ragi porridge mix, and crunchy ragi snacks crafted in Bengaluru. Zero maida, zero preservatives, FSSAI certified."
         />
       </Head>
 
-      {/* 1. Header: Opaque Ivory, Logo left, Nav centered, Search & Bag (0) right */}
       <Header />
 
-      {/* Main Flow */}
-      <main id="main-content" className="relative w-full bg-[#F7EEDF] text-brand-body">
-        {/* 2. Cinematic Hero: Flowing Ivory Curve, Editorial Serif, Scroll-driven Frames */}
-        <CinematicSequence />
+      <main id="main-content" className="relative w-full bg-oat-100 text-[#231F1D]">
+        {/* 1. Editorial Split Hero with Interactive 4-Pack Pantry Stage */}
+        <HeroSection />
 
-        {/* 3. Category Strip: NUTRI BARS / RAGI MIX / CRUNCHY SNACKS */}
-        <CategoryStrip
-          activeCategory={selectedCategory}
-          onSelectCategory={(cat) => setSelectedCategory(cat)}
-        />
+        {/* 2. Clean-Label Trust & Quality Strip */}
+        <TrustPillars />
 
-        {/* 4. Product Collection: Find your favourite. */}
+        {/* 3. Shop The Collection with Interactive Category Filters & Label Flip */}
         <ProductCollection
           products={PRODUCTS}
           selectedCategory={selectedCategory}
+          onSelectCategory={(cat) => setSelectedCategory(cat)}
         />
 
-        {/* 5. Ingredient Section: Know every ingredient. Deep Plum Full-Width */}
+        {/* 4. Cinema Brand Film Video Showcase with Interactive Product Chapters */}
+        <BrandFilmSection />
+
+        {/* 5. Growing Milestones Guide (1+ Years to Family Pantry) */}
+        <MilestonesSection />
+
+        {/* 6. Deep Forest Interactive Ingredient Transparency Section */}
         <IngredientSection />
 
-        {/* 6. Story Section: Thoughtfully made. Simply enjoyed. */}
+        {/* 7. Parent-First Brand Story & Bengaluru Craft */}
         <StorySection />
+
+        {/* 8. Real Parent Testimonials & Final CTA */}
+        <TestimonialsSection />
       </main>
 
-      {/* 7. Compact Ivory Footer */}
       <Footer />
     </>
   );
 }
-
