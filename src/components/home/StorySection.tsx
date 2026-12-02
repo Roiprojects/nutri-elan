@@ -56,17 +56,16 @@ export const StorySection: React.FC = () => {
               <span className="text-[#0C458F] font-serif italic font-semibold">Love</span>
             </h2>
 
-            <p className="text-base text-[#2D415B] leading-[1.8]">
-              Nutri Elan Foods Pvt. Ltd. is a baby and early-childhood nutrition company focused on
-              creating safe, gentle, and trustworthy nutrition products for babies, toddlers, and
-              growing families.
+            <p className="text-base text-[#2D415B] leading-[1.8] font-medium">
+              At Nutri Elan, we are not just business owners — we are two mothers who truly
+              understand the everyday challenges parents face when it comes to their children&apos;s
+              eating habits.
             </p>
 
             <p className="text-sm text-[#4A5B72] leading-[1.8]">
-              The brand is built with a parent-first mindset, where clarity, safety, and calm
-              design matter more than loud visuals or exaggerated claims. We combine traditional
-              Indian nutrition with modern food science so every product supports daily use, easy
-              digestion, and long-term health foundations.
+              We started Nutri Elan with a simple mission — to create thoughtfully made snacks
+              using millets and ragi that children genuinely love and parents can trust with
+              confidence. Healthy eating should never feel like a compromise.
             </p>
 
             <ul className="space-y-3 pt-1">

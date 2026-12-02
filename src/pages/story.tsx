@@ -1,156 +1,452 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { PRODUCTS } from '../data/products';
-import { ShieldCheck, Heart, Sparkles, ArrowRight, Play } from 'lucide-react';
+import {
+  ChevronRight,
+  Heart,
+  ShieldCheck,
+  Sparkles,
+  Leaf,
+  Target,
+  Lightbulb,
+  ArrowRight,
+  Play,
+  Pause,
+} from 'lucide-react';
 
 export default function StoryPage() {
+  const videoWrapRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const wrap = videoWrapRef.current;
+    if (!video || !wrap) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !userPaused) {
+          video
+            .play()
+            .then(() => setIsPlaying(true))
+            .catch(() => {});
+        } else if (!entry.isIntersecting && !video.paused) {
+          video.pause();
+          setIsPlaying(false);
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [userPaused]);
+
+  const toggleVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      setUserPaused(false);
+      video
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
+    } else {
+      setUserPaused(true);
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const whyNutriElan = [
+    'That is exactly where the idea of Nutri Elan was born.',
+    'We started Nutri Elan with a simple mission — to create snacks that children love and parents can trust with confidence. Our products are thoughtfully made using nutritious ingredients like millets and ragi, which are naturally rich in fiber, calcium, iron, and essential nutrients important for growing children.',
+    'We strongly believe that healthy eating should never feel like a compromise. A snack can be both delicious and nourishing at the same time.',
+  ];
+
+  const reflections = [
+    {
+      icon: Heart,
+      label: "A mother's care",
+      desc: 'Recipes born from real family kitchens, tested by our own kids first.',
+    },
+    {
+      icon: ShieldCheck,
+      label: 'A commitment to better nutrition',
+      desc: 'Whole ancient millets, ragi, nuts, and seeds — never refined maida or excess sugar.',
+    },
+    {
+      icon: Sparkles,
+      label: 'Traditional goodness with modern taste',
+      desc: 'Timeless Indian nourishment crafted into joyful flavors children genuinely enjoy.',
+    },
+    {
+      icon: Leaf,
+      label: 'Honest ingredients and quality preparation',
+      desc: '100% declared labels, hygienic FSSAI-certified preparation in Bengaluru.',
+    },
+  ];
+
+  const packCardTints = [
+    'bg-[#FEF5E3] border-[#F7D081]/60',
+    'bg-[#E6F6F0] border-[#A3D1C2]/60',
+    'bg-[#FFFFFF] border-[#0C458F]/15',
+    'bg-[#E8F3FC] border-[#0C458F]/15',
+  ];
+
   return (
     <>
       <Head>
         <title>About Us | Nutri Elan — Nourishing with Love</title>
         <meta
           name="description"
-          content="Nutri Elan Foods Pvt Ltd combines traditional Indian millet nutrition with modern food science for safe, wholesome everyday kids and family snacks."
+          content="Founded by two mothers in Bengaluru, Nutri Elan creates honest millet and ragi snacks that children love and parents can trust with confidence."
         />
       </Head>
 
       <Header />
 
-      <main id="main-content" className="pt-36 pb-24 bg-transparent min-h-screen">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.24em] text-[#0C458F] block mb-2">
-              About Us
-            </span>
-            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0F223D] leading-[1.06]">
-              Nourishing with{' '}
-              <span className="text-[#0C458F] font-serif italic font-semibold">Love.</span>
+      <main id="main-content" className="bg-transparent min-h-screen">
+        {/* 1. Signature Royal Cobalt Blue Page Hero Banner (echoing nutrielan.com enhanced 20x) */}
+        <section className="relative pt-36 sm:pt-40 pb-16 sm:pb-20 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+          <div
+            className="absolute -top-24 right-0 w-[480px] h-[480px] rounded-full pointer-events-none opacity-25 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute bottom-0 left-10 w-[360px] h-[360px] rounded-full pointer-events-none opacity-20 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #FEF4DF 0%, transparent 70%)' }}
+          />
+
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <nav
+              aria-label="Breadcrumb"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5E1F8] mb-5"
+            >
+              <Link href="/" className="hover:text-white transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+              <span className="text-white font-bold">About Us</span>
+            </nav>
+
+            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+              About <span className="font-serif italic font-semibold text-[#FEF4DF]">Us</span>
             </h1>
-            <p className="mt-4 text-base text-[#4A5B72] leading-relaxed">
-              Built with a parent-first mindset where clarity, safety, and calm design matter more
-              than loud visuals or exaggerated claims.
+
+            <p className="mt-4 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
+              Founded by two mothers on a simple mission — creating wholesome millet &amp; ragi
+              snacks that children genuinely love and parents trust with complete confidence.
             </p>
           </div>
 
-          {/* Soft Sky-Blue & Sunlit Cream 4-Pack Showcase Banner (Official products/ PNGs) */}
-          <div className="relative w-full rounded-[2.25rem] overflow-hidden shadow-xl border border-[#0C458F]/15 bg-gradient-to-br from-[#E3F1FC] via-[#FFFFFF] to-[#FEF4DF] p-8 sm:p-12">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 items-end mb-8">
-              {PRODUCTS.map((prod) => (
-                <Link
-                  key={prod.id}
-                  href={`/products/${prod.slug}`}
-                  className="group relative h-44 sm:h-56 flex items-end justify-center"
-                >
-                  <Image
-                    src={prod.primaryImage}
-                    alt={prod.name}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 45vw, 22vw"
-                    className="object-contain object-bottom drop-shadow-[0_18px_24px_rgba(12,69,143,0.2)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-105"
-                  />
-                </Link>
-              ))}
-            </div>
+          {/* Smooth Wave Into White Canvas */}
+          <div className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]" aria-hidden="true">
+            <svg
+              viewBox="0 0 1440 48"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              className="w-full h-8 sm:h-12 block"
+            >
+              <path
+                d="M0,18 C320,56 700,0 1080,28 C1260,40 1360,18 1440,22 L1440,48 L0,48 Z"
+                fill="#FFFFFF"
+                fillOpacity="0.95"
+              />
+            </svg>
+          </div>
+        </section>
 
-            <div className="pt-6 border-t border-[#0C458F]/15 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <p className="font-serif italic text-xl sm:text-2xl text-[#0F223D] max-w-xl font-medium">
-                &ldquo;When food is crafted from honest whole grains, you never need artificial
-                chemistry to make it delicious.&rdquo;
-              </p>
-              <Link
-                href="/#brand-film"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C458F] text-white text-xs font-bold hover:bg-[#083269] transition-colors flex-shrink-0 self-start sm:self-auto shadow-sm"
+        {/* 2. Nourishing with Love & Why Nutri Elan? */}
+        <section className="py-16 sm:py-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              {/* Left: Authentic Story Copy */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.65 }}
+                className="lg:col-span-6 space-y-6"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Watch Brand Film</span>
-              </Link>
+                <div>
+                  <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E3F1FC] text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F] mb-3">
+                    About Us
+                  </span>
+                  <h2 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F223D] leading-[1.08]">
+                    Nourishing with{' '}
+                    <span className="text-[#0C458F] font-serif italic font-semibold">Love</span>
+                  </h2>
+                </div>
+
+                <div className="space-y-4 text-sm sm:text-[15px] text-[#2D415B] leading-[1.8]">
+                  <p className="font-semibold text-[#0F223D] text-base">
+                    At Nutri Elan, we are not just business owners — we are two mothers who truly
+                    understand the everyday challenges parents face when it comes to their
+                    children&apos;s eating habits.
+                  </p>
+
+                  <p>
+                    As mothers ourselves, we know how difficult it is to constantly say
+                    &ldquo;no&rdquo; to unhealthy junk foods that are easily available everywhere.
+                    Children are naturally attracted to colorful, tasty snacks loaded with
+                    preservatives, artificial flavors, and excess sugar, while parents silently
+                    worry about nutrition, immunity, and healthy growth.
+                  </p>
+
+                  <p>
+                    Convincing children to eat healthy snacks, finding nutritious alternatives that
+                    kids actually enjoy, balancing taste with health, and avoiding overly processed
+                    foods in daily snacking habits — every parent knows this daily balance.
+                  </p>
+                </div>
+
+                {/* Why Nutri Elan? */}
+                <div className="pt-4 border-t border-[#0C458F]/15 space-y-4">
+                  <h3 className="font-sans text-xl sm:text-2xl font-extrabold text-[#0C458F]">
+                    Why Nutri Elan?
+                  </h3>
+                  <ul className="space-y-3">
+                    {whyNutriElan.map((point, idx) => (
+                      <li key={idx} className="flex items-start gap-3 text-sm text-[#2D415B] leading-relaxed">
+                        <span className="w-6 h-6 rounded-full bg-[#E3F1FC] text-[#0C458F] font-mono text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                          0{idx + 1}
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+
+              {/* Right: Sculpted Sunlit Showcase of Official Nutri Elan Packs (products/) */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.97 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.7 }}
+                className="lg:col-span-6 relative"
+              >
+                <div className="relative rounded-[2.25rem] bg-gradient-to-br from-[#FFF9EC] via-[#FFFFFF] to-[#E6F2FC] p-6 sm:p-8 border border-[#0C458F]/15 shadow-[0_28px_75px_rgba(12,69,143,0.12)]">
+                  <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#0C458F] mb-6">
+                    <span>Founded by Two Mothers</span>
+                    <span className="text-[#2E9E52]">Bengaluru Kitchen</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    {PRODUCTS.map((prod, idx) => (
+                      <Link
+                        key={prod.id}
+                        href={`/products/${prod.slug}`}
+                        className={`group rounded-2xl p-4 sm:p-5 border flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${packCardTints[idx % packCardTints.length]}`}
+                      >
+                        <div className="relative w-full h-36 sm:h-44">
+                          <Image
+                            src={prod.primaryImage}
+                            alt={prod.name}
+                            fill
+                            priority={idx < 2}
+                            sizes="(max-width: 768px) 45vw, 240px"
+                            className="object-contain p-1 drop-shadow-[0_14px_20px_rgba(12,69,143,0.16)] transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                        <span className="mt-2 font-sans text-xs sm:text-sm font-bold text-[#0F223D] text-center group-hover:text-[#0C458F]">
+                          {prod.name}
+                        </span>
+                        <span className="text-[10px] font-mono text-[#4A5B72]">
+                          {prod.netQty} · ₹{prod.mrp}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
             </div>
           </div>
+        </section>
 
-          {/* Story Content */}
-          <div className="bg-white rounded-[2rem] p-8 sm:p-12 border border-[#0C458F]/15 shadow-xs space-y-8 text-[#2D415B] leading-relaxed text-base">
-            <div>
-              <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0F223D] mb-3">
-                A Parent-First Standard
-              </h2>
-              <p>
-                Nutri Elan Foods Pvt. Ltd. is a baby and early-childhood nutrition company focused
-                on creating safe, gentle, and trustworthy nutrition products for babies, toddlers,
-                and growing families. We combine traditional Indian nutrition with modern food
-                science so every recipe supports daily use, easy digestion, and long-term health
-                foundations.
-              </p>
+        {/* 3. Soft Sky-Ice Band — Every Product We Create Reflects (with Live Brand Film) */}
+        <section className="py-16 sm:py-24 bg-[#F2F8FD] border-y border-[#0C458F]/10 relative overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+              {/* Left: Real Brand Film Showcase */}
+              <motion.div
+                ref={videoWrapRef}
+                initial={{ opacity: 0, x: -18 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.65 }}
+                className="lg:col-span-6"
+              >
+                <div className="relative rounded-[2rem] overflow-hidden bg-[#0A2652] p-2.5 shadow-[0_26px_70px_rgba(12,69,143,0.22)] ring-1 ring-[#0C458F]/20">
+                  <div className="relative aspect-video w-full rounded-[1.5rem] overflow-hidden bg-black">
+                    <video
+                      ref={videoRef}
+                      src="/nutrielan/brand-film.mp4"
+                      poster="/nutrielan/poster.webp"
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      onClick={toggleVideo}
+                      onPlay={() => setIsPlaying(true)}
+                      onPause={() => setIsPlaying(false)}
+                      className="w-full h-full object-cover cursor-pointer"
+                    />
+                    <button
+                      type="button"
+                      onClick={toggleVideo}
+                      aria-label={isPlaying ? 'Pause brand film' : 'Play brand film'}
+                      className="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-white/95 hover:bg-[#0C458F] text-[#0C458F] hover:text-white flex items-center justify-center shadow-lg transition-colors"
+                    >
+                      {isPlaying ? (
+                        <Pause className="w-4 h-4" />
+                      ) : (
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Right: Every Product We Create Reflects */}
+              <motion.div
+                initial={{ opacity: 0, x: 18 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.65 }}
+                className="lg:col-span-6 space-y-6"
+              >
+                <div>
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F] block mb-2">
+                    Our Promise
+                  </span>
+                  <h2 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#0F223D] leading-tight">
+                    Every product we create{' '}
+                    <span className="text-[#0C458F]">reflects:</span>
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {reflections.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.label}
+                        className="bg-white rounded-2xl p-5 border border-[#0C458F]/15 shadow-xs space-y-2"
+                      >
+                        <div className="w-9 h-9 rounded-xl bg-[#E3F1FC] text-[#0C458F] flex items-center justify-center">
+                          <Icon className="w-4 h-4 stroke-[2.2]" />
+                        </div>
+                        <h3 className="font-sans text-sm font-extrabold text-[#0F223D]">
+                          {item.label}
+                        </h3>
+                        <p className="text-xs text-[#4A5B72] leading-relaxed">{item.desc}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="text-sm sm:text-base text-[#2D415B] leading-relaxed font-medium bg-white/80 rounded-2xl p-5 border border-[#0C458F]/10">
+                  At Nutri Elan, we are taking a small but meaningful step toward helping families
+                  build healthier snacking habits for the next generation.
+                </p>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Our Mission & Our Vision Cards (Directly replicating nutrielan.com enhanced 20x) */}
+        <section className="py-16 sm:py-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+              {/* Our Mission */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.6 }}
+                className="relative rounded-[2rem] bg-white p-8 sm:p-10 border border-[#0C458F]/20 shadow-[0_20px_55px_rgba(12,69,143,0.08)] text-center overflow-hidden group hover:-translate-y-1 transition-all"
+              >
+                <div
+                  className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0C458F] via-[#3D78C9] to-[#A3D1C2]"
+                  aria-hidden="true"
+                />
+                <div className="w-16 h-16 rounded-2xl bg-[#E3F1FC] text-[#0C458F] flex items-center justify-center mx-auto mb-6 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
+                  <Target className="w-8 h-8 stroke-[1.8]" />
+                </div>
+                <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0C458F] mb-4">
+                  Our Mission
+                </h2>
+                <p className="text-sm sm:text-base text-[#2D415B] leading-[1.8] max-w-md mx-auto">
+                  To create thoughtfully made snacks that bring together clean ingredients,
+                  exceptional flavour, and everyday ease for modern households.
+                </p>
+              </motion.div>
+
+              {/* Our Vision */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="relative rounded-[2rem] bg-white p-8 sm:p-10 border border-[#0C458F]/20 shadow-[0_20px_55px_rgba(12,69,143,0.08)] text-center overflow-hidden group hover:-translate-y-1 transition-all"
+              >
+                <div
+                  className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#A3D1C2] via-[#2E9E52] to-[#0C458F]"
+                  aria-hidden="true"
+                />
+                <div className="w-16 h-16 rounded-2xl bg-[#E3F4EE] text-[#2E9E52] flex items-center justify-center mx-auto mb-6 group-hover:bg-[#2E9E52] group-hover:text-white transition-colors">
+                  <Lightbulb className="w-8 h-8 stroke-[1.8]" />
+                </div>
+                <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0C458F] mb-4">
+                  Our Vision
+                </h2>
+                <p className="text-sm sm:text-base text-[#2D415B] leading-[1.8] max-w-md mx-auto">
+                  To become a leading premium snack brand that redefines everyday ready-to-eat
+                  choices for modern families through trust, taste, and thoughtful innovation.
+                </p>
+              </motion.div>
             </div>
 
-            <div>
-              <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0F223D] mb-3">
-                Rooted in Ancient Supergrains
-              </h2>
-              <p>
-                We returned to the dryland grains Indian families have trusted for generations:
-                Finger Millet (Ragi), Little Millet, and Jowar. Naturally rich in bioavailable
-                calcium, dietary fibre, and iron, these supergrains are gently paired with almonds,
-                cashews, walnuts, pumpkin seeds, sun-ripened dates, pure cocoa, and unrefined
-                jaggery.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4">
-              <div className="p-6 bg-[#FEF5E3] rounded-2xl border border-[#F7D081]/60 space-y-2">
-                <Heart className="w-5 h-5 text-[#E59A2E]" />
-                <h3 className="font-sans text-base font-bold text-[#0F223D]">
-                  Zero Maida &amp; Palm Oil
-                </h3>
-                <p className="text-xs text-[#4A5B72] leading-relaxed">
-                  Clean everyday recipes crafted from whole grains, nuts, seeds, ghee, and natural sweeteners.
-                </p>
-              </div>
-
-              <div className="p-6 bg-[#E6F6F0] rounded-2xl border border-[#A3D1C2]/60 space-y-2">
-                <ShieldCheck className="w-5 h-5 text-[#2E9E52]" />
-                <h3 className="font-sans text-base font-bold text-[#0F223D]">
-                  FSSAI Certified
-                </h3>
-                <p className="text-xs text-[#4A5B72] leading-relaxed">
-                  Hygienically manufactured and packed in licensed Bengaluru facilities with full traceability.
-                </p>
-              </div>
-
-              <div className="p-6 bg-[#E8F3FC] rounded-2xl border border-[#0C458F]/15 space-y-2">
-                <Sparkles className="w-5 h-5 text-[#0C458F]" />
-                <h3 className="font-sans text-base font-bold text-[#0F223D]">
-                  Kid-Approved Taste
-                </h3>
-                <p className="text-xs text-[#4A5B72] leading-relaxed">
-                  Balanced recipes that toddlers, school kids, and parents genuinely look forward to eating.
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-[#0C458F]/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            {/* Bottom Action Band */}
+            <div className="rounded-[2rem] bg-gradient-to-r from-[#0C458F] to-[#0A2652] text-white p-8 sm:p-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xl">
               <div>
-                <span className="font-sans text-xl font-extrabold text-[#0F223D] block">
-                  Ready to explore our pantry?
+                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FEF4DF] block mb-1.5">
+                  Handcrafted in Bengaluru
                 </span>
-                <span className="text-xs text-[#4A5B72]">
-                  Discover our four signature millet &amp; ragi recipes.
-                </span>
+                <h3 className="font-sans text-2xl sm:text-3xl font-extrabold text-white">
+                  Experience snacks both kids and parents love.
+                </h3>
               </div>
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#0C458F] text-white text-xs font-bold rounded-full hover:bg-[#083269] transition-colors shadow-sm"
-              >
-                <span>Order Now</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+                <Link
+                  href="/shop"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#0C458F] text-xs sm:text-sm font-bold hover:bg-[#FEF4DF] transition-colors shadow-sm"
+                >
+                  <span>Shop All Products</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/ingredients"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/30 text-white text-xs sm:text-sm font-bold hover:bg-white/15 transition-colors"
+                >
+                  <span>Inspect Ingredients</span>
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       </main>
 
       <Footer />
