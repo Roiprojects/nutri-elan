@@ -111,7 +111,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         </div>
 
         {/* Price + Add to Bag */}
-        <div className="mt-5 pt-4 border-t border-forest-900/8 flex items-center justify-between gap-3">
+        <div className="mt-5 pt-4 border-t border-forest-900/10 flex items-center justify-between gap-3">
           <div>
             <span className="font-serif text-xl font-bold text-forest-900">
               ₹{product.mrp}

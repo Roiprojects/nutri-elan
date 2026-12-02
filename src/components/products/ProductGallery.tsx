@@ -47,7 +47,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
         </div>
 
         {/* View pill */}
-        <div className="absolute bottom-4 right-4 bg-oat-50/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-forest-900 border border-forest-900/12 shadow-xs z-20">
+        <div className="absolute bottom-4 right-4 bg-oat-50/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-forest-900 border border-forest-900/15 shadow-xs z-20">
           {selectedIndex === 0 ? 'Front Packaging' : 'Back Label & Nutrition'}
         </div>
       </div>

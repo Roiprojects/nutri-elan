@@ -69,7 +69,7 @@ export const ProductCollection: React.FC<ProductCollectionProps> = ({
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 border ${
                     isSelected
                       ? 'bg-forest-900 text-oat-100 border-forest-900 shadow-sm'
-                      : 'bg-oat-50 text-[#4B4540] border-forest-900/12 hover:border-forest-900/35 hover:text-forest-900'
+                      : 'bg-oat-50 text-[#4B4540] border-forest-900/15 hover:border-forest-900/35 hover:text-forest-900'
                   }`}
                 >
                   {cat.label}

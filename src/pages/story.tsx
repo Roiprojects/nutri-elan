@@ -88,7 +88,7 @@ export default function StoryPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4">
-              <div className="p-6 bg-oat-100 rounded-2xl border border-forest-900/8 space-y-2">
+              <div className="p-6 bg-oat-100 rounded-2xl border border-forest-900/10 space-y-2">
                 <Heart className="w-5 h-5 text-terracotta-500" />
                 <h3 className="font-serif text-lg font-semibold text-forest-900">
                   Zero Maida &amp; Palm Oil
@@ -98,7 +98,7 @@ export default function StoryPage() {
                 </p>
               </div>
 
-              <div className="p-6 bg-oat-100 rounded-2xl border border-forest-900/8 space-y-2">
+              <div className="p-6 bg-oat-100 rounded-2xl border border-forest-900/10 space-y-2">
                 <ShieldCheck className="w-5 h-5 text-elan-green" />
                 <h3 className="font-serif text-lg font-semibold text-forest-900">
                   FSSAI Certified
@@ -108,7 +108,7 @@ export default function StoryPage() {
                 </p>
               </div>
 
-              <div className="p-6 bg-oat-100 rounded-2xl border border-forest-900/8 space-y-2">
+              <div className="p-6 bg-oat-100 rounded-2xl border border-forest-900/10 space-y-2">
                 <Sparkles className="w-5 h-5 text-harvest-500" />
                 <h3 className="font-serif text-lg font-semibold text-forest-900">
                   Kid-Approved Taste

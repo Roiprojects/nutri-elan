@@ -36,7 +36,7 @@ export const HeroSection: React.FC = () => {
             className="lg:col-span-6 space-y-7"
           >
             {/* Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-50 border border-forest-900/12 text-forest-800 text-xs font-semibold tracking-wide">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-50 border border-forest-900/15 text-forest-800 text-xs font-semibold tracking-wide">
               <Leaf className="w-3.5 h-3.5 text-elan-green" />
               <span>Parent-First Millet Nutrition · Handcrafted in Bengaluru</span>
             </div>
@@ -73,7 +73,7 @@ export const HeroSection: React.FC = () => {
                 onClick={scrollToFilm}
                 className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-white text-forest-900 border border-forest-900/15 text-sm font-semibold hover:border-forest-900 hover:bg-oat-200/70 transition-all duration-300 group"
               >
-                <span className="w-6 h-6 rounded-full bg-terracotta-500/12 text-terracotta-600 flex items-center justify-center group-hover:bg-terracotta-500 group-hover:text-white transition-colors">
+                <span className="w-6 h-6 rounded-full bg-terracotta-500/15 text-terracotta-600 flex items-center justify-center group-hover:bg-terracotta-500 group-hover:text-white transition-colors">
                   <Play className="w-3 h-3 fill-current ml-0.5" />
                 </span>
                 <span>Watch Brand Film</span>

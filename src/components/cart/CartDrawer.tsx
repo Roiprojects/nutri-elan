@@ -59,7 +59,7 @@ export const CartDrawer: React.FC = () => {
 
           {/* Free Shipping Progress Bar */}
           {items.length > 0 && (
-            <div className="px-6 py-3 bg-forest-50 border-b border-forest-900/8 space-y-2">
+            <div className="px-6 py-3 bg-forest-50 border-b border-forest-900/10 space-y-2">
               <div className="flex items-center gap-2 text-xs font-medium text-forest-900">
                 <Truck className="w-3.5 h-3.5 text-terracotta-500 flex-shrink-0" />
                 {remainingForFree > 0 ? (
@@ -83,7 +83,7 @@ export const CartDrawer: React.FC = () => {
           )}
 
           {/* Items */}
-          <div className="flex-1 overflow-y-auto p-6 divide-y divide-forest-900/8">
+          <div className="flex-1 overflow-y-auto p-6 divide-y divide-forest-900/10">
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12">
                 <div className="w-16 h-16 rounded-full bg-oat-200 flex items-center justify-center text-forest-800 mb-4">
@@ -106,7 +106,7 @@ export const CartDrawer: React.FC = () => {
             ) : (
               items.map((item) => (
                 <div key={item.product.id} className="py-4 first:pt-0 flex gap-4">
-                  <div className="relative w-20 h-20 bg-oat-200/80 rounded-2xl overflow-hidden border border-forest-900/8 flex-shrink-0 p-1.5">
+                  <div className="relative w-20 h-20 bg-oat-200/80 rounded-2xl overflow-hidden border border-forest-900/10 flex-shrink-0 p-1.5">
                     <Image
                       src={item.product.primaryImage}
                       alt={item.product.name}

@@ -74,7 +74,7 @@ export const TestimonialsSection: React.FC = () => {
                 </p>
               </div>
 
-              <footer className="mt-6 pt-4 border-t border-forest-900/8 flex items-center justify-between">
+              <footer className="mt-6 pt-4 border-t border-forest-900/10 flex items-center justify-between">
                 <div>
                   <span className="text-sm font-semibold text-forest-900 block">{rev.name}</span>
                   <span className="text-[11px] text-[#635B55]">{rev.role}</span>

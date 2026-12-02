@@ -111,7 +111,7 @@ export const MilestonesSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-forest-900/8 flex items-center justify-between">
+                <div className="mt-6 pt-4 border-t border-forest-900/10 flex items-center justify-between">
                   <span className="text-xs font-semibold text-forest-900">{product.name}</span>
                   <Link
                     href={`/products/${product.slug}`}

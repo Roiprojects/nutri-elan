@@ -216,7 +216,7 @@ export const BrandFilmSection: React.FC = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative rounded-3xl overflow-hidden bg-black border border-white/12 shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
+          className="relative rounded-3xl overflow-hidden bg-black border border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
         >
           <div className="relative aspect-video w-full bg-black">
             <video

@@ -49,7 +49,7 @@ export const IngredientSection: React.FC = () => {
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="relative aspect-[4/4.4] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.4)] border border-oat-100/12">
+            <div className="relative aspect-[4/4.4] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.4)] border border-oat-100/15">
               <Image
                 src="/images/ingredients-still.jpg"
                 alt="Nutri Elan whole ingredients: sun-ripened dates, pumpkin seeds, raw cocoa, roasted almonds"
@@ -107,7 +107,7 @@ export const IngredientSection: React.FC = () => {
                     className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
                       isActive
                         ? 'bg-oat-100 text-forest-900 shadow-md'
-                        : 'bg-oat-100/8 text-oat-200/75 hover:bg-oat-100/15 hover:text-white'
+                        : 'bg-oat-100/10 text-oat-200/75 hover:bg-oat-100/15 hover:text-white'
                     }`}
                   >
                     {tab.label}

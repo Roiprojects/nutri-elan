@@ -77,8 +77,8 @@ export const Header: React.FC<HeaderProps> = () => {
         <header
           className={`pointer-events-auto relative w-full rounded-full transition-all duration-500 ease-out overflow-hidden ${
             isScrolled
-              ? 'max-w-4xl bg-[#FFFDF9]/82 backdrop-blur-xl shadow-[0_18px_48px_rgba(17,43,32,0.14)] ring-1 ring-forest-900/12 py-2 px-3 sm:px-4'
-              : 'max-w-5xl bg-[#FFFDF9]/78 backdrop-blur-lg shadow-[0_12px_36px_rgba(17,43,32,0.08)] ring-1 ring-forest-900/10 py-2.5 px-3.5 sm:px-5'
+              ? 'max-w-4xl bg-[#FFFDF9]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.22)] ring-1 ring-forest-900/15 py-2 px-3 sm:px-4'
+              : 'max-w-5xl bg-[#FFFDF9]/95 backdrop-blur-lg shadow-[0_14px_38px_rgba(17,43,32,0.12)] ring-1 ring-forest-900/15 py-2.5 px-3.5 sm:px-5'
           }`}
         >
           <div className="flex items-center justify-between gap-3">
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = () => {
             <Link
               href="/"
               aria-label="Nutri Elan Home"
-              className="inline-flex items-center pl-1.5 pr-2 py-0.5 rounded-full hover:bg-forest-900/[0.04] transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
+              className="inline-flex items-center pl-1.5 pr-2 py-0.5 rounded-full hover:bg-forest-900/5 transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
             >
               <Logo variant="dark" size="sm" />
             </Link>
@@ -95,7 +95,7 @@ export const Header: React.FC<HeaderProps> = () => {
             <nav
               aria-label="Primary Navigation"
               onMouseLeave={() => setHoveredHref(null)}
-              className="hidden lg:flex items-center gap-0.5 bg-forest-900/[0.045] p-1 rounded-full border border-forest-900/[0.06]"
+              className="hidden lg:flex items-center gap-0.5 bg-oat-200/80 p-1 rounded-full border border-forest-900/10"
             >
               {navLinks.map((link) => {
                 const isActive = router.pathname === link.href;
@@ -107,15 +107,15 @@ export const Header: React.FC<HeaderProps> = () => {
                     onMouseEnter={() => setHoveredHref(link.href)}
                     className={`relative px-4 py-1.5 rounded-full text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5 ${
                       isActive
-                        ? 'text-forest-900'
-                        : 'text-[#231F1D]/75 hover:text-forest-900'
+                        ? 'text-forest-950'
+                        : 'text-forest-900/85 hover:text-forest-950'
                     }`}
                   >
                     {isHighlighted && (
                       <motion.span
                         layoutId="floatingNavHoverPill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-white shadow-[0_2px_10px_rgba(20,51,38,0.09)] ring-1 ring-forest-900/[0.06]"
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_2px_10px_rgba(20,51,38,0.12)] ring-1 ring-forest-900/10"
                       />
                     )}
                     <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -138,7 +138,7 @@ export const Header: React.FC<HeaderProps> = () => {
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search products"
-                className="w-9 h-9 rounded-full bg-forest-900/[0.05] hover:bg-forest-900 hover:text-oat-100 text-forest-900 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
+                className="w-9 h-9 rounded-full bg-oat-200/90 hover:bg-forest-900 hover:text-oat-100 text-forest-900 flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700"
               >
                 <Search className="w-4 h-4 stroke-[2]" />
               </button>
@@ -160,7 +160,7 @@ export const Header: React.FC<HeaderProps> = () => {
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden w-9 h-9 rounded-full bg-forest-900/[0.05] hover:bg-forest-900 hover:text-oat-100 text-forest-900 flex items-center justify-center transition-colors"
+                className="lg:hidden w-9 h-9 rounded-full bg-oat-200/90 hover:bg-forest-900 hover:text-oat-100 text-forest-900 flex items-center justify-center transition-colors"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -206,7 +206,7 @@ export const Header: React.FC<HeaderProps> = () => {
           aria-label="Search Nutri Elan products"
         >
           <div
-            className="w-full max-w-xl bg-oat-50/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-forest-900/12 p-6 space-y-5"
+            className="w-full max-w-xl bg-oat-50/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-forest-900/15 p-6 space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4 border-b border-forest-900/10">
@@ -246,7 +246,7 @@ export const Header: React.FC<HeaderProps> = () => {
                           router.push(`/products/${p.slug}`);
                           setSearchOpen(false);
                         }}
-                        className="flex items-center gap-3 p-2.5 rounded-2xl bg-oat-100 hover:bg-oat-200 border border-forest-900/8 text-left transition-colors group"
+                        className="flex items-center gap-3 p-2.5 rounded-2xl bg-oat-100 hover:bg-oat-200 border border-forest-900/10 text-left transition-colors group"
                       >
                         <div className="relative w-11 h-11 rounded-xl bg-oat-200/80 flex-shrink-0 p-1">
                           <Image src={p.primaryImage} alt={p.name} fill className="object-contain p-0.5" />
@@ -310,7 +310,7 @@ export const Header: React.FC<HeaderProps> = () => {
           aria-label="Mobile Navigation"
         >
           <div
-            className="w-full max-w-xs h-full bg-oat-50/95 backdrop-blur-xl rounded-3xl border border-forest-900/12 p-6 flex flex-col justify-between shadow-2xl"
+            className="w-full max-w-xs h-full bg-oat-50/95 backdrop-blur-xl rounded-3xl border border-forest-900/15 p-6 flex flex-col justify-between shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div>
@@ -321,7 +321,7 @@ export const Header: React.FC<HeaderProps> = () => {
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-9 h-9 rounded-full bg-forest-900/8 text-forest-900 flex items-center justify-center hover:bg-forest-900 hover:text-oat-100 transition-colors"
+                  className="w-9 h-9 rounded-full bg-forest-900/10 text-forest-900 flex items-center justify-center hover:bg-forest-900 hover:text-oat-100 transition-colors"
                   aria-label="Close menu"
                 >
                   <X className="w-4 h-4" />
