@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Product } from '../../types/product';
 import { useCart } from '../../context/CartContext';
-import { Plus, Check, RotateCw } from 'lucide-react';
+import { Plus, Check, RotateCw, Play, Pause } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -13,12 +13,36 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) => {
   const { addToCart } = useCart();
-  const [showBack, setShowBack] = useState(false);
+  const [viewMode, setViewMode] = useState<'front' | 'back' | 'video'>('front');
+  const [isHovered, setIsHovered] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [addedAnimation, setAddedAnimation] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const frontImage = product.primaryImage;
   const backImage = product.galleryImages[1] || frontImage;
   const hasBack = backImage !== frontImage;
+  const hasVideo = Boolean(product.videoUrl);
+
+  const isVideoActive = hasVideo && (viewMode === 'video' || (viewMode === 'front' && isHovered));
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !hasVideo) return;
+
+    if (isVideoActive) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      if (viewMode !== 'video') {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // Ignore seek before metadata loaded
+        }
+      }
+    }
+  }, [isVideoActive, hasVideo, viewMode]);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -28,8 +52,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
     setTimeout(() => setAddedAnimation(false), 1800);
   };
 
+  const toggleVideoMode = () => {
+    if (!hasVideo) return;
+    setViewMode((prev) => (prev === 'video' ? 'front' : 'video'));
+  };
+
+  const toggleLabelMode = () => {
+    if (!hasBack) return;
+    setViewMode((prev) => (prev === 'back' ? 'front' : 'back'));
+  };
+
   return (
-    <article className="group relative flex flex-col bg-white/85 backdrop-blur-md rounded-[1.75rem] overflow-hidden border border-forest-900/10 transition-all duration-500 hover:bg-white hover:border-[#C69B56]/45 hover:shadow-[0_28px_70px_rgba(11,29,21,0.12)] hover:-translate-y-1.5">
+    <article
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="group relative flex flex-col bg-white/85 backdrop-blur-md rounded-[1.75rem] overflow-hidden border border-forest-900/10 transition-all duration-500 hover:bg-white hover:border-[#C69B56]/45 hover:shadow-[0_28px_70px_rgba(11,29,21,0.12)] hover:-translate-y-1.5"
+    >
       {/* Gallery Pedestal Stage */}
       <div className="relative bg-gradient-to-b from-[#F5EFE4] to-[#ECE3D3] pt-4 pb-6 px-5 overflow-hidden">
         {/* Warm Studio Spotlight */}
@@ -41,42 +79,73 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
           }}
         />
 
-        {/* Top Minimal Ledger Bar */}
-        <div className="relative z-20 flex items-center justify-between gap-2 mb-3">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-forest-900/70">
+        {/* Top Minimal Ledger Bar & Stage Controls */}
+        <div className="relative z-20 flex items-center justify-between gap-1.5 mb-3">
+          <span
+            className={`text-[10px] font-mono uppercase tracking-[0.2em] transition-colors ${
+              isVideoActive && videoReady ? 'text-white/90 drop-shadow-sm' : 'text-forest-900/70'
+            }`}
+          >
             No. 0{index + 1} · {product.netQty}
           </span>
 
-          {hasBack && (
-            <button
-              type="button"
-              onClick={() => setShowBack((prev) => !prev)}
-              aria-label={showBack ? `Show front of ${product.name}` : `Show back label of ${product.name}`}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all border ${
-                showBack
-                  ? 'bg-forest-950 text-oat-50 border-forest-950'
-                  : 'bg-white/85 text-forest-900/80 border-forest-900/10 hover:bg-forest-950 hover:text-oat-50'
-              }`}
-            >
-              <RotateCw className="w-2.5 h-2.5" />
-              <span>{showBack ? 'Front' : 'Label'}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-1.5">
+            {hasVideo && (
+              <button
+                type="button"
+                onClick={toggleVideoMode}
+                aria-label={viewMode === 'video' ? `Stop film for ${product.name}` : `Play film for ${product.name}`}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all border ${
+                  viewMode === 'video'
+                    ? 'bg-[#B56537] text-oat-50 border-[#B56537] shadow-sm'
+                    : 'bg-white/90 text-forest-900/85 border-forest-900/10 hover:bg-forest-950 hover:text-oat-50'
+                }`}
+              >
+                {viewMode === 'video' ? (
+                  <Pause className="w-2.5 h-2.5 fill-current" />
+                ) : (
+                  <Play className="w-2.5 h-2.5 fill-current" />
+                )}
+                <span>Film</span>
+              </button>
+            )}
+
+            {hasBack && (
+              <button
+                type="button"
+                onClick={toggleLabelMode}
+                aria-label={viewMode === 'back' ? `Show front of ${product.name}` : `Show back label of ${product.name}`}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider transition-all border ${
+                  viewMode === 'back'
+                    ? 'bg-forest-950 text-oat-50 border-forest-950 shadow-sm'
+                    : 'bg-white/90 text-forest-900/85 border-forest-900/10 hover:bg-forest-950 hover:text-oat-50'
+                }`}
+              >
+                <RotateCw className="w-2.5 h-2.5" />
+                <span>{viewMode === 'back' ? 'Front' : 'Label'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Product Image Link */}
+        {/* Product Visual & Video Preview Link */}
         <Link
           href={`/products/${product.slug}`}
           aria-label={`View ${product.name}`}
-          className="relative block w-full aspect-[4/4.5] z-10"
+          className="relative block w-full aspect-[4/4.5] z-10 rounded-2xl overflow-hidden"
         >
-          {/* Soft Sculpted Contact Shadow */}
-          <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-3/5 h-3.5 bg-forest-950/15 rounded-full blur-md transition-all duration-500 group-hover:w-4/5 group-hover:bg-forest-950/25" />
+          {/* Soft Sculpted Contact Shadow (visible when showing PNG cutout) */}
+          <div
+            className={`absolute bottom-1 left-1/2 -translate-x-1/2 w-3/5 h-3.5 bg-forest-950/15 rounded-full blur-md transition-all duration-500 ${
+              isVideoActive && videoReady ? 'opacity-0' : 'group-hover:w-4/5 group-hover:bg-forest-950/25'
+            }`}
+          />
 
+          {/* Official Cutout Image Layer (Always mounted beneath video so it never flashes) */}
           <div className="relative w-full h-full transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.03]">
             <AnimatePresence mode="wait">
               <motion.div
-                key={showBack ? 'back' : 'front'}
+                key={viewMode === 'back' ? 'back' : 'front'}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
@@ -84,8 +153,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                 className="relative w-full h-full"
               >
                 <Image
-                  src={showBack ? backImage : frontImage}
-                  alt={`${product.name} ${showBack ? 'back nutrition label' : 'packaging'}`}
+                  src={viewMode === 'back' ? backImage : frontImage}
+                  alt={`${product.name} ${viewMode === 'back' ? 'back nutrition label' : 'packaging'}`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
                   className="object-contain p-1 drop-shadow-[0_18px_24px_rgba(11,29,21,0.18)]"
@@ -94,6 +163,27 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {/* Dedicated Studio Product Video Layer */}
+          {hasVideo && (
+            <div
+              className={`absolute inset-0 rounded-2xl overflow-hidden transition-opacity duration-500 ${
+                isVideoActive && videoReady ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              <video
+                ref={videoRef}
+                src={product.videoUrl}
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                onCanPlay={() => setVideoReady(true)}
+                className={`w-full h-full object-cover ${product.videoFocusClass || 'object-center'}`}
+              />
+              <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl pointer-events-none" />
+            </div>
+          )}
         </Link>
       </div>
 

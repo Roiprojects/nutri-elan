@@ -40,6 +40,8 @@ export interface Product {
   nutritionPerServing?: Partial<NutritionalInfo>;
   primaryImage: string;
   galleryImages: string[];
+  videoUrl?: string;
+  videoFocusClass?: string;
   inStock: boolean;
   featured: boolean;
   rating: number;
