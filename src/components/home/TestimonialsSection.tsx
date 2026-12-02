@@ -1,17 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Star, ArrowRight, ShieldCheck, Leaf, HeartHandshake, PackageCheck } from 'lucide-react';
 
 export const TestimonialsSection: React.FC = () => {
-  // Real parent reviews from nutrielan.com paired with official Nutri Elan cutouts
   const reviews = [
     {
       name: 'Sana',
       role: 'Verified Parent',
       product: 'Choco Millet Nutri Bar',
-      productImg: '/products/official/choco-millet-front.png',
       quote:
         'Nutri Elan products are perfect for school snack boxes. Kids enjoy them and parents feel good too.',
     },
@@ -19,7 +16,6 @@ export const TestimonialsSection: React.FC = () => {
       name: 'Rohini',
       role: 'Verified Parent',
       product: 'Millet Nutri Bar',
-      productImg: '/products/official/millet-bar-front.png',
       quote:
         'The Millet Nutri Bar tastes really good. Perfect balance of nutrition and flavor.',
     },
@@ -27,98 +23,77 @@ export const TestimonialsSection: React.FC = () => {
       name: 'Rohini M.',
       role: 'Verified Family Customer',
       product: 'Ragi Bhel',
-      productImg: '/products/official/ragi-bhel-front.png',
       quote:
         'Perfectly crunchy and tasty. A wholesome healthy snack that my whole family enjoys every evening.',
     },
   ];
 
-  // Directly mirrors the 4 blue-icon trust pillars on nutrielan.com
   const trustItems = [
-    {
-      icon: ShieldCheck,
-      title: 'Safe & Parent-Trusted',
-      desc: 'FSSAI certified small-batch recipes',
-    },
-    {
-      icon: Leaf,
-      title: '100% Natural & Preservative-Free',
-      desc: 'Zero maida, zero refined palm oil',
-    },
-    {
-      icon: HeartHandshake,
-      title: 'Nutrient-Dense for Growth',
-      desc: 'Whole millets, nuts, dates & seeds',
-    },
-    {
-      icon: PackageCheck,
-      title: 'Freshly Packed & Hygienic',
-      desc: 'Dispatched in 24–48 hrs from Bengaluru',
-    },
+    { icon: ShieldCheck, title: 'Safe & Parent-Trusted', desc: 'FSSAI certified recipes' },
+    { icon: Leaf, title: '0% Maida & Preservatives', desc: '100% natural grains' },
+    { icon: HeartHandshake, title: 'Nutrient-Dense', desc: 'Millets, nuts, dates & seeds' },
+    { icon: PackageCheck, title: 'Freshly Packed', desc: '24–48 hr Bengaluru dispatch' },
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-transparent relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* Two-Tone Heading directly matching nutrielan.com + Verified Rating Summary */}
+    <section className="py-20 sm:py-28 bg-white relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        {/* Clean Editorial Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto space-y-3"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#0C458F]/15 pb-8"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FEF4DF] border border-[#F7D081]/70 text-[11px] font-mono font-bold text-[#9A6310]">
-            <Star className="w-3.5 h-3.5 fill-[#E59A2E] text-[#E59A2E]" />
-            <span>4.9 / 5.0 · Loved by Indian Families</span>
-          </span>
-          <h2 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F223D]">
-            Happy Parents,{' '}
-            <span className="text-[#0C458F] font-serif italic font-semibold">Healthy Kids</span>
-          </h2>
+          <div>
+            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.26em] text-[#0C458F] mb-2">
+              4.9 / 5.0 · Verified Indian Families
+            </p>
+            <h2 className="font-sans text-4xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#0F223D]">
+              Happy parents,{' '}
+              <span className="text-[#0C458F] font-serif italic font-semibold">healthy kids.</span>
+            </h2>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 text-[#E59A2E]">
+            {[...Array(5)].map((_, i) => (
+              <Star key={i} className="w-4 h-4 fill-current" />
+            ))}
+            <span className="ml-2 text-xs font-mono font-bold text-[#0F223D]">
+              Loved across India
+            </span>
+          </div>
         </motion.div>
 
-        {/* 3 Product-Paired Soft-Ice Review Cards (echoing nutrielan.com enhanced 20x) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Clean Frameless 3-Column Editorial Quote Row (No Heavy Boxes, No Repeated Thumbnails!) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#0C458F]/15">
           {reviews.map((rev, idx) => (
             <motion.blockquote
               key={`${rev.name}-${idx}`}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
-              className="group relative bg-white rounded-[2rem] p-6 sm:p-7 border border-[#0C458F]/15 shadow-xs hover:shadow-[0_24px_55px_-20px_rgba(12,69,143,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+              className="py-8 md:py-2 md:px-8 first:pt-0 first:md:pl-0 last:pb-0 last:md:pr-0 flex flex-col justify-between gap-6"
             >
-              <div className="flex items-start gap-4">
-                {/* Real Official Pack Cutout Thumbnail */}
-                <div className="relative w-16 h-20 rounded-2xl bg-gradient-to-b from-[#F2F8FD] to-[#FEF5E3] border border-[#0C458F]/10 p-1.5 flex-shrink-0 shadow-xs">
-                  <Image
-                    src={rev.productImg}
-                    alt={rev.product}
-                    fill
-                    sizes="64px"
-                    className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
-                  />
+              <div className="space-y-4">
+                <div className="flex items-center gap-0.5 text-[#E59A2E]">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                  ))}
                 </div>
-
-                <div className="space-y-2 min-w-0">
-                  <div className="flex items-center gap-0.5 text-[#E59A2E]">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-[#0F223D] leading-relaxed font-medium">
-                    &ldquo;{rev.quote}&rdquo;
-                  </p>
-                </div>
+                <p className="font-serif text-lg sm:text-xl text-[#0F223D] leading-relaxed">
+                  &ldquo;{rev.quote}&rdquo;
+                </p>
               </div>
 
-              <footer className="mt-6 pt-4 border-t border-[#0C458F]/10 flex items-center justify-between gap-2">
+              <footer className="flex items-center justify-between gap-2 text-xs">
                 <div>
-                  <span className="text-sm font-extrabold text-[#0F223D] block">{rev.name}</span>
-                  <span className="text-[11px] text-[#4A5B72]">{rev.role}</span>
+                  <span className="font-extrabold text-[#0F223D] block">{rev.name}</span>
+                  <span className="text-[#4A5B72]">{rev.role}</span>
                 </div>
-                <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-[#F2F8FD] text-[#0C458F] border border-[#0C458F]/15">
+                <span className="font-mono text-[11px] font-bold text-[#0C458F]">
                   {rev.product}
                 </span>
               </footer>
@@ -126,17 +101,14 @@ export const TestimonialsSection: React.FC = () => {
           ))}
         </div>
 
-        {/* 4 Royal Cobalt Trust Badges Strip (echoing nutrielan.com's 4 trust icons) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-[#F2F8FD] rounded-[2rem] p-6 sm:p-8 border border-[#0C458F]/15">
+        {/* Calm Horizontal 4-Pillar Trust Row */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-10 border-y border-[#0C458F]/15">
           {trustItems.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.title}
-                className="flex items-center gap-3.5 bg-white rounded-2xl p-4 border border-[#0C458F]/10 shadow-xs"
-              >
-                <div className="w-11 h-11 rounded-xl bg-[#E3F1FC] text-[#0C458F] flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-5 h-5 stroke-[2]" />
+              <div key={item.title} className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-[#EEF6FC] text-[#0C458F] flex items-center justify-center flex-shrink-0">
+                  <Icon className="w-5 h-5 stroke-[1.9]" />
                 </div>
                 <div>
                   <h3 className="font-sans text-xs sm:text-sm font-extrabold text-[#0F223D] leading-snug">
@@ -149,42 +121,36 @@ export const TestimonialsSection: React.FC = () => {
           })}
         </div>
 
-        {/* Closing Royal Cobalt Blue CTA Banner */}
+        {/* Dramatic Clean Royal Cobalt Closing Callout */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.6 }}
-          className="rounded-[2.25rem] bg-gradient-to-r from-[#0C458F] via-[#124FA0] to-[#0A2652] text-white p-9 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative overflow-hidden shadow-[0_28px_75px_rgba(12,69,143,0.28)]"
+          className="rounded-[2.5rem] bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#082452] text-white p-10 sm:p-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative overflow-hidden"
         >
           <div
             className="absolute right-0 top-0 w-96 h-96 rounded-full pointer-events-none opacity-25 blur-3xl translate-x-1/3 -translate-y-1/3"
             style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
           />
-          <div
-            className="absolute left-0 bottom-0 w-72 h-72 rounded-full pointer-events-none opacity-20 blur-3xl -translate-x-1/4 translate-y-1/3"
-            style={{ background: 'radial-gradient(circle, #FEF4DF 0%, transparent 70%)' }}
-          />
 
-          <div className="relative z-10 max-w-xl">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-[#FEF4DF] mb-3">
-              Free Shipping Above ₹499
-            </span>
-            <h3 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.08]">
-              Upgrade your child&apos;s{' '}
-              <span className="font-serif italic font-semibold text-[#FEF4DF]">snack box</span> today.
-            </h3>
-            <p className="mt-3 text-sm text-[#DCEBFA] leading-relaxed">
-              Freshly packed in Bengaluru and delivered across India within 3–5 business days.
+          <div className="relative z-10 max-w-xl space-y-3">
+            <p className="text-[11px] font-mono font-bold uppercase tracking-[0.24em] text-[#FEF4DF]">
+              Free Pan-India Shipping Above ₹499
             </p>
+            <h3 className="font-sans text-3xl sm:text-5xl font-extrabold text-white leading-[1.06]">
+              Upgrade your child&apos;s{' '}
+              <span className="font-serif italic font-semibold text-[#FEF4DF]">snack box</span>{' '}
+              today.
+            </h3>
           </div>
 
           <div className="relative z-10 flex flex-wrap items-center gap-3.5">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white text-[#0C458F] text-sm font-bold hover:bg-[#FEF4DF] transition-colors shadow-md group"
+              className="btn-shimmer inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#0C458F] text-sm font-extrabold hover:bg-[#FEF4DF] transition-colors shadow-lg group"
             >
-              <span>Order Now</span>
+              <span>Shop All 4 Packs</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link

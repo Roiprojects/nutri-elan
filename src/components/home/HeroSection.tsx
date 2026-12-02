@@ -1,427 +1,212 @@
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowRight,
-  Play,
-  ShieldCheck,
-  Sparkles,
-  Plus,
-  Minus,
-  Film,
-  Layers,
-  Leaf,
-  Award,
-  Truck,
-} from 'lucide-react';
-import { PRODUCTS } from '../../data/products';
-import { useCart } from '../../context/CartContext';
-
-const MARQUEE_ITEMS = [
-  { icon: ShieldCheck, text: '0% Maida & Palm Oil' },
-  { icon: Leaf, text: 'Ancient Millets & Sprouted Ragi' },
-  { icon: Sparkles, text: 'Sweetened with Dates, Honey & Jaggery' },
-  { icon: Award, text: 'FSSAI Certified Bengaluru Kitchen' },
-  { icon: Truck, text: 'Free Shipping Across India Above ₹499' },
-  { icon: ShieldCheck, text: 'Founded by Two Mothers · 100% Honest Labels' },
-];
+import { ArrowRight, Play, Pause, X, ArrowDown } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
-  const { addToCart, updateQuantity, items } = useCart();
-  const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [stageHovered, setStageHovered] = useState<boolean>(false);
-  const [showClip, setShowClip] = useState<boolean>(false);
-  const [pointer, setPointer] = useState({ x: 50, y: 38 });
-
-  const activeProduct = PRODUCTS[activeIndex] || PRODUCTS[0];
-  const activeServing = activeProduct.nutritionPerServing || activeProduct.nutrition;
-  const activeInBagQty = items.find((i) => i.product.id === activeProduct.id)?.quantity || 0;
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [ambientPlaying, setAmbientPlaying] = useState(true);
+  const [cinemaModalOpen, setCinemaModalOpen] = useState(false);
 
   useEffect(() => {
-    if (stageHovered || showClip) return;
-    const id = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % PRODUCTS.length);
-    }, 4800);
-    return () => clearInterval(id);
-  }, [stageHovered, showClip]);
+    if (!cinemaModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCinemaModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cinemaModalOpen]);
 
-  const scrollToFilm = () => {
-    const el = document.getElementById('brand-film');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setPointer({ x, y });
+  const toggleAmbientVideo = () => {
+    const v = bgVideoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => {});
+      setAmbientPlaying(true);
+    } else {
+      v.pause();
+      setAmbientPlaying(false);
+    }
   };
 
   return (
-    <section className="relative pt-28 sm:pt-32 lg:pt-36 pb-10 sm:pb-16 bg-transparent overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-5">
-        {/* Sunlit Morning Editorial Hero Canvas — refined restraint & generous whitespace */}
-        <div className="relative rounded-[2.5rem] bg-gradient-to-br from-[#FFFBF2] via-[#FFFFFF] to-[#EDF6FE] border border-[#0C458F]/15 shadow-[0_32px_90px_-24px_rgba(12,69,143,0.14)] p-6 sm:p-10 lg:p-14 xl:p-16 overflow-hidden">
-          {/* Soft Sunlit Morning Glow Orbs */}
-          <div
-            className="absolute -top-28 -left-24 w-[480px] h-[480px] rounded-full pointer-events-none opacity-75 blur-3xl animate-drift-slow"
-            style={{ background: 'radial-gradient(circle, #FDEBC3 0%, transparent 70%)' }}
-          />
-          <div
-            className="absolute -bottom-28 right-1/4 w-[460px] h-[460px] rounded-full pointer-events-none opacity-65 blur-3xl animate-drift-reverse"
-            style={{ background: 'radial-gradient(circle, #D2E9FB 0%, transparent 70%)' }}
-          />
+    <>
+      {/* FULL-BLEED 100vh EDGE-TO-EDGE CINEMA HERO — ZERO BOXY CARDS, PURE VISUAL IMPACT */}
+      <section
+        id="brand-film"
+        className="relative w-full min-h-[92vh] lg:min-h-screen flex flex-col justify-between overflow-hidden bg-[#071D42] text-white"
+      >
+        {/* Full-Bleed HD Brand Film Backdrop */}
+        <video
+          ref={bgVideoRef}
+          src="/nutrielan/brand-film.mp4"
+          poster="/nutrielan/poster.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover scale-[1.02]"
+        />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
-            {/* Left Column: Clean Editorial Typography & Focused Dual CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-6 space-y-7"
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#0C458F]/15 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#E59A2E]" />
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0C458F]">
-                  Yum for life, little one!
+        {/* Art-Directed Royal Cobalt & Deep Navy Editorial Vignette — Deep Left for Text, Vibrant Film Right */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(100deg, rgba(7,29,66,0.92) 0%, rgba(10,48,104,0.68) 42%, rgba(7,29,66,0.20) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-44 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(7,29,66,0.92) 0%, rgba(7,29,66,0.35) 55%, transparent 100%)',
+          }}
+        />
+
+        {/* Top Spacer for Fixed Header */}
+        <div className="h-24" aria-hidden="true" />
+
+        {/* Center Editorial Copy Block — Confident, Spacious, Zero Clutter */}
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-3xl space-y-7"
+          >
+            <p className="text-[11px] sm:text-xs font-mono font-bold uppercase tracking-[0.28em] text-[#FEF4DF]">
+              Nutri Elan · Handcrafted in Bengaluru
+            </p>
+
+            <h1 className="font-sans text-5xl sm:text-6xl lg:text-[5rem] font-extrabold tracking-[-0.035em] text-white leading-[1.02]">
+              Healthy beginnings,
+              <br />
+              <span className="font-serif italic font-semibold text-[#FEF4DF]">
+                happy growing
+              </span>{' '}
+              little ones.
+            </h1>
+
+            <p className="text-base sm:text-xl text-[#DCEBFA] leading-relaxed max-w-xl font-normal">
+              Whole ancient millets, sprouted ragi, roasted nuts &amp; sun-ripened dates — zero
+              maida, zero shortcuts.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <a
+                href="#collection"
+                className="btn-shimmer inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#0C458F] hover:bg-[#FEF4DF] text-sm font-extrabold shadow-[0_18px_40px_rgba(0,0,0,0.3)] transition-all group active:scale-[0.98]"
+              >
+                <span>Shop the 4 Packs</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </a>
+
+              <button
+                type="button"
+                onClick={() => setCinemaModalOpen(true)}
+                className="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-sm font-bold transition-all group"
+              >
+                <span className="w-7 h-7 rounded-full bg-white text-[#0C458F] flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                 </span>
-              </div>
+                <span>Watch Brand Film</span>
+              </button>
+            </div>
+          </motion.div>
+        </div>
 
-              <h1 className="font-sans text-[2.5rem] sm:text-5xl xl:text-[4rem] font-extrabold tracking-[-0.035em] text-[#0F223D] leading-[1.04]">
-                Healthy beginnings,
-                <br />
-                <span className="text-[#0C458F] font-serif italic font-semibold">
-                  happy growing
-                </span>{' '}
-                <span className="text-[#0C458F]">little ones.</span>
-              </h1>
+        {/* Minimal Grounded Bottom Bar */}
+        <div className="relative z-10 border-t border-white/15">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#DCEBFA]">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-medium">
+              <span>
+                <strong className="text-white font-bold">0%</strong> Maida &amp; Palm Oil
+              </span>
+              <span className="hidden sm:inline text-white/30">·</span>
+              <span>
+                <strong className="text-white font-bold">100%</strong> Natural Grains &amp; Nuts
+              </span>
+              <span className="hidden sm:inline text-white/30">·</span>
+              <span>
+                <strong className="text-white font-bold">FSSAI</strong> Certified · Free Shipping
+                ₹499+
+              </span>
+            </div>
 
-              <p className="text-base sm:text-[17px] text-[#4A5B72] leading-[1.75] max-w-lg">
-                Pure ancient millets, sprouted ragi, roasted nuts, and sun-ripened dates blended by
-                two mothers in Bengaluru — safe, nourishing, and naturally delicious.
-              </p>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={toggleAmbientVideo}
+                aria-label={ambientPlaying ? 'Pause background video' : 'Play background video'}
+                className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-white/80 hover:text-white transition-colors"
+              >
+                {ambientPlaying ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5" />
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Play</span>
+                  </>
+                )}
+              </button>
 
-              {/* Focused Primary & Secondary CTAs + Quiet Tiffin Box Shortcut */}
-              <div className="space-y-3 pt-1">
-                <div className="flex flex-wrap items-center gap-3.5">
-                  <a
-                    href="#collection"
-                    className="btn-shimmer inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#0C458F] text-white text-sm font-bold shadow-[0_16px_36px_-8px_rgba(12,69,143,0.45)] hover:bg-[#083269] transition-all duration-300 group active:scale-[0.98]"
-                  >
-                    <span>Order Now</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                  </a>
+              <a
+                href="#collection"
+                className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[#FEF4DF] hover:text-white transition-colors"
+              >
+                <span>Scroll</span>
+                <ArrowDown className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                  <button
-                    type="button"
-                    onClick={scrollToFilm}
-                    className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-white text-[#0C458F] border border-[#0C458F]/20 text-sm font-bold hover:border-[#0C458F] hover:bg-[#F2F8FD] transition-all duration-300 shadow-xs group"
-                  >
-                    <span className="w-6 h-6 rounded-full bg-[#E6F6F0] text-[#2E9E52] flex items-center justify-center group-hover:bg-[#2E9E52] group-hover:text-white transition-colors">
-                      <Play className="w-3 h-3 fill-current ml-0.5" />
-                    </span>
-                    <span>Watch Brand Film</span>
-                  </button>
-                </div>
-
-                <a
-                  href="#tiffin-builder"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4A5B72] hover:text-[#0C458F] transition-colors pl-1 group"
-                >
-                  <span>Want to mix &amp; match?</span>
-                  <span className="text-[#0C458F] underline underline-offset-4">
-                    Build a custom Tiffin Box
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#0C458F] transition-transform group-hover:translate-x-0.5" />
-                </a>
-              </div>
-
-              {/* Clean Minimal Trust Proof Line */}
-              <div className="pt-6 border-t border-[#0C458F]/10 grid grid-cols-3 gap-5 max-w-md">
-                <div>
-                  <span className="font-sans text-2xl font-extrabold text-[#0C458F] block tracking-tight">
-                    0%
-                  </span>
-                  <span className="text-[11px] font-medium text-[#4A5B72]">
-                    Maida &amp; Palm Oil
-                  </span>
-                </div>
-                <div className="border-l border-[#0C458F]/10 pl-5">
-                  <span className="font-sans text-2xl font-extrabold text-[#2E9E52] block tracking-tight">
-                    100%
-                  </span>
-                  <span className="text-[11px] font-medium text-[#4A5B72]">
-                    Natural Grains
-                  </span>
-                </div>
-                <div className="border-l border-[#0C458F]/10 pl-5">
-                  <span className="font-sans text-2xl font-extrabold text-[#0F223D] block tracking-tight">
-                    FSSAI
-                  </span>
-                  <span className="text-[11px] font-medium text-[#4A5B72]">
-                    Certified Pure
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Right Column: Sculpted Cursor-Lit Studio 4-Pack & Film Pedestal */}
+      {/* Fullscreen Clean Cinema Modal for Brand Film */}
+      <AnimatePresence>
+        {cinemaModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setCinemaModalOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Nutri Elan Brand Film"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#041126]/90 backdrop-blur-lg"
+          >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 18 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              onMouseEnter={() => setStageHovered(true)}
-              onMouseLeave={() => {
-                setStageHovered(false);
-                setPointer({ x: 50, y: 38 });
-              }}
-              onMouseMove={handleStageMouseMove}
-              className="lg:col-span-6 relative"
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl rounded-3xl overflow-hidden bg-black ring-1 ring-white/20 shadow-2xl"
             >
-              <div className="relative rounded-[2.25rem] bg-gradient-to-b from-[#FFFFFF] via-[#F5FAFE] to-[#FEF5E2] p-5 sm:p-7 shadow-[0_28px_72px_-22px_rgba(12,69,143,0.18)] border border-[#0C458F]/15 overflow-hidden">
-                {/* Interactive Cursor-Following Warm Sunlit Spotlight */}
-                <div
-                  className="absolute inset-0 pointer-events-none transition-opacity duration-500"
-                  style={{
-                    background: `radial-gradient(360px circle at ${pointer.x}% ${pointer.y}%, rgba(254, 232, 184, 0.55), transparent 70%)`,
-                  }}
+              <button
+                type="button"
+                onClick={() => setCinemaModalOpen(false)}
+                aria-label="Close brand film"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-white text-white hover:text-[#0C458F] flex items-center justify-center backdrop-blur-md transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <div className="aspect-video w-full">
+                <video
+                  src="/nutrielan/brand-film.mp4"
+                  poster="/nutrielan/poster.webp"
+                  autoPlay
+                  controls
+                  playsInline
+                  className="w-full h-full object-cover"
                 />
-
-                {/* Minimal Top Stage Controls */}
-                <div className="relative z-20 flex items-center justify-between gap-2 mb-4 px-1">
-                  <div className="inline-flex items-center gap-1 bg-white/95 p-1 rounded-full border border-[#0C458F]/15 shadow-xs">
-                    <button
-                      type="button"
-                      onClick={() => setShowClip(false)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all ${
-                        !showClip
-                          ? 'bg-[#0C458F] text-white shadow-xs'
-                          : 'text-[#0C458F] hover:bg-[#EEF6FC]'
-                      }`}
-                    >
-                      <Layers className="w-3 h-3" />
-                      <span>Packs</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowClip(true)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider transition-all ${
-                        showClip
-                          ? 'bg-[#2E9E52] text-white shadow-xs'
-                          : 'text-[#0C458F] hover:bg-[#EEF6FC]'
-                      }`}
-                    >
-                      <Film className="w-3 h-3" />
-                      <span>Film</span>
-                    </button>
-                  </div>
-
-                  {/* Clean Progress Dots */}
-                  <div className="flex items-center gap-1.5" role="tablist" aria-label="Spotlight pack selector">
-                    {PRODUCTS.map((p, i) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={i === activeIndex}
-                        aria-label={`Select ${p.name}`}
-                        onClick={() => setActiveIndex(i)}
-                        className={`h-2 rounded-full transition-all duration-300 ${
-                          i === activeIndex
-                            ? 'w-7 bg-[#0C458F]'
-                            : 'w-2 bg-[#0C458F]/25 hover:bg-[#0C458F]/50'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {/* Stage Visual Area */}
-                <div className="relative z-10 min-h-[250px] sm:min-h-[310px] flex flex-col justify-end">
-                  <AnimatePresence mode="wait">
-                    {showClip && activeProduct.videoUrl ? (
-                      <motion.div
-                        key={`clip-${activeProduct.id}`}
-                        initial={{ opacity: 0, scale: 0.97 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.97 }}
-                        transition={{ duration: 0.28 }}
-                        className="relative w-full h-[250px] sm:h-[305px] rounded-[1.5rem] overflow-hidden bg-[#0A2652] ring-1 ring-[#0C458F]/20 shadow-lg mb-2"
-                      >
-                        <video
-                          src={activeProduct.videoUrl}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          className={`w-full h-full object-cover ${activeProduct.videoFocusClass || 'object-center'}`}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0A2652]/65 via-transparent to-transparent pointer-events-none" />
-                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between">
-                          <span className="text-[11px] font-mono font-bold text-white/95 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full">
-                            {activeProduct.name} · Studio Reel
-                          </span>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="packs-stage"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.24 }}
-                        className="relative grid grid-cols-4 gap-2 sm:gap-3 items-end min-h-[250px] sm:min-h-[310px] px-1 pt-4 pb-5"
-                      >
-                        <div
-                          className="absolute inset-x-6 bottom-4 h-px bg-gradient-to-r from-transparent via-[#0C458F]/20 to-transparent"
-                          aria-hidden="true"
-                        />
-
-                        {PRODUCTS.map((prod, idx) => {
-                          const isFocused = idx === activeIndex;
-                          return (
-                            <motion.button
-                              key={prod.id}
-                              type="button"
-                              onMouseEnter={() => setActiveIndex(idx)}
-                              onFocus={() => setActiveIndex(idx)}
-                              onClick={() => setActiveIndex(idx)}
-                              aria-label={`Spotlight ${prod.name}`}
-                              animate={{
-                                y: isFocused ? -14 : 0,
-                                scale: isFocused ? 1.12 : 0.92,
-                                opacity: isFocused ? 1 : 0.72,
-                              }}
-                              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                              className={`relative flex flex-col items-center justify-end h-[215px] sm:h-[280px] focus:outline-none ${
-                                isFocused ? 'z-20' : 'z-10 hover:opacity-100'
-                              }`}
-                            >
-                              {isFocused && (
-                                <motion.div
-                                  layoutId="heroPackHalo"
-                                  className="absolute inset-x-0 bottom-4 top-6 rounded-3xl bg-gradient-to-b from-[#E3F1FC]/75 to-[#FEF4DF]/75 blur-xl pointer-events-none"
-                                />
-                              )}
-
-                              <div
-                                className={`absolute bottom-0 w-4/5 h-4 rounded-full blur-md transition-opacity duration-300 ${
-                                  isFocused
-                                    ? 'bg-[#0C458F]/30 opacity-100'
-                                    : 'bg-[#0C458F]/15 opacity-50'
-                                }`}
-                              />
-
-                              <div className="relative w-full h-full">
-                                <Image
-                                  src={prod.primaryImage}
-                                  alt={prod.name}
-                                  fill
-                                  priority
-                                  sizes="(max-width: 768px) 25vw, 180px"
-                                  className="object-contain object-bottom drop-shadow-[0_18px_24px_rgba(12,69,143,0.18)]"
-                                />
-                              </div>
-                            </motion.button>
-                          );
-                        })}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Minimal Glass Spotlight Bar with Inline Quantity Stepper */}
-                <div className="relative z-20 mt-2 rounded-2xl bg-white/95 backdrop-blur-md px-4 sm:px-5 py-4 border border-[#0C458F]/15 shadow-sm">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeProduct.id}
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      transition={{ duration: 0.2 }}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#0C458F]">
-                          <span>{activeProduct.netQty}</span>
-                          <span>·</span>
-                          <span>{activeServing.proteinG}g Protein</span>
-                          <span>·</span>
-                          <span>{activeServing.dietaryFibreG}g Fibre</span>
-                        </div>
-                        <Link href={`/products/${activeProduct.slug}`}>
-                          <h2 className="font-sans text-lg sm:text-xl font-extrabold text-[#0F223D] hover:text-[#0C458F] mt-0.5 truncate transition-colors">
-                            {activeProduct.name}
-                          </h2>
-                        </Link>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-2.5 flex-shrink-0">
-                        <span className="font-mono text-xl font-extrabold text-[#0C458F] mr-1">
-                          ₹{activeProduct.mrp}
-                        </span>
-
-                        {activeInBagQty > 0 ? (
-                          <div className="inline-flex items-center rounded-full bg-[#0C458F] text-white p-0.5 shadow-sm">
-                            <button
-                              type="button"
-                              onClick={() => updateQuantity(activeProduct.id, activeInBagQty - 1)}
-                              aria-label={`Remove one ${activeProduct.name}`}
-                              className="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors"
-                            >
-                              <Minus className="w-3.5 h-3.5" />
-                            </button>
-                            <span className="w-7 text-center font-mono text-xs font-bold">
-                              {activeInBagQty}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => updateQuantity(activeProduct.id, activeInBagQty + 1)}
-                              aria-label={`Add another ${activeProduct.name}`}
-                              className="w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center transition-colors"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => addToCart(activeProduct, 1)}
-                            className="btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0C458F] hover:bg-[#083269] text-white text-xs font-bold transition-all active:scale-95 shadow-xs"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Add</span>
-                          </button>
-                        )}
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
               </div>
             </motion.div>
-          </div>
-        </div>
-
-        {/* Airy, Calm Sky-Ice Editorial Trust Ticker */}
-        <div className="relative rounded-full bg-[#F2F8FD] border border-[#0C458F]/15 text-[#0F223D] py-3 overflow-hidden">
-          <div className="animate-marquee flex items-center gap-8 px-4">
-            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={`${item.text}-${idx}`}
-                  className="inline-flex items-center gap-2 text-xs font-bold tracking-wide whitespace-nowrap text-[#0F223D]"
-                >
-                  <Icon className="w-3.5 h-3.5 text-[#0C458F] flex-shrink-0" />
-                  <span>{item.text}</span>
-                  <span className="text-[#E59A2E] ml-5">✦</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };

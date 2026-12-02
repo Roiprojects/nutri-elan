@@ -41,13 +41,13 @@ export const MobileBottomNav: React.FC = () => {
         </Link>
 
         <Link
-          href="/#tiffin-builder"
+          href="/ingredients"
           className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-[#0C458F]"
         >
           <span className="w-9 h-7 rounded-full bg-[#E3F1FC] flex items-center justify-center">
             <Package className="w-4 h-4" />
           </span>
-          <span className="text-[10px] font-bold">Tiffin Box</span>
+          <span className="text-[10px] font-bold">Labels</span>
         </Link>
 
         <Link
