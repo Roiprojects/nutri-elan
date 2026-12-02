@@ -3,12 +3,12 @@ import Head from 'next/head';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { HeroSection } from '../components/home/HeroSection';
-import { TrustPillars } from '../components/home/TrustPillars';
+import { ShopByCategorySection } from '../components/home/ShopByCategorySection';
 import { ProductCollection } from '../components/home/ProductCollection';
 import { BrandFilmSection } from '../components/home/BrandFilmSection';
 import { MilestonesSection } from '../components/home/MilestonesSection';
-import { IngredientSection } from '../components/home/IngredientSection';
 import { StorySection } from '../components/home/StorySection';
+import { IngredientSection } from '../components/home/IngredientSection';
 import { TestimonialsSection } from '../components/home/TestimonialsSection';
 import { PRODUCTS } from '../data/products';
 
@@ -18,42 +18,45 @@ export default function HomePage() {
   return (
     <>
       <Head>
-        <title>Nutri Elan | Wholesome Millet &amp; Ragi Nutrition for Kids &amp; Families</title>
+        <title>Nutri Elan | Healthy Beginnings, Happy Growing Little Ones</title>
         <meta
           name="description"
-          content="Parent-first millet bars, sprouted ragi porridge mix, and crunchy ragi snacks crafted in Bengaluru. Zero maida, zero preservatives, FSSAI certified."
+          content="Wholesome millet nutri bars, sprouted ragi porridge mix, and crunchy ragi bhel crafted in Bengaluru. Zero maida, 100% natural, FSSAI certified."
         />
       </Head>
 
       <Header />
 
-      <main id="main-content" className="relative w-full bg-transparent text-[#231F1D]">
-        {/* 1. Editorial Split Hero with Interactive 4-Pack Pantry Stage */}
+      <main id="main-content" className="relative w-full bg-transparent text-[#0F223D]">
+        {/* 1. Sunlit Morning Split Hero with Interactive 4-Pack Stage */}
         <HeroSection />
 
-        {/* 2. Clean-Label Trust & Quality Strip */}
-        <TrustPillars />
+        {/* 2. Shop By Category (Nutri Bars, Porridge & Mix, Crunchy Snacks) */}
+        <ShopByCategorySection
+          activeCategory={selectedCategory}
+          onSelectCategory={(cat) => setSelectedCategory(cat)}
+        />
 
-        {/* 3. Shop The Collection with Interactive Category Filters & Label Flip */}
+        {/* 3. Our Most Loved Products with Live Hover Video Preview & Label Flip */}
         <ProductCollection
           products={PRODUCTS}
           selectedCategory={selectedCategory}
           onSelectCategory={(cat) => setSelectedCategory(cat)}
         />
 
-        {/* 4. Cinema Brand Film Video Showcase with Interactive Product Chapters */}
+        {/* 4. Mint-Sage Botanical "Crunchy · Tasty · Nutritious" Brand Film Theatre */}
         <BrandFilmSection />
 
-        {/* 5. Growing Milestones Guide (1+ Years to Family Pantry) */}
+        {/* 5. Growing Milestones in Motion — 4 Dedicated Studio Product Video Reels */}
         <MilestonesSection />
 
-        {/* 6. Deep Forest Interactive Ingredient Transparency Section */}
-        <IngredientSection />
-
-        {/* 7. Parent-First Brand Story & Bengaluru Craft */}
+        {/* 6. Wavy Pastel Sky-Blue "About Us · Nourishing with Love" */}
         <StorySection />
 
-        {/* 8. Real Parent Testimonials & Final CTA */}
+        {/* 7. Deep Royal Navy Ingredient Transparency & Real Back-of-Pack Label Viewer */}
+        <IngredientSection />
+
+        {/* 8. "Happy Parents, Healthy Kids" Reviews, Trust Pillars & Royal Blue CTA */}
         <TestimonialsSection />
       </main>
 

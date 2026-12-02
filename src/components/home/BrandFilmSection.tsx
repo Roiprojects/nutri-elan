@@ -93,7 +93,6 @@ export const BrandFilmSection: React.FC = () => {
   const [duration, setDuration] = useState(60);
   const [userPaused, setUserPaused] = useState(false);
 
-  // Autoplay gently when scrolled into viewport; pause when out of viewport
   useEffect(() => {
     const video = videoRef.current;
     const section = sectionRef.current;
@@ -176,49 +175,59 @@ export const BrandFilmSection: React.FC = () => {
     <section
       id="brand-film"
       ref={sectionRef}
-      className="relative py-20 sm:py-28 bg-espresso-950 text-oat-100 overflow-hidden"
+      className="relative bg-mint-radiant text-[#0F223D] overflow-hidden"
     >
-      {/* Subtle warm golden cinema aura */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] pointer-events-none opacity-25 blur-3xl"
-        style={{ background: 'radial-gradient(ellipse, #C2592B 0%, transparent 70%)' }}
-      />
+      {/* Top Soft Organic Wave Transition */}
+      <div className="w-full overflow-hidden leading-[0]" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 56"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="w-full h-10 sm:h-14 block"
+        >
+          <path
+            d="M0,0 L1440,0 L1440,22 C1180,62 920,0 640,34 C380,64 180,14 0,36 Z"
+            fill="#FFFFFF"
+            fillOpacity="0.92"
+          />
+        </svg>
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Top Editorial Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+        {/* Iconic Mint-Teal Banner Header echoing nutrielan.com's Crunchy · Tasty · Nutritious */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6 }}
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
         >
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.25em] text-harvest-300 mb-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/85 border border-[#0C458F]/15 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] mb-3 shadow-xs">
               <Film className="w-3.5 h-3.5" />
-              <span>The Nutri Elan Film · 01:00</span>
+              <span>Brand Film · 01:00</span>
             </div>
-            <h2 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.08]">
-              Crafted in motion, from{' '}
-              <span className="italic font-normal text-harvest-300">harvest to pack.</span>
+            <h2 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0C458F] leading-[1.08]">
+              Crunchy · Tasty ·{' '}
+              <span className="font-serif italic font-semibold text-[#0F223D]">Nutritious</span>
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-oat-200/75 max-w-md leading-relaxed">
-            See every grain, nut, and signature recipe come together. Jump to any chapter below to
-            explore a specific product up close.
+          <p className="text-sm sm:text-base text-[#1A3548] max-w-md leading-relaxed font-medium">
+            Experience the goodness of millet-based snacks crafted in motion for modern families.
+            Tap any chapter below to jump directly to a product.
           </p>
         </motion.div>
 
-        {/* Cinema Video Frame */}
+        {/* Sleek Deep-Navy Cinema Frame inside the Mint Stage */}
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative rounded-3xl overflow-hidden bg-black border border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.65)]"
+          transition={{ duration: 0.7 }}
+          className="relative rounded-[2rem] overflow-hidden bg-[#0A2652] p-2 sm:p-3 shadow-[0_32px_85px_rgba(10,38,82,0.32)] ring-1 ring-white/50"
         >
-          <div className="relative aspect-video w-full bg-black">
+          <div className="relative aspect-video w-full rounded-[1.5rem] overflow-hidden bg-black">
             <video
               ref={videoRef}
               src="/nutrielan/brand-film.mp4"
@@ -239,24 +248,21 @@ export const BrandFilmSection: React.FC = () => {
               className="w-full h-full object-cover cursor-pointer"
             />
 
-            {/* Subtle bottom vignette for readable cinema controls */}
             <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
 
-            {/* Center Play Button Overlay when Paused */}
             {!isPlaying && (
               <button
                 type="button"
                 onClick={togglePlay}
                 aria-label="Play brand film"
-                className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-oat-100/95 text-forest-900 flex items-center justify-center shadow-2xl hover:scale-105 hover:bg-harvest-300 transition-all duration-200"
+                className="absolute inset-0 m-auto w-20 h-20 rounded-full bg-white text-[#0C458F] flex items-center justify-center shadow-2xl hover:scale-105 hover:bg-[#FEF4DF] transition-all duration-200"
               >
                 <Play className="w-8 h-8 fill-current ml-1" />
               </button>
             )}
 
-            {/* Minimal Floating Control Bar */}
+            {/* Cinema Controls */}
             <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 flex flex-col gap-3">
-              {/* Scrubber */}
               <div className="flex items-center gap-3">
                 <input
                   type="range"
@@ -266,18 +272,17 @@ export const BrandFilmSection: React.FC = () => {
                   value={currentTime}
                   onChange={handleScrub}
                   aria-label="Seek brand film timeline"
-                  className="w-full h-1.5 accent-terracotta-500 bg-white/25 rounded-full cursor-pointer"
+                  className="w-full h-1.5 accent-[#3D78C9] bg-white/30 rounded-full cursor-pointer"
                 />
               </div>
 
-              {/* Control Actions + Live Chapter Caption */}
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={togglePlay}
                     aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                    className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white flex items-center justify-center transition-colors"
+                    className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white flex items-center justify-center transition-colors"
                   >
                     {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                   </button>
@@ -286,22 +291,21 @@ export const BrandFilmSection: React.FC = () => {
                     type="button"
                     onClick={handleRestart}
                     aria-label="Restart video"
-                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white/90 flex items-center justify-center transition-colors"
+                    className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white flex items-center justify-center transition-colors"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
 
-                  <span className="font-mono text-xs text-white/85 pl-1">
-                    {formatTime(currentTime)} <span className="text-white/45">/</span>{' '}
+                  <span className="font-mono text-xs text-white/90 pl-1">
+                    {formatTime(currentTime)} <span className="text-white/50">/</span>{' '}
                     {formatTime(duration)}
                   </span>
                 </div>
 
-                {/* Live synced product link */}
                 <div className="flex items-center gap-3">
                   <Link
                     href={activeChapter.href}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-oat-100 text-forest-900 text-xs font-semibold hover:bg-harvest-300 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#0C458F] text-xs font-bold hover:bg-[#FEF4DF] transition-colors shadow-sm"
                   >
                     <span>{activeChapter.ctaLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -311,7 +315,7 @@ export const BrandFilmSection: React.FC = () => {
                     type="button"
                     onClick={handleFullscreen}
                     aria-label="Fullscreen video"
-                    className="hidden sm:flex w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white/90 items-center justify-center transition-colors"
+                    className="hidden sm:flex w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white items-center justify-center transition-colors"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
                   </button>
@@ -321,7 +325,7 @@ export const BrandFilmSection: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Interactive Chapter Selector Strip */}
+        {/* Crisp White & Royal Cobalt Chapter Cards */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {CHAPTERS.map((chap) => {
             const isCurrent = activeChapter.id === chap.id;
@@ -330,21 +334,21 @@ export const BrandFilmSection: React.FC = () => {
                 key={chap.id}
                 type="button"
                 onClick={() => seekTo(chap.startSec + 0.2)}
-                className={`text-left p-3.5 rounded-2xl border transition-all duration-250 ${
+                className={`text-left p-3.5 rounded-2xl border transition-all duration-200 ${
                   isCurrent
-                    ? 'bg-oat-100 text-forest-900 border-oat-100 shadow-lg'
-                    : 'bg-white/[0.04] text-oat-200/80 border-white/10 hover:bg-white/[0.09] hover:border-white/20'
+                    ? 'bg-[#0C458F] text-white border-[#0C458F] shadow-lg -translate-y-0.5'
+                    : 'bg-white/85 text-[#0F223D] border-white/80 hover:bg-white hover:border-[#0C458F]/35 shadow-xs'
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                  <span className={isCurrent ? 'text-terracotta-600 font-bold' : 'text-harvest-300/80'}>
+                  <span className={isCurrent ? 'text-[#FDE7BA] font-bold' : 'text-[#0C458F] font-bold'}>
                     {chap.num}
                   </span>
-                  <span className={isCurrent ? 'text-forest-900/60' : 'text-white/40'}>
+                  <span className={isCurrent ? 'text-white/75' : 'text-[#4A5B72]'}>
                     {formatTime(chap.startSec)}
                   </span>
                 </div>
-                <span className="font-serif text-sm font-semibold block truncate">
+                <span className="font-sans text-xs sm:text-sm font-bold block truncate">
                   {chap.label}
                 </span>
               </button>
@@ -352,11 +356,28 @@ export const BrandFilmSection: React.FC = () => {
           })}
         </div>
 
-        {/* Active Chapter Description Footnote */}
-        <p className="mt-4 text-xs sm:text-sm text-oat-200/70 text-center">
-          <span className="font-mono text-harvest-300 mr-2">Now Playing · {activeChapter.label}:</span>
+        <p className="mt-4 text-xs sm:text-sm text-[#0F223D]/85 text-center font-medium">
+          <span className="font-mono font-bold text-[#0C458F] mr-2">
+            Now Playing · {activeChapter.label}:
+          </span>
           {activeChapter.caption}
         </p>
+      </div>
+
+      {/* Bottom Soft Organic Wave Transition */}
+      <div className="w-full overflow-hidden leading-[0]" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 56"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="w-full h-10 sm:h-14 block"
+        >
+          <path
+            d="M0,26 C260,64 520,2 820,34 C1080,62 1280,14 1440,28 L1440,56 L0,56 Z"
+            fill="#FFFFFF"
+            fillOpacity="0.92"
+          />
+        </svg>
       </div>
     </section>
   );

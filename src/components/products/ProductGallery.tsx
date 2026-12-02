@@ -27,7 +27,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
     <div className="flex flex-col gap-4">
       {/* Main Studio Display */}
       {selectedMode === 'video' && hasVideo ? (
-        <div className="relative w-full aspect-square bg-[#0C1F17] rounded-[2rem] overflow-hidden ring-1 ring-[#C69B56]/35 shadow-xl flex items-center justify-center">
+        <div className="relative w-full aspect-square bg-[#0A2652] rounded-[2rem] overflow-hidden ring-1 ring-[#0C458F]/25 shadow-xl flex items-center justify-center">
           <video
             src={product!.videoUrl}
             autoPlay
@@ -38,26 +38,15 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             className={`w-full h-full object-cover ${product?.videoFocusClass || 'object-center'}`}
           />
 
-          <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-1.5 bg-black/55 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#E6CE9F] border border-white/15">
-            <Film className="w-3.5 h-3.5" />
+          <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-1.5 bg-[#0A2652]/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-white border border-white/20">
+            <Film className="w-3.5 h-3.5 text-[#A3D1C2]" />
             <span>Studio Product Film</span>
           </div>
         </div>
       ) : (
-        <div className="relative w-full aspect-square bg-oat-200/80 rounded-[2rem] overflow-hidden border border-forest-900/10 p-8 sm:p-12 shadow-sm flex items-center justify-center">
-          {/* Soft studio radial light */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-75"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.85) 0%, rgba(242, 236, 225, 0) 70%)',
-            }}
-          />
+        <div className="relative w-full aspect-square bg-gradient-to-b from-[#F3F8FE] via-white to-[#FEF6E4] rounded-[2rem] overflow-hidden border border-[#0C458F]/15 p-8 sm:p-12 shadow-sm flex items-center justify-center">
+          <div className="absolute bottom-8 w-1/2 h-4 bg-[#0C458F]/15 rounded-full blur-md" />
 
-          {/* Soft contact shadow */}
-          <div className="absolute bottom-8 w-1/2 h-4 bg-forest-950/15 rounded-full blur-md" />
-
-          {/* Packaging Cutout */}
           <div className="relative w-full h-full flex items-center justify-center z-10">
             <Image
               src={images[selectedIndex]}
@@ -65,12 +54,11 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               fill
               priority
               sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-contain p-2 drop-shadow-[0_18px_32px_rgba(20,51,38,0.2)] transition-all duration-300"
+              className="object-contain p-2 drop-shadow-[0_18px_30px_rgba(12,69,143,0.18)] transition-all duration-300"
             />
           </div>
 
-          {/* View pill */}
-          <div className="absolute bottom-4 right-4 bg-oat-50/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-forest-900 border border-forest-900/15 shadow-xs z-20">
+          <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#0C458F] border border-[#0C458F]/15 shadow-xs z-20">
             {selectedIndex === 0 ? 'Front Packaging' : 'Back Label & Nutrition'}
           </div>
         </div>
@@ -89,10 +77,10 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                 setSelectedIndex(idx);
               }}
               aria-label={`Select ${idx === 0 ? 'front' : 'back'} view`}
-              className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-oat-200/80 p-2 transition-all ${
+              className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#F4F9FE] p-2 transition-all ${
                 isActive
-                  ? 'border-terracotta-500 ring-2 ring-terracotta-500/20 shadow-md'
-                  : 'border-forest-900/10 hover:border-forest-900/40 opacity-75 hover:opacity-100'
+                  ? 'border-[#0C458F] ring-2 ring-[#0C458F]/20 shadow-md'
+                  : 'border-[#0C458F]/15 hover:border-[#0C458F]/45 opacity-80 hover:opacity-100'
               }`}
             >
               <div className="relative w-full h-full">
@@ -113,16 +101,16 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             type="button"
             onClick={() => setSelectedMode('video')}
             aria-label={`Play studio film for ${productName}`}
-            className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#0C1F17] text-oat-100 flex flex-col items-center justify-center gap-1.5 transition-all ${
+            className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#0C458F] text-white flex flex-col items-center justify-center gap-1.5 transition-all ${
               selectedMode === 'video'
-                ? 'border-[#D8B472] ring-2 ring-[#D8B472]/30 shadow-md'
-                : 'border-forest-900/25 hover:border-[#C69B56] opacity-85 hover:opacity-100'
+                ? 'border-[#2E9E52] ring-2 ring-[#2E9E52]/30 shadow-md'
+                : 'border-[#0C458F]/30 hover:bg-[#083269]'
             }`}
           >
-            <div className="w-8 h-8 rounded-full bg-[#D8B472]/20 text-[#E6CE9F] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center">
               <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
             </div>
-            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#E6CE9F]">
+            <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#FEF4DF] font-bold">
               Film
             </span>
           </button>

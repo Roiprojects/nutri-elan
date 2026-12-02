@@ -2,122 +2,113 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 
 export const StorySection: React.FC = () => {
   const principles = [
-    {
-      num: '01',
-      text: 'Parent-first mindset where clarity and safety matter more than loud marketing claims.',
-    },
-    {
-      num: '02',
-      text: 'Traditional Indian supergrains paired with modern food science and FSSAI hygiene.',
-    },
-    {
-      num: '03',
-      text: 'Designed for daily lunchboxes, easy digestion, and long-term growth foundations.',
-    },
+    'Built with a parent-first mindset where clarity, safety, and calm design come first.',
+    'Combines traditional Indian supergrains with modern food science & FSSAI hygiene.',
+    'Crafted for daily use, easy digestion, and long-term childhood health foundations.',
+  ];
+
+  const cardTints = [
+    'bg-[#FEF5E3] border-[#F7D081]/60',
+    'bg-[#E6F6F0] border-[#A3D1C2]/60',
+    'bg-[#FFFFFF] border-[#0C458F]/15',
+    'bg-[#F4F9FE] border-[#0C458F]/15',
   ];
 
   return (
-    <section className="py-24 sm:py-32 bg-transparent relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="relative bg-[#E3F1FC] text-[#0F223D] overflow-hidden">
+      {/* Iconic Scalloped / Wavy Top Divider echoing nutrielan.com's About Us band */}
+      <div className="w-full overflow-hidden leading-[0]" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 60"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="w-full h-10 sm:h-14 block"
+        >
+          <path
+            d="M0,0 L1440,0 L1440,24 C1240,64 1020,4 780,34 C540,64 260,8 0,34 Z"
+            fill="#FFFFFF"
+            fillOpacity="0.95"
+          />
+        </svg>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Column: Editorial Brand Manifesto */}
+          {/* Left Column: Authentic nutrielan.com About Us Copy */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 space-y-7"
+            transition={{ duration: 0.65 }}
+            className="lg:col-span-6 space-y-6"
           >
-            <div className="flex items-center gap-3">
-              <span className="w-7 h-px bg-[#C69B56]" aria-hidden="true" />
-              <span className="text-[11px] font-mono font-medium uppercase tracking-[0.26em] text-[#B56537]">
-                Nourishing with Love
-              </span>
-            </div>
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F] border border-[#0C458F]/15 shadow-xs">
+              About Us
+            </span>
 
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-[-0.02em] text-forest-950 leading-[1.05]">
-              Thoughtfully made.
-              <br />
-              <span className="italic text-[#B56537]">Simply enjoyed.</span>
+            <h2 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0F223D] leading-[1.08]">
+              Nourishing with{' '}
+              <span className="text-[#0C458F] font-serif italic font-semibold">Love</span>
             </h2>
 
-            <p className="text-base text-[#4C4641] leading-[1.8]">
-              Nutri Elan Foods Pvt. Ltd. is a Bengaluru-based kids and family nutrition house
-              focused on creating safe, gentle, and trustworthy foods for growing children.
+            <p className="text-base text-[#2D415B] leading-[1.8]">
+              Nutri Elan Foods Pvt. Ltd. is a baby and early-childhood nutrition company focused on
+              creating safe, gentle, and trustworthy nutrition products for babies, toddlers, and
+              growing families.
             </p>
 
-            <p className="text-sm text-[#635B55] leading-[1.8]">
-              We bring together Karnataka&apos;s rich heritage of finger millet (ragi), little millet,
-              and jowar with sun-dried dates, pure cocoa, and roasted nuts — so everyday eating
-              feels calm, honest, and joyful.
+            <p className="text-sm text-[#4A5B72] leading-[1.8]">
+              The brand is built with a parent-first mindset, where clarity, safety, and calm
+              design matter more than loud visuals or exaggerated claims. We combine traditional
+              Indian nutrition with modern food science so every product supports daily use, easy
+              digestion, and long-term health foundations.
             </p>
 
-            {/* Numbered Hairline Manifesto */}
-            <div className="divide-y divide-forest-900/10 border-y border-forest-900/10">
+            <ul className="space-y-3 pt-1">
               {principles.map((p) => (
-                <div key={p.num} className="py-3.5 flex items-baseline gap-4">
-                  <span className="font-mono text-[11px] text-[#B56537] flex-shrink-0">
-                    {p.num}
-                  </span>
-                  <span className="text-xs sm:text-sm text-forest-950/90 leading-relaxed">
-                    {p.text}
-                  </span>
-                </div>
+                <li key={p} className="flex items-start gap-3 text-xs sm:text-sm font-medium text-[#0F223D]">
+                  <CheckCircle2 className="w-4 h-4 text-[#2E9E52] flex-shrink-0 mt-0.5" />
+                  <span>{p}</span>
+                </li>
               ))}
-            </div>
+            </ul>
 
             <div className="pt-2">
               <Link
                 href="/story"
-                className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-forest-950 text-oat-50 text-xs uppercase tracking-[0.18em] font-semibold hover:bg-[#B56537] transition-colors shadow-sm group"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#0C458F] text-white text-sm font-bold hover:bg-[#083269] transition-colors shadow-md group"
               >
-                <span>Read Our Story</span>
+                <span>Know More</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
           </motion.div>
 
-          {/* Right Column: Velvet Gallery Frame of the 4 Official Products */}
+          {/* Right Column: Crisp White-Framed 4-Pack Bento Showcase (Official products/ PNGs) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, delay: 0.08 }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative w-full rounded-[2.25rem] bg-[#0C1F17] bg-forest-mesh border border-[#C69B56]/30 shadow-[0_32px_90px_rgba(11,29,21,0.28)] p-7 sm:p-10 overflow-hidden">
-              {/* Brass architectural inner frame */}
-              <div
-                className="absolute inset-3.5 rounded-[1.65rem] border border-[#C69B56]/20 pointer-events-none"
-                aria-hidden="true"
-              />
-
-              {/* Overhead warm gallery light */}
-              <div
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-[420px] h-[280px] pointer-events-none opacity-35 blur-3xl"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at top, rgba(226, 191, 128, 0.6) 0%, transparent 70%)',
-                }}
-              />
-
-              <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.24em] text-[#E6CE9F]/75 mb-7">
+            <div className="relative w-full rounded-[2.25rem] bg-white/95 backdrop-blur-md border border-[#0C458F]/15 shadow-[0_28px_70px_rgba(12,69,143,0.12)] p-6 sm:p-8">
+              <div className="flex items-center justify-between text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#0C458F] mb-6">
                 <span>Bengaluru Kitchen</span>
-                <span>4 Signature Recipes</span>
+                <span className="text-[#2E9E52]">4 Clean Recipes</span>
               </div>
 
-              {/* 2x2 Sculpted Museum Display */}
-              <div className="relative z-10 grid grid-cols-2 gap-4 sm:gap-5">
+              <div className="grid grid-cols-2 gap-4">
                 {PRODUCTS.map((prod, idx) => (
                   <Link
                     key={prod.id}
                     href={`/products/${prod.slug}`}
-                    className="group relative rounded-2xl p-4 sm:p-5 bg-white/[0.04] hover:bg-white/[0.08] border border-[#C69B56]/15 hover:border-[#C69B56]/40 flex flex-col items-center justify-center transition-all duration-300"
+                    className={`group relative rounded-2xl p-4 sm:p-5 border flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${cardTints[idx % cardTints.length]}`}
                   >
                     <div className="relative w-full h-36 sm:h-44">
                       <Image
@@ -125,13 +116,10 @@ export const StorySection: React.FC = () => {
                         alt={prod.name}
                         fill
                         sizes="(max-width: 768px) 45vw, 240px"
-                        className="object-contain p-1 drop-shadow-[0_18px_24px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:-translate-y-1.5 group-hover:scale-105"
+                        className="object-contain p-1 drop-shadow-[0_14px_18px_rgba(12,69,143,0.16)] transition-transform duration-300 group-hover:scale-105"
                       />
                     </div>
-                    <span className="mt-3 text-[10px] font-mono uppercase tracking-[0.18em] text-[#D8B472]">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-serif text-sm font-medium text-oat-50 text-center mt-0.5">
+                    <span className="mt-2 font-sans text-xs sm:text-sm font-bold text-[#0F223D] text-center group-hover:text-[#0C458F]">
                       {prod.name}
                     </span>
                   </Link>
@@ -139,17 +127,32 @@ export const StorySection: React.FC = () => {
               </div>
             </div>
 
-            {/* Brass-accented Editorial Pull-Quote Plaque */}
-            <div className="mt-5 sm:mt-0 sm:absolute sm:-bottom-7 sm:-left-7 bg-[#FFFDF9]/95 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-[#C69B56]/35 max-w-xs z-20">
-              <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#B56537] block">
-                Our Philosophy
+            {/* Floating Philosophy Card */}
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-white rounded-2xl p-5 shadow-xl border border-[#0C458F]/15 max-w-xs z-20">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#0C458F] block">
+                Parent-First Promise
               </span>
-              <p className="font-serif italic text-lg text-forest-950 mt-1.5 leading-snug">
-                &ldquo;Honest grains never need artificial chemistry to taste extraordinary.&rdquo;
+              <p className="font-serif italic text-base text-[#0F223D] mt-1 leading-snug">
+                &ldquo;Real ingredients never need artificial chemistry to taste wonderful.&rdquo;
               </p>
             </div>
           </motion.div>
         </div>
+      </div>
+
+      {/* Bottom Organic Wave Transition */}
+      <div className="w-full overflow-hidden leading-[0]" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 60"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="w-full h-10 sm:h-14 block"
+        >
+          <path
+            d="M0,26 C280,66 560,2 860,36 C1120,64 1300,14 1440,30 L1440,60 L0,60 Z"
+            fill="#0A2652"
+          />
+        </svg>
       </div>
     </section>
   );

@@ -31,33 +31,32 @@ html.lenis body {
 }
 
 html {
-  color: #231F1D;
-  background-color: #F9F5EE;
+  color: #0F223D;
+  background-color: #FFFFFF;
   text-rendering: optimizeLegibility;
 }
 
 body {
   font-family: var(--font-sans);
   background-color: transparent;
-  color: #231F1D;
+  color: #0F223D;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Editorial optical serif refinements */
 .font-serif {
   font-family: var(--font-serif);
   font-variation-settings: 'SOFT' 50, 'WONK' 0;
 }
 
-/* Slow ambient mesh background motion */
+/* Slow ambient sunlit watercolor orb motion */
 @keyframes driftSlow {
   0%, 100% {
     transform: translate3d(0px, 0px, 0) scale(1);
   }
   50% {
-    transform: translate3d(34px, 24px, 0) scale(1.06);
+    transform: translate3d(32px, 22px, 0) scale(1.06);
   }
 }
 
@@ -66,7 +65,7 @@ body {
     transform: translate3d(0px, 0px, 0) scale(1);
   }
   50% {
-    transform: translate3d(-32px, -22px, 0) scale(1.05);
+    transform: translate3d(-30px, -20px, 0) scale(1.05);
   }
 }
 
@@ -78,19 +77,27 @@ body {
   animation: driftReverse 24s ease-in-out infinite;
 }
 
-/* Subtle atelier dot-grid background pattern */
+/* Crisp cobalt atelier dot-grid background */
 .bg-atelier-dots {
-  background-image: radial-gradient(rgba(20, 51, 38, 0.11) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(12, 69, 143, 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
-/* Subtle dark botanical weave pattern */
-.bg-forest-mesh {
+/* Deep Royal Navy mesh for signature contrast bands */
+.bg-navy-mesh {
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(212, 154, 58, 0.16), transparent 45%),
-    radial-gradient(circle at 88% 82%, rgba(194, 89, 43, 0.16), transparent 45%),
-    radial-gradient(rgba(250, 247, 242, 0.06) 1px, transparent 1px);
+    radial-gradient(circle at 12% 18%, rgba(163, 209, 194, 0.18), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(254, 244, 223, 0.14), transparent 45%),
+    radial-gradient(rgba(222, 238, 251, 0.08) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* Signature fresh Mint-Sage botanical gradient (from nutrielan.com Crunchy banner) */
+.bg-mint-radiant {
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.45), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(12, 69, 143, 0.08), transparent 55%),
+    linear-gradient(135deg, #B5DDD0 0%, #9ECDBD 52%, #C9E7DD 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -100,32 +107,31 @@ body {
   }
 }
 
-/* Refined Scrollbar */
+/* Refined Royal Cobalt Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F9F5EE;
+  background: #F4F9FD;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(20, 51, 38, 0.24);
+  background: rgba(12, 69, 143, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #C2592B;
+  background: #0C458F;
 }
 
 /* Selection */
 ::selection {
-  background-color: #143326;
-  color: #FAF7F2;
+  background-color: #0C458F;
+  color: #FFFFFF;
 }
 
-/* Hide scrollbar for horizontal tab strips */
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;

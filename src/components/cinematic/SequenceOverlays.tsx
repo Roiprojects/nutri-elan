@@ -149,38 +149,33 @@ export const SequenceOverlays: React.FC<SequenceOverlaysProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.35 }}
-              className={`max-w-sm sm:max-w-md p-5 sm:p-6 rounded-2xl shadow-xl space-y-2 pointer-events-auto transition-colors duration-300 ${
-                isLightTone
+              className={`max-w-sm sm:max-w-md p-5 sm:p-6 rounded-2xl shadow-xl space-y-2 pointer-events-auto transition-colors duration-300 ${isLightTone
                   ? 'bg-[#F7EEDF]/90 backdrop-blur-md text-brand-body border border-[rgba(53,16,29,0.18)]'
                   : 'bg-[#220914]/80 backdrop-blur-md text-[#F7EEDF] border border-white/15'
-              }`}
+                }`}
             >
               <span
-                className={`text-[10px] font-mono font-bold tracking-widest uppercase block ${
-                  isLightTone ? 'text-brand-burgundy' : 'text-[#d7b872]'
-                }`}
+                className={`text-[10px] font-mono font-bold tracking-widest uppercase block ${isLightTone ? 'text-brand-burgundy' : 'text-[#d7b872]'
+                  }`}
               >
                 {activeOverlay.badge || 'Nutri Elan Bengaluru'}
               </span>
               <h2
-                className={`font-serif text-2xl sm:text-3xl font-bold leading-tight ${
-                  isLightTone ? 'text-brand-plum' : 'text-white'
-                }`}
+                className={`font-serif text-2xl sm:text-3xl font-bold leading-tight ${isLightTone ? 'text-brand-plum' : 'text-white'
+                  }`}
               >
                 {activeOverlay.title}
               </h2>
               <p
-                className={`text-xs sm:text-sm leading-relaxed font-sans ${
-                  isLightTone ? 'text-brand-body/90' : 'text-white/90'
-                }`}
+                className={`text-xs sm:text-sm leading-relaxed font-sans ${isLightTone ? 'text-brand-body/90' : 'text-white/90'
+                  }`}
               >
                 {activeOverlay.subtitle}
               </p>
               {activeOverlay.description && (
                 <p
-                  className={`text-[11px] font-mono pt-1 ${
-                    isLightTone ? 'text-brand-burgundy/80' : 'text-[#e3cc98]'
-                  }`}
+                  className={`text-[11px] font-mono pt-1 ${isLightTone ? 'text-brand-burgundy/80' : 'text-[#e3cc98]'
+                    }`}
                 >
                   {activeOverlay.description}
                 </p>
@@ -194,11 +189,10 @@ export const SequenceOverlays: React.FC<SequenceOverlaysProps> = ({
                       onSkipToCollection();
                     }
                   }}
-                  className={`inline-flex items-center gap-1.5 text-xs font-serif font-bold transition-colors ${
-                    isLightTone
+                  className={`inline-flex items-center gap-1.5 text-xs font-serif font-bold transition-colors ${isLightTone
                       ? 'text-brand-burgundy hover:text-brand-plum'
                       : 'text-[#d7b872] hover:text-white'
-                  }`}
+                    }`}
                 >
                   <span>Explore Collection Below</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -212,16 +206,14 @@ export const SequenceOverlays: React.FC<SequenceOverlaysProps> = ({
       {/* 4. Bottom-Right Scroll Indicator matching screenshot ("01 / SCROLL TO EXPLORE ↓") */}
       <div className="absolute bottom-6 sm:bottom-10 right-6 sm:right-12 z-30 pointer-events-none flex flex-col items-end text-right">
         <div
-          className={`font-serif text-lg sm:text-xl font-bold leading-none transition-colors duration-300 ${
-            isLightTone ? 'text-brand-plum' : 'text-white/95'
-          }`}
+          className={`font-serif text-lg sm:text-xl font-bold leading-none transition-colors duration-300 ${isLightTone ? 'text-brand-plum' : 'text-white/95'
+            }`}
         >
           0{sceneIndex} /
         </div>
         <div
-          className={`flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase font-bold mt-1 transition-colors duration-300 ${
-            isLightTone ? 'text-brand-plum/80' : 'text-white/80'
-          }`}
+          className={`flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono tracking-[0.2em] uppercase font-bold mt-1 transition-colors duration-300 ${isLightTone ? 'text-brand-plum/80' : 'text-white/80'
+            }`}
         >
           <span>{sceneName}</span>
           <ChevronDown className="w-3.5 h-3.5 animate-bounce stroke-[2.5]" />
