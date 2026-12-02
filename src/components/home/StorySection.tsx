@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { PRODUCTS } from '../../data/products';
 
 export const StorySection: React.FC = () => {
   const principles = [
@@ -65,7 +66,7 @@ export const StorySection: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Right Column: Editorial Still Life */}
+          {/* Right Column: Editorial 4-Pack Composition using exclusively official products/ PNGs */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -73,18 +74,51 @@ export const StorySection: React.FC = () => {
             transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative aspect-[4/3] w-full rounded-[2rem] overflow-hidden shadow-[0_28px_70px_rgba(20,51,38,0.16)] border border-forest-900/10">
-              <Image
-                src="/images/story-still.jpg"
-                alt="Whole finger millet in ceramic bowl, rolled oats, almonds, and natural ingredients"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
+            <div className="relative w-full rounded-[2rem] bg-white/75 backdrop-blur-md border border-forest-900/10 shadow-[0_28px_70px_rgba(20,51,38,0.12)] p-6 sm:p-10 overflow-hidden">
+              {/* Warm architectural sun glow */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 40%, rgba(243, 224, 181, 0.55) 0%, rgba(250, 247, 242, 0) 70%)',
+                }}
               />
+
+              {/* 2x2 Sculpted Product Showcase Grid */}
+              <div className="relative z-10 grid grid-cols-2 gap-4 sm:gap-5">
+                {PRODUCTS.map((prod, idx) => (
+                  <Link
+                    key={prod.id}
+                    href={`/products/${prod.slug}`}
+                    className={`group relative rounded-2xl p-4 sm:p-5 border border-forest-900/10 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
+                      idx === 0
+                        ? 'bg-[#F5EBE4]/80'
+                        : idx === 1
+                        ? 'bg-[#FBF3E0]/80'
+                        : idx === 2
+                        ? 'bg-[#E9F1EB]/80'
+                        : 'bg-[#FCEEE5]/80'
+                    }`}
+                  >
+                    <div className="relative w-full h-36 sm:h-44">
+                      <Image
+                        src={prod.primaryImage}
+                        alt={prod.name}
+                        fill
+                        sizes="(max-width: 768px) 45vw, 240px"
+                        className="object-contain p-1 drop-shadow-[0_12px_20px_rgba(20,51,38,0.18)] transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <span className="mt-2 font-serif text-xs sm:text-sm font-semibold text-forest-900 text-center">
+                      {prod.name}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
 
-            {/* Floating Heritage Stat Card */}
-            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-oat-50 rounded-2xl p-5 shadow-xl border border-forest-900/10 max-w-xs">
+            {/* Floating Heritage Quote Card */}
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-xl border border-forest-900/10 max-w-xs z-20">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-terracotta-600 font-semibold block">
                 Bengaluru Kitchen
               </span>

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
+import { PRODUCTS } from '../data/products';
 import { ShieldCheck, Heart, Sparkles, ArrowRight, Play } from 'lucide-react';
 
 export default function StoryPage() {
@@ -36,16 +37,28 @@ export default function StoryPage() {
             </p>
           </div>
 
-          {/* Editorial Film/Poster Banner */}
-          <div className="relative aspect-[16/9] w-full rounded-[2rem] overflow-hidden shadow-xl border border-forest-900/10">
-            <Image
-              src="/images/story-still.jpg"
-              alt="Nutri Elan whole ragi, rolled oats, and natural ingredients"
-              fill
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/20 to-transparent flex flex-col sm:flex-row sm:items-end justify-between gap-4 p-8">
+          {/* Editorial 4-Pack Studio Showcase Banner (exclusively from products/) */}
+          <div className="relative w-full rounded-[2rem] overflow-hidden shadow-xl border border-forest-900/15 bg-forest-900 bg-forest-mesh p-8 sm:p-12">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 items-end mb-8">
+              {PRODUCTS.map((prod) => (
+                <Link
+                  key={prod.id}
+                  href={`/products/${prod.slug}`}
+                  className="group relative h-44 sm:h-56 flex items-end justify-center"
+                >
+                  <Image
+                    src={prod.primaryImage}
+                    alt={prod.name}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 45vw, 22vw"
+                    className="object-contain object-bottom drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-2 group-hover:scale-105"
+                  />
+                </Link>
+              ))}
+            </div>
+
+            <div className="pt-6 border-t border-oat-100/15 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <p className="font-serif text-xl sm:text-2xl text-oat-50 max-w-xl font-medium">
                 &ldquo;When food is crafted from honest whole grains, you never need artificial
                 chemistry to make it delicious.&rdquo;
@@ -61,7 +74,7 @@ export default function StoryPage() {
           </div>
 
           {/* Story Content */}
-          <div className="bg-oat-50 rounded-[2rem] p-8 sm:p-12 border border-forest-900/10 shadow-xs space-y-8 text-[#4B4540] leading-relaxed text-base">
+          <div className="bg-white/80 backdrop-blur-md rounded-[2rem] p-8 sm:p-12 border border-forest-900/10 shadow-xs space-y-8 text-[#4B4540] leading-relaxed text-base">
             <div>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-forest-900 mb-3">
                 A Parent-First Standard

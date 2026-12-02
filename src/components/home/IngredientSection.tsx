@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck, RotateCw } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 
 const TAB_MAP = [
@@ -14,8 +14,13 @@ const TAB_MAP = [
 
 export const IngredientSection: React.FC = () => {
   const [activeId, setActiveId] = useState<string>(TAB_MAP[0].id);
+  const [showFront, setShowFront] = useState<boolean>(false);
+
   const activeProduct = PRODUCTS.find((p) => p.id === activeId) || PRODUCTS[0];
   const serving = activeProduct.nutritionPerServing || activeProduct.nutrition;
+  const displayImage = showFront
+    ? activeProduct.primaryImage
+    : activeProduct.galleryImages[1] || activeProduct.primaryImage;
 
   return (
     <section className="relative py-20 sm:py-28 bg-forest-900 bg-forest-mesh text-oat-100 overflow-hidden">
@@ -33,6 +38,7 @@ export const IngredientSection: React.FC = () => {
         <path d="M-80 560 C 280 460, 620 680, 1020 530 C 1240 450, 1380 570, 1520 500" stroke="currentColor" strokeWidth="1.1" />
         <circle cx="1290" cy="140" r="170" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" />
       </svg>
+
       {/* Ambient botanical light */}
       <div
         className="absolute top-0 right-0 w-[640px] h-[640px] rounded-full pointer-events-none opacity-20 blur-3xl -translate-y-1/3 translate-x-1/4"
@@ -41,7 +47,7 @@ export const IngredientSection: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left: Ingredient Still-Life Image */}
+          {/* Left: Real Back-of-Pack Label & Front Packaging Stage (exclusively from products/) */}
           <motion.div
             className="lg:col-span-5 relative"
             initial={{ opacity: 0, scale: 0.96 }}
@@ -49,30 +55,65 @@ export const IngredientSection: React.FC = () => {
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="relative aspect-[4/4.4] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.4)] border border-oat-100/15">
-              <Image
-                src="/images/ingredients-still.jpg"
-                alt="Nutri Elan whole ingredients: sun-ripened dates, pumpkin seeds, raw cocoa, roasted almonds"
-                fill
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
+            <div className="relative aspect-[4/4.6] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.45)] border border-oat-100/15 bg-forest-950/75 backdrop-blur-md p-6 flex flex-col justify-between">
+              {/* Soft spotlight behind pack */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 45%, rgba(242, 236, 225, 0.16) 0%, transparent 65%)',
+                }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/75 via-transparent to-transparent" />
 
-              {/* Bottom Verification Card */}
-              <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-forest-950/85 backdrop-blur-md border border-oat-100/15 p-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-harvest-400/20 text-harvest-300 flex items-center justify-center flex-shrink-0">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-semibold text-white block">
-                      100% Verbatim Packaging Labels
-                    </span>
-                    <span className="text-[11px] text-oat-200/70">
-                      Every grain, nut, and spice declared openly
-                    </span>
-                  </div>
+              {/* Top Controls */}
+              <div className="relative z-20 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-harvest-300">
+                  {showFront ? 'Front Packaging' : 'Actual Back Label'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowFront((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-oat-100/15 hover:bg-oat-100 hover:text-forest-900 text-oat-100 text-[11px] font-semibold transition-colors border border-oat-100/15"
+                >
+                  <RotateCw className="w-3 h-3" />
+                  <span>{showFront ? 'See Back Label' : 'See Front Pack'}</span>
+                </button>
+              </div>
+
+              {/* Animated Real Packaging Image */}
+              <div className="relative flex-1 w-full my-3">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${activeProduct.id}-${showFront ? 'front' : 'back'}`}
+                    initial={{ opacity: 0, scale: 0.94, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -8 }}
+                    transition={{ duration: 0.3 }}
+                    className="relative w-full h-full flex items-center justify-center"
+                  >
+                    <Image
+                      src={displayImage}
+                      alt={`${activeProduct.name} ${showFront ? 'front packaging' : 'back ingredient label'}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="object-contain p-2 drop-shadow-[0_22px_36px_rgba(0,0,0,0.55)]"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Bottom Verification Strip */}
+              <div className="relative z-20 rounded-2xl bg-forest-900/85 backdrop-blur-md border border-oat-100/15 px-4 py-3 flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-harvest-400/20 text-harvest-300 flex items-center justify-center flex-shrink-0">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-white block truncate">
+                    {activeProduct.name} · {activeProduct.netQty}
+                  </span>
+                  <span className="text-[11px] text-oat-200/70 block">
+                    FSSAI Lic: {activeProduct.fssaiNumber}
+                  </span>
                 </div>
               </div>
             </div>
@@ -103,7 +144,10 @@ export const IngredientSection: React.FC = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveId(tab.id)}
+                    onClick={() => {
+                      setActiveId(tab.id);
+                      setShowFront(false);
+                    }}
                     className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 ${
                       isActive
                         ? 'bg-oat-100 text-forest-900 shadow-md'
