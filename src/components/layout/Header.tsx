@@ -77,8 +77,8 @@ export const Header: React.FC<HeaderProps> = () => {
         <header
           className={`pointer-events-auto relative w-full rounded-full transition-all duration-500 ease-out overflow-hidden ${
             isScrolled
-              ? 'max-w-4xl bg-[#FFFDF9]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.22)] ring-1 ring-forest-900/15 py-2 px-3 sm:px-4'
-              : 'max-w-5xl bg-[#FFFDF9]/95 backdrop-blur-lg shadow-[0_14px_38px_rgba(17,43,32,0.12)] ring-1 ring-forest-900/15 py-2.5 px-3.5 sm:px-5'
+              ? 'max-w-4xl bg-[#FFFDF9]/95 backdrop-blur-xl shadow-[0_22px_55px_rgba(11,29,21,0.22)] ring-1 ring-[#C69B56]/35 py-2 px-3 sm:px-4'
+              : 'max-w-5xl bg-[#FFFDF9]/95 backdrop-blur-lg shadow-[0_14px_40px_rgba(11,29,21,0.10)] ring-1 ring-[#C69B56]/30 py-2.5 px-3.5 sm:px-5'
           }`}
         >
           <div className="flex items-center justify-between gap-3">
