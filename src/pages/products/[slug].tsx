@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import { GetStaticPaths, GetStaticProps } from 'next';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../../components/layout/Header';
 import { Footer } from '../../components/layout/Footer';
 import { ProductGallery } from '../../components/products/ProductGallery';
@@ -14,14 +17,15 @@ import {
   ShoppingBag,
   ShieldCheck,
   CheckCircle2,
-  Heart,
   ChevronRight,
   Plus,
   Minus,
   Sparkles,
-  Info,
   Truck,
   RotateCcw,
+  Check,
+  Zap,
+  AlertCircle,
 } from 'lucide-react';
 
 interface ProductPageProps {
@@ -29,17 +33,45 @@ interface ProductPageProps {
   relatedProducts: Product[];
 }
 
-export default function ProductDetailPage({
-  product,
-  relatedProducts,
-}: ProductPageProps) {
-  const { addToCart } = useCart();
+export default function ProductDetailPage({ product, relatedProducts }: ProductPageProps) {
+  const router = useRouter();
+  const { addToCart, setIsCartOpen } = useCart();
   const [quantity, setQuantity] = useState(1);
+  const [addedPulse, setAddedPulse] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
   const [activeTab, setActiveTab] = useState<'ingredients' | 'nutrition' | 'preparation' | 'details'>(
     'ingredients'
   );
 
+  useEffect(() => {
+    setQuantity(1);
+    setActiveTab('ingredients');
+  }, [product?.id]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowStickyBar(window.scrollY > 560);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   if (!product) return null;
+
+  const serving = product.nutritionPerServing || product.nutrition;
+
+  const handleAddToBag = () => {
+    addToCart(product, quantity);
+    setAddedPulse(true);
+    setTimeout(() => setAddedPulse(false), 1600);
+  };
+
+  const handleBuyNow = () => {
+    addToCart(product, quantity);
+    setIsCartOpen(false);
+    router.push('/checkout');
+  };
 
   return (
     <>
@@ -48,27 +80,57 @@ export default function ProductDetailPage({
         <meta name="description" content={product.shortDescription} />
       </Head>
 
-      <Header theme="light" />
+      <Header />
 
-      <div className="pt-36 pb-24 bg-transparent min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-500 mb-8">
-            <Link href="/" className="hover:text-aubergine-900">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/shop" className="hover:text-aubergine-900">
-              Shop
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="font-semibold text-aubergine-950">{product.name}</span>
-          </nav>
+      <main id="main-content" className="bg-transparent min-h-screen">
+        {/* Compact Royal Cobalt Breadcrumb Header Strip */}
+        <section className="relative pt-32 sm:pt-36 pb-10 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <nav
+              aria-label="Breadcrumb"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#C5E1F8]"
+            >
+              <Link href="/" className="hover:text-white transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+              <Link href="/shop" className="hover:text-white transition-colors">
+                Products
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+              <span className="text-white font-bold">{product.name}</span>
+            </nav>
 
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#FEF4DF]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+              FSSAI Lic: {product.fssaiNumber}
+            </span>
+          </div>
+
+          <div
+            className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 1440 36"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              className="w-full h-6 sm:h-8 block"
+            >
+              <path
+                d="M0,14 C360,40 760,0 1120,22 C1280,32 1380,14 1440,18 L1440,36 L0,36 Z"
+                fill="#FFFFFF"
+                fillOpacity="0.96"
+              />
+            </svg>
+          </div>
+        </section>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           {/* Main Product Showcase */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-            {/* Left: Authentic Photo Gallery & 3D Viewer */}
-            <div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            {/* Left: Official Pack PNG & Studio Product Video Gallery */}
+            <div className="lg:col-span-6 lg:sticky lg:top-28">
               <ProductGallery
                 images={product.galleryImages}
                 productName={product.name}
@@ -76,143 +138,213 @@ export default function ProductDetailPage({
               />
             </div>
 
-            {/* Right: Product Purchase Controls and Information */}
-            <div className="space-y-6">
-              {/* Category & Net Qty badge */}
-              <div className="flex items-center gap-3">
-                <span className="px-3 py-1 bg-aubergine-950 text-ivory-50 text-xs font-semibold rounded-full uppercase tracking-wider">
+            {/* Right: Flagship Purchase Panel */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* Category, Weight & Stock Badges */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-3.5 py-1 bg-[#0C458F] text-white text-[11px] font-mono font-bold rounded-full uppercase tracking-wider">
                   {product.category}
                 </span>
-                <span className="px-3 py-1 bg-champagne-400 text-aubergine-950 text-xs font-bold rounded-full">
+                <span className="px-3.5 py-1 bg-[#FEF4DF] text-[#9A6310] border border-[#F7D081]/70 text-[11px] font-mono font-bold rounded-full">
                   Net Wt: {product.netQty}
                 </span>
-                <span className="text-xs text-elan-green font-semibold flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-[#E6F6F0] text-[#176440] text-xs font-bold rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5" /> In Stock
                 </span>
               </div>
 
               {/* Title & Tagline */}
               <div>
-                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-aubergine-950 leading-tight">
+                <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F223D] leading-[1.08]">
                   {product.name}
                 </h1>
-                <p className="text-sm font-medium text-champagne-600 mt-1">
-                  {product.tagline}
-                </p>
+                <p className="text-sm font-semibold text-[#0C458F] mt-2">{product.tagline}</p>
               </div>
 
               {/* Rating */}
-              <div className="flex items-center gap-2">
-                <div className="flex items-center text-amber-500">
+              <div className="flex items-center gap-2.5">
+                <div className="flex items-center text-[#E59A2E]">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-current" />
                   ))}
                 </div>
-                <span className="text-xs font-bold text-aubergine-950">
-                  {product.rating} / 5.0
+                <span className="text-xs font-extrabold text-[#0F223D]">
+                  {product.rating.toFixed(1)} / 5.0
                 </span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-[#4A5B72]">
                   ({product.reviewCount} verified family reviews)
                 </span>
               </div>
 
-              {/* Price Banner */}
-              <div className="p-4 bg-white rounded-2xl border border-ivory-300 shadow-sm flex items-baseline justify-between">
+              {/* Luminous Price Card */}
+              <div className="p-5 bg-gradient-to-r from-[#F2F8FD] to-[#FEF7E8] rounded-2xl border border-[#0C458F]/15 shadow-xs flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs text-gray-500 block">Maximum Retail Price</span>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-serif text-3xl font-bold text-aubergine-950">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#4A5B72] block">
+                    Maximum Retail Price
+                  </span>
+                  <div className="flex items-baseline gap-2.5 mt-0.5">
+                    <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[#0C458F]">
                       ₹{product.mrp}
                     </span>
-                    <span className="text-xs text-gray-400">
-                      (Inclusive of all taxes)
-                    </span>
+                    <span className="text-xs text-[#4A5B72]">(Incl. of all taxes)</span>
                   </div>
                 </div>
-                <div className="text-right">
-                  <span className="text-xs font-mono font-semibold text-elan-blue block">
-                    FSSAI Lic: {product.fssaiNumber}
+                <div className="text-left sm:text-right space-y-0.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#176440]">
+                    <Truck className="w-3.5 h-3.5" />
+                    Free Shipping Above ₹499
+                  </span>
+                  <span className="block text-[11px] font-mono text-[#4A5B72]">
+                    Fresh Bengaluru Dispatch
                   </span>
                 </div>
               </div>
 
-              {/* Short Description */}
-              <p className="text-base text-aubergine-800/90 leading-relaxed">
+              {/* Per-Serving Macro Snapshot Strip */}
+              <div className="grid grid-cols-4 gap-2.5">
+                <div className="rounded-2xl bg-white border border-[#0C458F]/15 p-3 text-center shadow-xs">
+                  <span className="text-[10px] font-mono uppercase text-[#4A5B72] block">
+                    Energy
+                  </span>
+                  <span className="font-mono text-sm sm:text-base font-extrabold text-[#0C458F]">
+                    {serving.energyKcal}
+                  </span>
+                  <span className="text-[10px] text-[#4A5B72] block">kcal</span>
+                </div>
+                <div className="rounded-2xl bg-[#E6F6F0] border border-[#A3D1C2]/60 p-3 text-center">
+                  <span className="text-[10px] font-mono uppercase text-[#176440] block">
+                    Protein
+                  </span>
+                  <span className="font-mono text-sm sm:text-base font-extrabold text-[#176440]">
+                    {serving.proteinG}g
+                  </span>
+                  <span className="text-[10px] text-[#176440]/80 block">
+                    per {serving.servingSize}
+                  </span>
+                </div>
+                <div className="rounded-2xl bg-[#FEF4DF] border border-[#F7D081]/70 p-3 text-center">
+                  <span className="text-[10px] font-mono uppercase text-[#9A6310] block">
+                    Fibre
+                  </span>
+                  <span className="font-mono text-sm sm:text-base font-extrabold text-[#9A6310]">
+                    {serving.dietaryFibreG}g
+                  </span>
+                  <span className="text-[10px] text-[#9A6310]/80 block">natural</span>
+                </div>
+                <div className="rounded-2xl bg-[#F2F8FD] border border-[#0C458F]/15 p-3 text-center">
+                  <span className="text-[10px] font-mono uppercase text-[#0C458F] block">
+                    Maida
+                  </span>
+                  <span className="font-mono text-sm sm:text-base font-extrabold text-[#0C458F]">
+                    0%
+                  </span>
+                  <span className="text-[10px] text-[#4A5B72] block">whole grain</span>
+                </div>
+              </div>
+
+              {/* Description */}
+              <p className="text-sm sm:text-base text-[#2D415B] leading-relaxed">
                 {product.fullDescription}
               </p>
 
               {/* Key Highlights */}
-              <div className="space-y-2">
-                {product.highlights.map((h, i) => (
-                  <div key={i} className="flex items-center gap-2.5 text-xs text-aubergine-900 font-medium">
-                    <Sparkles className="w-3.5 h-3.5 text-champagne-500 flex-shrink-0" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {product.highlights.map((h) => (
+                  <div
+                    key={h}
+                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#0C458F]/10 text-xs font-semibold text-[#0F223D]"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#E59A2E] flex-shrink-0" />
                     <span>{h}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Quantity selector and Add to Cart */}
-              <div className="pt-4 border-t border-ivory-300 flex flex-col sm:flex-row items-center gap-4">
-                <div className="flex items-center border border-ivory-300 rounded-full bg-white px-2 py-1 shadow-sm">
+              {/* Quantity Stepper + Add to Bag + Buy Now */}
+              <div className="pt-5 border-t border-[#0C458F]/15 space-y-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div className="flex items-center justify-center border border-[#0C458F]/20 rounded-full bg-white px-2 py-1.5 shadow-xs">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      aria-label="Decrease quantity"
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-[#0C458F] hover:bg-[#E3F1FC] transition-colors"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-10 text-center font-mono font-extrabold text-[#0F223D] text-sm">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      aria-label="Increase quantity"
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-[#0C458F] hover:bg-[#E3F1FC] transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    aria-label="Decrease quantity"
-                    className="p-2 text-aubergine-900 hover:text-champagne-600 transition-colors"
+                    onClick={handleAddToBag}
+                    className={`btn-shimmer flex-1 py-4 px-7 text-sm font-bold rounded-full shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
+                      addedPulse
+                        ? 'bg-[#2E9E52] text-white'
+                        : 'bg-[#0C458F] hover:bg-[#083269] text-white'
+                    }`}
                   >
-                    <Minus className="w-4 h-4" />
+                    {addedPulse ? (
+                      <>
+                        <Check className="w-4 h-4 stroke-[2.5]" />
+                        <span>Added to Bag!</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-4 h-4" />
+                        <span>Add to Bag · ₹{product.mrp * quantity}</span>
+                      </>
+                    )}
                   </button>
-                  <span className="px-4 font-mono font-bold text-aubergine-950 text-sm">
-                    {quantity}
-                  </span>
+
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
-                    aria-label="Increase quantity"
-                    className="p-2 text-aubergine-900 hover:text-champagne-600 transition-colors"
+                    onClick={handleBuyNow}
+                    className="py-4 px-6 rounded-full bg-[#FEF4DF] hover:bg-[#FDE7BA] text-[#0F223D] border border-[#E59A2E]/40 text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Zap className="w-4 h-4 text-[#E59A2E]" />
+                    <span>Buy Now</span>
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => addToCart(product, quantity)}
-                  className="flex-1 w-full py-3.5 px-8 bg-aubergine-950 text-ivory-50 text-sm font-semibold rounded-full shadow-lg hover:bg-champagne-500 hover:text-aubergine-950 transition-all flex items-center justify-center gap-2 group active:scale-95"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Add to Bag • ₹{product.mrp * quantity}</span>
-                </button>
-              </div>
-
-              {/* Delivery and Guarantee notes */}
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-ivory-300 text-xs text-aubergine-800">
-                <div className="flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-champagne-500" />
-                  <span>Ships within 24-48 hours across India</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4 text-champagne-500" />
-                  <span>Freshness & Quality Guaranteed</span>
+                {/* Delivery & Guarantee */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-[#4A5B72]">
+                  <div className="flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-[#0C458F]" />
+                    <span>Dispatches within 24–48 hrs from Bengaluru</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RotateCcw className="w-4 h-4 text-[#2E9E52]" />
+                    <span>48-hr Damaged/Wrong Pack Guarantee</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Deep Tabs: Ingredients, Nutrition Table, Preparation & Packaging */}
-          <div className="mt-20 bg-white rounded-3xl border border-ivory-300 p-6 sm:p-10 shadow-sm">
-            {/* Tab Navigation */}
-            <div className="flex flex-wrap items-center gap-3 border-b border-ivory-300 pb-4 mb-8">
+          {/* Deep Tabs: Ingredients, Verified Nutrition Table, Preparation & Packaging */}
+          <div className="mt-16 sm:mt-20 bg-white rounded-[2rem] border border-[#0C458F]/15 p-6 sm:p-10 shadow-[0_24px_60px_-30px_rgba(12,69,143,0.2)]">
+            <div className="flex flex-wrap items-center gap-2.5 border-b border-[#0C458F]/10 pb-5 mb-8">
               <button
                 type="button"
                 onClick={() => setActiveTab('ingredients')}
                 className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
                   activeTab === 'ingredients'
-                    ? 'bg-aubergine-950 text-ivory-50 shadow-sm'
-                    : 'bg-ivory-100 text-aubergine-900 hover:bg-ivory-200'
+                    ? 'bg-[#0C458F] text-white shadow-sm'
+                    : 'bg-[#F2F8FD] text-[#0F223D] hover:bg-[#E3F1FC] hover:text-[#0C458F]'
                 }`}
               >
-                Ingredients & Allergens
+                Ingredients &amp; Allergens
               </button>
 
               <button
@@ -220,8 +352,8 @@ export default function ProductDetailPage({
                 onClick={() => setActiveTab('nutrition')}
                 className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
                   activeTab === 'nutrition'
-                    ? 'bg-aubergine-950 text-ivory-50 shadow-sm'
-                    : 'bg-ivory-100 text-aubergine-900 hover:bg-ivory-200'
+                    ? 'bg-[#0C458F] text-white shadow-sm'
+                    : 'bg-[#F2F8FD] text-[#0F223D] hover:bg-[#E3F1FC] hover:text-[#0C458F]'
                 }`}
               >
                 Verified Nutritional Table
@@ -233,8 +365,8 @@ export default function ProductDetailPage({
                   onClick={() => setActiveTab('preparation')}
                   className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
                     activeTab === 'preparation'
-                      ? 'bg-aubergine-950 text-ivory-50 shadow-sm'
-                      : 'bg-ivory-100 text-aubergine-900 hover:bg-ivory-200'
+                      ? 'bg-[#0C458F] text-white shadow-sm'
+                      : 'bg-[#F2F8FD] text-[#0F223D] hover:bg-[#E3F1FC] hover:text-[#0C458F]'
                   }`}
                 >
                   Preparation Method
@@ -246,31 +378,30 @@ export default function ProductDetailPage({
                 onClick={() => setActiveTab('details')}
                 className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
                   activeTab === 'details'
-                    ? 'bg-aubergine-950 text-ivory-50 shadow-sm'
-                    : 'bg-ivory-100 text-aubergine-900 hover:bg-ivory-200'
+                    ? 'bg-[#0C458F] text-white shadow-sm'
+                    : 'bg-[#F2F8FD] text-[#0F223D] hover:bg-[#E3F1FC] hover:text-[#0C458F]'
                 }`}
               >
-                Packaging & Manufacturer
+                Packaging &amp; Manufacturer
               </button>
             </div>
 
-            {/* Tab Contents */}
             {activeTab === 'ingredients' && (
               <div className="space-y-6">
                 <div>
-                  <h3 className="font-serif text-lg font-bold text-aubergine-950 mb-3">
-                    Ingredients List (from packaging declaration)
-                  </h3>
-                  <p className="text-sm text-aubergine-900 font-mono bg-ivory-50 p-4 rounded-xl border border-ivory-200 leading-relaxed">
+                  <h2 className="font-sans text-lg font-extrabold text-[#0F223D] mb-3">
+                    Ingredients List (Verbatim Packaging Declaration)
+                  </h2>
+                  <p className="text-sm text-[#0F223D] font-mono bg-[#F2F8FD] p-5 rounded-2xl border border-[#0C458F]/15 leading-relaxed">
                     {product.rawIngredientsText}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                  {product.ingredients.map((ing, i) => (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                  {product.ingredients.map((ing) => (
                     <div
-                      key={i}
-                      className="px-3.5 py-2 bg-ivory-100 rounded-xl text-xs font-medium text-aubergine-900 capitalize border border-ivory-200"
+                      key={ing}
+                      className="px-3.5 py-2.5 bg-[#F7FAFE] rounded-xl text-xs font-bold text-[#0F223D] capitalize border border-[#0C458F]/10"
                     >
                       {ing}
                     </div>
@@ -278,13 +409,14 @@ export default function ProductDetailPage({
                 </div>
 
                 {product.allergens.length > 0 && (
-                  <div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
-                    <span className="text-xs font-bold text-amber-900 block mb-1">
-                      Allergen Advice
-                    </span>
-                    <p className="text-xs text-amber-800">
-                      {product.allergens.join(' ')}
-                    </p>
+                  <div className="p-4 bg-[#FEF4DF]/80 rounded-2xl border border-[#F7D081]/80 flex items-start gap-3">
+                    <AlertCircle className="w-4 h-4 text-[#9A6310] flex-shrink-0 mt-0.5" />
+                    <div>
+                      <span className="text-xs font-extrabold text-[#0F223D] block mb-0.5">
+                        Allergen Advice
+                      </span>
+                      <p className="text-xs text-[#4A5B72]">{product.allergens.join(' ')}</p>
+                    </div>
                   </div>
                 )}
               </div>
@@ -292,106 +424,58 @@ export default function ProductDetailPage({
 
             {activeTab === 'nutrition' && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-lg font-bold text-aubergine-950">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-sans text-lg font-extrabold text-[#0F223D]">
                     Nutritional Information (Lab Verified per Packaging)
-                  </h3>
-                  <span className="text-xs text-gray-500 font-mono">
-                    Serving size: {product.nutrition.servingSize}
+                  </h2>
+                  <span className="text-xs text-[#0C458F] font-mono font-bold bg-[#E3F1FC] px-3 py-1 rounded-full">
+                    Base: {product.nutrition.servingSize}
                   </span>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+                <div className="overflow-x-auto rounded-2xl border border-[#0C458F]/15">
+                  <table className="w-full text-left text-xs sm:text-sm border-collapse">
                     <thead>
-                      <tr className="bg-ivory-100 text-aubergine-950 border-b border-ivory-300">
-                        <th className="py-3 px-4 font-bold">Nutritional Parameter</th>
-                        <th className="py-3 px-4 font-bold">Per 100g</th>
+                      <tr className="bg-[#0C458F] text-white">
+                        <th className="py-3.5 px-5 font-bold">Nutritional Parameter</th>
+                        <th className="py-3.5 px-4 font-bold">Per 100g</th>
                         {product.nutritionPerServing && (
-                          <th className="py-3 px-4 font-bold">
+                          <th className="py-3.5 px-4 font-bold">
                             Per Serving ({product.nutritionPerServing.servingSize})
                           </th>
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-ivory-200 text-aubergine-900">
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Energy (Kcal)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.energyKcal}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.energyKcal}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Protein (g)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.proteinG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.proteinG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Carbohydrates (g)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.carbsG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.carbsG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 pl-8 text-gray-600">Total Sugars (g)</td>
-                        <td className="py-3 px-4 font-mono">{product.nutrition.totalSugarsG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.totalSugarsG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 pl-8 text-gray-600">Added Sugar (g)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.addedSugarsG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.addedSugarsG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Dietary Fibre (g)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.dietaryFibreG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.dietaryFibreG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Total Fat (g)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.totalFatG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.totalFatG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 pl-8 text-gray-600">Saturated Fat (g)</td>
-                        <td className="py-3 px-4 font-mono">{product.nutrition.saturatedFatG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.saturatedFatG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 pl-8 text-gray-600">Trans Fat (g)</td>
-                        <td className="py-3 px-4 font-mono">{product.nutrition.transFatG}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.transFatG}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Cholesterol (mg)</td>
-                        <td className="py-3 px-4 font-mono">{product.nutrition.cholesterolMg}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.cholesterolMg}</td>
-                        )}
-                      </tr>
-                      <tr>
-                        <td className="py-3 px-4 font-medium">Sodium (mg)</td>
-                        <td className="py-3 px-4 font-mono font-semibold">{product.nutrition.sodiumMg}</td>
-                        {product.nutritionPerServing && (
-                          <td className="py-3 px-4 font-mono">{product.nutritionPerServing.sodiumMg}</td>
-                        )}
-                      </tr>
+                    <tbody className="divide-y divide-[#0C458F]/10 text-[#0F223D]">
+                      {[
+                        ['Energy (Kcal)', product.nutrition.energyKcal, product.nutritionPerServing?.energyKcal, false],
+                        ['Protein (g)', product.nutrition.proteinG, product.nutritionPerServing?.proteinG, false],
+                        ['Carbohydrates (g)', product.nutrition.carbsG, product.nutritionPerServing?.carbsG, false],
+                        ['Total Sugars (g)', product.nutrition.totalSugarsG, product.nutritionPerServing?.totalSugarsG, true],
+                        ['Added Sugar (g)', product.nutrition.addedSugarsG, product.nutritionPerServing?.addedSugarsG, true],
+                        ['Dietary Fibre (g)', product.nutrition.dietaryFibreG, product.nutritionPerServing?.dietaryFibreG, false],
+                        ['Total Fat (g)', product.nutrition.totalFatG, product.nutritionPerServing?.totalFatG, false],
+                        ['Saturated Fat (g)', product.nutrition.saturatedFatG, product.nutritionPerServing?.saturatedFatG, true],
+                        ['Trans Fat (g)', product.nutrition.transFatG, product.nutritionPerServing?.transFatG, true],
+                        ['Cholesterol (mg)', product.nutrition.cholesterolMg, product.nutritionPerServing?.cholesterolMg, false],
+                        ['Sodium (mg)', product.nutrition.sodiumMg, product.nutritionPerServing?.sodiumMg, false],
+                      ].map(([label, per100, perServ, isSub]) => (
+                        <tr key={String(label)} className="hover:bg-[#F5FAFE]">
+                          <td
+                            className={`py-3 px-5 ${
+                              isSub ? 'pl-9 text-[#4A5B72]' : 'font-semibold text-[#0F223D]'
+                            }`}
+                          >
+                            {label}
+                          </td>
+                          <td className="py-3 px-4 font-mono font-bold text-[#0C458F]">{per100}</td>
+                          {product.nutritionPerServing && (
+                            <td className="py-3 px-4 font-mono font-semibold text-[#0F223D]">
+                              {perServ}
+                            </td>
+                          )}
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -399,22 +483,20 @@ export default function ProductDetailPage({
             )}
 
             {activeTab === 'preparation' && product.preparation && (
-              <div className="space-y-4">
-                <h3 className="font-serif text-lg font-bold text-aubergine-950 mb-3">
-                  How to Prepare
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-5">
+                <h2 className="font-sans text-lg font-extrabold text-[#0F223D]">
+                  Simple 3-Step Preparation
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                   {product.preparation.map((step, idx) => (
                     <div
-                      key={idx}
-                      className="p-5 bg-ivory-100 rounded-2xl border border-ivory-300 space-y-2"
+                      key={step}
+                      className="p-6 bg-[#F2F8FD] rounded-2xl border border-[#0C458F]/15 space-y-3"
                     >
-                      <span className="w-8 h-8 rounded-full bg-aubergine-950 text-ivory-50 flex items-center justify-center text-xs font-bold">
-                        {idx + 1}
+                      <span className="w-9 h-9 rounded-full bg-[#0C458F] text-white flex items-center justify-center text-xs font-mono font-bold">
+                        0{idx + 1}
                       </span>
-                      <p className="text-xs text-aubergine-900 leading-relaxed font-medium">
-                        {step}
-                      </p>
+                      <p className="text-sm text-[#0F223D] leading-relaxed font-medium">{step}</p>
                     </div>
                   ))}
                 </div>
@@ -422,27 +504,34 @@ export default function ProductDetailPage({
             )}
 
             {activeTab === 'details' && (
-              <div className="space-y-4 text-xs text-aubergine-900">
-                <h3 className="font-serif text-lg font-bold text-aubergine-950 mb-3">
-                  Verified Manufacturing & Statutory Details
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-ivory-50 p-6 rounded-2xl border border-ivory-200">
+              <div className="space-y-5 text-xs sm:text-sm text-[#0F223D]">
+                <h2 className="font-sans text-lg font-extrabold text-[#0F223D]">
+                  Verified Manufacturing &amp; Statutory Details
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#F2F8FD] p-6 rounded-2xl border border-[#0C458F]/15">
                   <div className="space-y-2">
-                    <span className="font-bold text-aubergine-950 block">Manufactured by:</span>
-                    <p className="leading-relaxed">{product.manufacturer}</p>
-                    <span className="font-mono text-elan-blue font-bold block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] block">
+                      Manufactured By
+                    </span>
+                    <p className="leading-relaxed text-[#2D415B]">{product.manufacturer}</p>
+                    <span className="font-mono text-xs text-[#0C458F] font-bold block pt-1">
                       FSSAI Lic No: {product.fssaiNumber}
                     </span>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="font-bold text-aubergine-950 block">Marketed & Sold by:</span>
-                    <p className="leading-relaxed">{product.marketingBy}</p>
-                    <span className="font-mono text-elan-blue font-bold block">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] block">
+                      Marketed &amp; Sold By
+                    </span>
+                    <p className="leading-relaxed text-[#2D415B]">{product.marketingBy}</p>
+                    <span className="font-mono text-xs text-[#0C458F] font-bold block pt-1">
                       FSSAI Lic No: {product.marketingFssai}
                     </span>
-                    <p className="pt-2 font-medium">
-                      Customer Care: <span className="font-mono">{product.customerCare}</span>
+                    <p className="pt-1 font-semibold text-[#0F223D]">
+                      Customer Care:{' '}
+                      <span className="font-mono text-[#0C458F]">
+                        +91 99723 87879 / {product.customerCare}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -453,18 +542,81 @@ export default function ProductDetailPage({
           {/* Related Products Section */}
           {relatedProducts.length > 0 && (
             <div className="mt-20">
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-aubergine-950 text-center mb-10">
-                You May Also Love
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-                {relatedProducts.map((rel) => (
-                  <ProductCard key={rel.id} product={rel} />
+              <div className="text-center mb-10">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F]">
+                  Complete Your Pantry
+                </span>
+                <h2 className="mt-2 font-sans text-3xl sm:text-4xl font-extrabold text-[#0F223D]">
+                  You May Also{' '}
+                  <span className="text-[#0C458F] font-serif italic font-semibold">Love</span>
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
+                {relatedProducts.map((rel, idx) => (
+                  <ProductCard key={rel.id} product={rel} index={idx} />
                 ))}
               </div>
             </div>
           )}
         </div>
-      </div>
+      </main>
+
+      {/* Sticky Floating Bottom Quick-Buy Bar */}
+      <AnimatePresence>
+        {showStickyBar && (
+          <motion.div
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="fixed bottom-4 inset-x-0 z-30 px-4 pointer-events-none flex justify-center"
+          >
+            <div className="pointer-events-auto w-full max-w-3xl rounded-full bg-white/95 backdrop-blur-xl border border-[#0C458F]/20 shadow-[0_22px_55px_rgba(12,69,143,0.28)] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative w-10 h-10 rounded-full bg-[#F2F8FD] border border-[#0C458F]/10 flex-shrink-0 p-1">
+                  <Image
+                    src={product.primaryImage}
+                    alt={product.name}
+                    fill
+                    sizes="40px"
+                    className="object-contain p-0.5"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#0F223D] truncate">
+                    {product.name}
+                  </p>
+                  <p className="text-[11px] font-mono font-bold text-[#0C458F]">
+                    ₹{product.mrp} · {product.netQty}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddToBag}
+                className={`btn-shimmer flex-shrink-0 px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors ${
+                  addedPulse
+                    ? 'bg-[#2E9E52] text-white'
+                    : 'bg-[#0C458F] hover:bg-[#083269] text-white'
+                }`}
+              >
+                {addedPulse ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Added</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>Add · ₹{product.mrp * quantity}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </>

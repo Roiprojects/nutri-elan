@@ -1,168 +1,434 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { PRODUCTS } from '../data/products';
-import { Sparkles, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import {
+  ChevronRight,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  Leaf,
+  RotateCw,
+  AlertCircle,
+  BarChart3,
+} from 'lucide-react';
+
+const MASTER_INGREDIENTS = [
+  {
+    name: 'Finger Millet (Ragi)',
+    benefit:
+      'Rich in bio-available calcium, dietary fiber, and bone-building minerals. Featured in Nutri Ragi Mix and Ragi Bhel.',
+    category: 'Ancient Grains',
+  },
+  {
+    name: 'Little Millet & Jowar',
+    benefit:
+      'High-energy, slow-release ancient supergrains packed with micronutrients. Found in Millet Nutri Bar and Choco Millet Nutri Bar.',
+    category: 'Ancient Grains',
+  },
+  {
+    name: 'Sun-Ripened Dates & Syrup',
+    benefit:
+      'Natural sweetness paired with potassium, fiber, and gentle sustained energy — replacing refined white sugar.',
+    category: 'Natural Sweeteners',
+  },
+  {
+    name: 'Iron-Rich Jaggery & Honey',
+    benefit:
+      'Unrefined sugarcane jaggery and pure honey for natural trace minerals and comforting traditional taste.',
+    category: 'Natural Sweeteners',
+  },
+  {
+    name: 'Almonds, Cashews & Walnuts',
+    benefit:
+      'Wholesome plant-based healthy fats and natural protein supporting active focus and healthy childhood growth.',
+    category: 'Nuts & Seeds',
+  },
+  {
+    name: 'Pumpkin Seeds & Flax Seeds',
+    benefit:
+      'Nutrient-dense seeds supplying natural zinc, magnesium, and digestive fiber in every crunchy bite.',
+    category: 'Nuts & Seeds',
+  },
+  {
+    name: 'Pure Cocoa Powder & Extract',
+    benefit:
+      'Rich antioxidant cocoa notes creating a kid-loved velvety chocolate bar without synthetic chocolate flavoring.',
+    category: 'Cocoa & Flavor',
+  },
+  {
+    name: 'Toasted Coconut Slices',
+    benefit:
+      'Crisp coconut slices in Ragi Bhel adding natural crunch, aroma, and wholesome plant fats.',
+    category: 'Nuts & Seeds',
+  },
+];
+
+const CATEGORIES = ['All', 'Ancient Grains', 'Natural Sweeteners', 'Nuts & Seeds', 'Cocoa & Flavor'];
 
 export default function IngredientsPage() {
-  const masterIngredients = [
-    {
-      name: 'Finger Millet (Ragi)',
-      benefit: 'Rich in bio-available calcium, fiber, and bone-building minerals. Used in Nutri Ragi Mix and Ragi Bhel.',
-      category: 'Ancient Grains',
-    },
-    {
-      name: 'Little Millet & Jowar',
-      benefit: 'High-energy, low-glycemic supergrains packed with micronutrients. Found in Millet Nutri Bar.',
-      category: 'Ancient Grains',
-    },
-    {
-      name: 'Sun-Ripened Dates & Syrup',
-      benefit: 'Natural source of fructose, potassium, and vitamins without causing sharp blood sugar spikes.',
-      category: 'Natural Sweeteners',
-    },
-    {
-      name: 'Jaggery Round',
-      benefit: 'Unrefined sugarcane sweetener rich in natural iron, magnesium, and warming digestive benefits.',
-      category: 'Natural Sweeteners',
-    },
-    {
-      name: 'California Almonds & Walnuts',
-      benefit: 'Plant-based healthy fats (Omega-3 and monounsaturates) essential for rapid brain and cognitive growth.',
-      category: 'Nuts & Seeds',
-    },
-    {
-      name: 'Pumpkin Seeds & Flax Seeds',
-      benefit: 'Loaded with zinc for strong immunity and lignans for digestive wellness.',
-      category: 'Nuts & Seeds',
-    },
-    {
-      name: 'Pure Cocoa Powder & Extract',
-      benefit: 'Rich antioxidant polyphenols delivering a smooth, velvety chocolate note kids love.',
-      category: 'Cocoa & Flavor',
-    },
-    {
-      name: 'Fresh Coconut Slices',
-      benefit: 'Toasted coconut slices in Ragi Bhel providing crunch, natural medium-chain triglycerides and dietary fiber.',
-      category: 'Nuts & Seeds',
-    },
-  ];
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [nutritionBasis, setNutritionBasis] = useState<'serving' | '100g'>('serving');
+  const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
+
+  const visibleIngredients =
+    activeCategory === 'All'
+      ? MASTER_INGREDIENTS
+      : MASTER_INGREDIENTS.filter((i) => i.category === activeCategory);
+
+  const toggleFlip = (id: string) => {
+    setFlippedMap((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <>
       <Head>
-        <title>Ingredient Transparency | Nutri Elan</title>
+        <title>Ingredient &amp; Nutrition Transparency Lab | Nutri Elan Foods</title>
         <meta
           name="description"
-          content="Explore every single ingredient used across Nutri Elan products. No hidden fillers, zero maida, no artificial preservatives."
+          content="Inspect every verbatim Nutri Elan ingredient list, back-of-pack FSSAI label, allergen declaration, and side-by-side nutrition table."
         />
       </Head>
 
-      <Header theme="light" />
+      <Header />
 
-      <div className="pt-36 pb-24 bg-transparent min-h-screen">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="text-xs font-semibold uppercase tracking-widest text-champagne-600 block mb-2">
-              Radical Transparency
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl font-bold text-aubergine-950 leading-tight">
-              Every Ingredient Declared. Nothing Hidden.
+      <main id="main-content" className="bg-transparent min-h-screen">
+        {/* 1. Signature Royal Cobalt Page Hero */}
+        <section className="relative pt-36 sm:pt-40 pb-16 sm:pb-20 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+          <div
+            className="absolute -top-24 right-0 w-[480px] h-[480px] rounded-full pointer-events-none opacity-25 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute bottom-0 left-10 w-[360px] h-[360px] rounded-full pointer-events-none opacity-20 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #FEF4DF 0%, transparent 70%)' }}
+          />
+
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <nav
+              aria-label="Breadcrumb"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5E1F8] mb-5"
+            >
+              <Link href="/" className="hover:text-white transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+              <span className="text-white font-bold">Ingredients</span>
+            </nav>
+
+            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+              Every Ingredient Declared.{' '}
+              <span className="font-serif italic font-semibold text-[#FEF4DF]">
+                Nothing Hidden.
+              </span>
             </h1>
-            <p className="mt-4 text-base text-aubergine-800/80 leading-relaxed">
-              We preserve client-approved ingredient lists exactly as formulated. Read what goes into every recipe.
+
+            <p className="mt-4 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
+              We preserve our exact FSSAI-printed packaging ingredient lists and lab-tested
+              nutrition tables so parents can trust every single bite with complete peace of mind.
             </p>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#E3F1FC]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+                0% Maida &amp; Palm Oil
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#E3F1FC]">
+                <Leaf className="w-3.5 h-3.5 text-[#FEF4DF]" />
+                Whole Ancient Millets &amp; Ragi
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#E3F1FC]">
+                <Sparkles className="w-3.5 h-3.5 text-[#A3D1C2]" />
+                Lab-Tested Macros
+              </span>
+            </div>
           </div>
 
-          {/* Master Ingredients Grid */}
-          <div>
-            <h2 className="font-serif text-2xl font-bold text-aubergine-950 mb-6">
-              Our Primary Super-Ingredients
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {masterIngredients.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white rounded-2xl p-6 border border-ivory-300 shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-champagne-600 bg-champagne-100 px-2 py-0.5 rounded-full inline-block mb-2">
+          {/* Smooth Wave Into White Canvas */}
+          <div
+            className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 1440 48"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              className="w-full h-8 sm:h-12 block"
+            >
+              <path
+                d="M0,18 C320,56 700,0 1080,28 C1260,40 1360,18 1440,22 L1440,48 L0,48 Z"
+                fill="#FFFFFF"
+                fillOpacity="0.95"
+              />
+            </svg>
+          </div>
+        </section>
+
+        {/* 2. Filterable Primary Super-Ingredients Matrix */}
+        <section className="py-14 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+            <div className="space-y-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+                <div>
+                  <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E3F1FC] text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] mb-3">
+                    Kitchen-Familiar Goodness
+                  </span>
+                  <h2 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#0F223D]">
+                    Our Primary{' '}
+                    <span className="text-[#0C458F] font-serif italic font-semibold">
+                      Super-Ingredients
+                    </span>
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {CATEGORIES.map((cat) => {
+                    const active = activeCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setActiveCategory(cat)}
+                        className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                          active
+                            ? 'bg-[#0C458F] text-white shadow-sm'
+                            : 'bg-white text-[#0F223D] border border-[#0C458F]/15 hover:border-[#0C458F] hover:text-[#0C458F]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {visibleIngredients.map((item) => (
+                  <motion.div
+                    key={item.name}
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-white rounded-[1.5rem] p-6 border border-[#0C458F]/15 hover:border-[#0C458F]/40 shadow-xs hover:shadow-[0_18px_40px_-24px_rgba(12,69,143,0.25)] transition-all space-y-3"
+                  >
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#F2F8FD] text-[#0C458F] text-[10px] font-mono font-bold uppercase tracking-wider">
                       {item.category}
                     </span>
-                    <h3 className="font-serif text-base font-bold text-aubergine-950 mb-2">
+                    <h3 className="font-sans text-base font-extrabold text-[#0F223D]">
                       {item.name}
                     </h3>
-                    <p className="text-xs text-aubergine-800/80 leading-relaxed">
-                      {item.benefit}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                    <p className="text-xs text-[#4A5B72] leading-relaxed">{item.benefit}</p>
+                  </motion.div>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Product-by-product breakdown */}
-          <div className="space-y-8">
-            <h2 className="font-serif text-2xl font-bold text-aubergine-950">
-              Preserved Packaging Ingredient Declarations
-            </h2>
+            {/* 3. Side-by-Side Interactive Nutrition Comparator across all 4 Packs */}
+            <div className="bg-gradient-to-br from-[#F2F8FD] via-white to-[#FEF4DF]/60 rounded-[2.25rem] border border-[#0C458F]/15 p-6 sm:p-10 shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] mb-1">
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    <span>Side-by-Side Lab Nutrition</span>
+                  </span>
+                  <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0F223D]">
+                    Compare All 4 Nutri Elan Packs
+                  </h2>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {PRODUCTS.map((product) => (
-                <div
-                  key={product.id}
-                  className="bg-white rounded-3xl p-8 border border-ivory-300 shadow-sm space-y-4"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="text-xs text-champagne-600 font-bold uppercase tracking-wider">
-                        {product.category}
-                      </span>
-                      <h3 className="font-serif text-xl font-bold text-aubergine-950 mt-1">
-                        {product.name}
-                      </h3>
-                    </div>
-                    <span className="text-xs font-mono font-bold text-aubergine-900 bg-ivory-100 px-3 py-1 rounded-full border border-ivory-300">
-                      ₹{product.mrp} • {product.netQty}
-                    </span>
-                  </div>
+                <div className="inline-flex items-center bg-white p-1 rounded-full border border-[#0C458F]/15 shadow-xs self-start">
+                  <button
+                    type="button"
+                    onClick={() => setNutritionBasis('serving')}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                      nutritionBasis === 'serving'
+                        ? 'bg-[#0C458F] text-white shadow-xs'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
+                    }`}
+                  >
+                    Per Serving
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNutritionBasis('100g')}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                      nutritionBasis === '100g'
+                        ? 'bg-[#0C458F] text-white shadow-xs'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
+                    }`}
+                  >
+                    Per 100g
+                  </button>
+                </div>
+              </div>
 
-                  <div className="p-4 bg-ivory-50 rounded-2xl border border-ivory-200">
-                    <span className="text-xs font-bold text-aubergine-950 block mb-1">
-                      Packaging Ingredient Declaration:
-                    </span>
-                    <p className="text-xs font-mono text-aubergine-800 leading-relaxed">
-                      {product.rawIngredientsText}
-                    </p>
-                  </div>
+              <div className="overflow-x-auto bg-white rounded-2xl border border-[#0C458F]/15">
+                <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[640px]">
+                  <thead>
+                    <tr className="bg-[#0C458F] text-white">
+                      <th className="py-3.5 px-5 font-bold">Product</th>
+                      <th className="py-3.5 px-4 font-bold">Basis</th>
+                      <th className="py-3.5 px-4 font-bold">Energy</th>
+                      <th className="py-3.5 px-4 font-bold">Protein</th>
+                      <th className="py-3.5 px-4 font-bold">Dietary Fibre</th>
+                      <th className="py-3.5 px-4 font-bold">Added Sugar</th>
+                      <th className="py-3.5 px-4 font-bold">Sodium</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#0C458F]/10">
+                    {PRODUCTS.map((p) => {
+                      const n =
+                        nutritionBasis === 'serving' && p.nutritionPerServing
+                          ? p.nutritionPerServing
+                          : p.nutrition;
+                      return (
+                        <tr key={p.id} className="hover:bg-[#F5FAFE] transition-colors">
+                          <td className="py-3.5 px-5">
+                            <Link
+                              href={`/products/${p.slug}`}
+                              className="flex items-center gap-3 group"
+                            >
+                              <div className="relative w-9 h-10 flex-shrink-0">
+                                <Image
+                                  src={p.primaryImage}
+                                  alt={p.name}
+                                  fill
+                                  sizes="40px"
+                                  className="object-contain"
+                                />
+                              </div>
+                              <span className="font-bold text-[#0F223D] group-hover:text-[#0C458F]">
+                                {p.name}
+                              </span>
+                            </Link>
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-xs text-[#4A5B72]">
+                            {n.servingSize}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono font-bold text-[#0F223D]">
+                            {n.energyKcal} kcal
+                          </td>
+                          <td className="py-3.5 px-4 font-mono font-bold text-[#176440]">
+                            {n.proteinG}g
+                          </td>
+                          <td className="py-3.5 px-4 font-mono font-bold text-[#0C458F]">
+                            {n.dietaryFibreG}g
+                          </td>
+                          <td className="py-3.5 px-4 font-mono font-semibold text-[#4A5B72]">
+                            {n.addedSugarsG}g
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-[#4A5B72]">
+                            {n.sodiumMg} mg
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
 
-                  <div className="space-y-1.5 pt-2">
-                    <span className="text-xs font-bold text-aubergine-950 block">
-                      Allergen Information:
-                    </span>
-                    <p className="text-xs text-gray-600">
-                      {product.allergens.join(' ')}
-                    </p>
-                  </div>
+            {/* 4. Verbatim Packaging Declarations + Flippable Front/Back Pack PNG Cards */}
+            <div className="space-y-8">
+              <div>
+                <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#E6F6F0] text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#176440] mb-3">
+                  Official Printed Labels
+                </span>
+                <h2 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#0F223D]">
+                  Verbatim Packaging{' '}
+                  <span className="text-[#0C458F] font-serif italic font-semibold">
+                    Declarations
+                  </span>
+                </h2>
+              </div>
 
-                  <div className="pt-2">
-                    <Link
-                      href={`/products/${product.slug}`}
-                      className="text-xs font-bold text-aubergine-950 hover:text-champagne-600 inline-flex items-center gap-1.5"
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {PRODUCTS.map((product) => {
+                  const showBack = !!flippedMap[product.id];
+                  const backImg = product.galleryImages[1] || product.primaryImage;
+                  return (
+                    <div
+                      key={product.id}
+                      className="bg-white rounded-[2rem] p-6 sm:p-8 border border-[#0C458F]/15 shadow-xs hover:shadow-[0_22px_50px_-24px_rgba(12,69,143,0.22)] transition-all space-y-5"
                     >
-                      <span>View Full Product & Nutrition Specs</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                      <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+                        {/* Flippable Official Pack Cutout */}
+                        <div className="flex flex-col items-center gap-2 flex-shrink-0">
+                          <div className="relative w-28 h-32 rounded-2xl bg-gradient-to-b from-[#F2F8FD] to-[#FEF4DF] border border-[#0C458F]/10 p-2">
+                            <Image
+                              src={showBack ? backImg : product.primaryImage}
+                              alt={`${product.name} ${showBack ? 'back label' : 'front pack'}`}
+                              fill
+                              sizes="120px"
+                              className="object-contain p-1.5 drop-shadow-sm"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleFlip(product.id)}
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#E3F1FC] hover:bg-[#0C458F] text-[#0C458F] hover:text-white text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
+                          >
+                            <RotateCw className="w-3 h-3" />
+                            <span>{showBack ? 'Front' : 'Back Label'}</span>
+                          </button>
+                        </div>
+
+                        <div className="flex-1 min-w-0 space-y-2 text-center sm:text-left">
+                          <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#0C458F]">
+                              {product.category}
+                            </span>
+                            <span className="text-xs font-mono font-bold text-[#0C458F] bg-[#F2F8FD] px-3 py-1 rounded-full border border-[#0C458F]/15">
+                              ₹{product.mrp} · {product.netQty}
+                            </span>
+                          </div>
+                          <h3 className="font-sans text-xl font-extrabold text-[#0F223D]">
+                            {product.name}
+                          </h3>
+                          <p className="text-[11px] font-mono text-[#4A5B72]">
+                            FSSAI Lic: {product.fssaiNumber}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="p-4 bg-[#F5F9FD] rounded-2xl border border-[#0C458F]/10 space-y-1.5">
+                        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0C458F] block">
+                          Verbatim Ingredients Declaration
+                        </span>
+                        <p className="text-xs font-mono text-[#0F223D] leading-relaxed">
+                          {product.rawIngredientsText}
+                        </p>
+                      </div>
+
+                      <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#FEF4DF]/70 border border-[#F7D081]/70 text-xs text-[#0F223D]">
+                        <AlertCircle className="w-4 h-4 text-[#9A6310] flex-shrink-0 mt-0.5" />
+                        <div>
+                          <span className="font-bold">Allergen Info: </span>
+                          <span className="text-[#4A5B72]">{product.allergens.join(' ')}</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-1 flex items-center justify-between">
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0C458F] hover:text-[#083269]"
+                        >
+                          <span>Inspect Full Product &amp; Video</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </section>
+      </main>
 
       <Footer />
     </>

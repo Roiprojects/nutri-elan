@@ -5,6 +5,7 @@ import { CartDrawer } from '../components/cart/CartDrawer';
 import { SmoothScroll } from '../components/layout/SmoothScroll';
 import { NoiseOverlay } from '../components/layout/NoiseOverlay';
 import { BackgroundCanvas } from '../components/layout/BackgroundCanvas';
+import { FloatingActions } from '../components/layout/FloatingActions';
 import '../styles/globals.css';
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -18,6 +19,7 @@ export default function App({ Component, pageProps }: AppProps) {
       <SmoothScroll>
         <Component {...pageProps} />
         <CartDrawer />
+        <FloatingActions />
         <NoiseOverlay />
       </SmoothScroll>
     </CartProvider>

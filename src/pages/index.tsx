@@ -5,6 +5,7 @@ import { Footer } from '../components/layout/Footer';
 import { HeroSection } from '../components/home/HeroSection';
 import { ShopByCategorySection } from '../components/home/ShopByCategorySection';
 import { ProductCollection } from '../components/home/ProductCollection';
+import { TiffinBoxBuilder } from '../components/home/TiffinBoxBuilder';
 import { BrandFilmSection } from '../components/home/BrandFilmSection';
 import { MilestonesSection } from '../components/home/MilestonesSection';
 import { StorySection } from '../components/home/StorySection';
@@ -44,7 +45,10 @@ export default function HomePage() {
           onSelectCategory={(cat) => setSelectedCategory(cat)}
         />
 
-        {/* 4. Mint-Sage Botanical "Crunchy · Tasty · Nutritious" Brand Film Theatre */}
+        {/* 4. Interactive Build Your Family Tiffin Box Studio */}
+        <TiffinBoxBuilder />
+
+        {/* 5. Mint-Sage Botanical "Crunchy · Tasty · Nutritious" Brand Film Theatre */}
         <BrandFilmSection />
 
         {/* 5. Growing Milestones in Motion — 4 Dedicated Studio Product Video Reels */}
