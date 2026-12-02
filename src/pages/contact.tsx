@@ -1,8 +1,34 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
+import Image from 'next/image';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
-import { MapPin, Phone, Mail, Send, CheckCircle2 } from 'lucide-react';
+import { PRODUCTS } from '../data/products';
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Send,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  ShieldCheck,
+  MessageCircle,
+  Sparkles,
+  ArrowRight,
+  HelpCircle,
+  Truck,
+  Leaf,
+} from 'lucide-react';
+
+const INQUIRY_TOPICS = [
+  'General Inquiry',
+  'Order Support',
+  'Ingredients & Nutrition',
+  'Bulk & School Packs',
+] as const;
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -10,7 +36,7 @@ export default function ContactPage() {
     name: '',
     email: '',
     phone: '',
-    subject: 'General Inquiry',
+    subject: 'General Inquiry' as string,
     message: '',
   });
 
@@ -19,224 +45,573 @@ export default function ContactPage() {
     setSubmitted(true);
   };
 
+  const whatsappPrefillUrl = `https://wa.me/919972387879?text=${encodeURIComponent(
+    `Hi Nutri Elan! My name is ${formData.name || 'a parent'} (${formData.subject}). ${formData.message}`
+  )}`;
+
+  const mailtoPrefillUrl = `mailto:nutrielanfoods@gmail.com?subject=${encodeURIComponent(
+    `[Nutri Elan Website] ${formData.subject} — ${formData.name}`
+  )}&body=${encodeURIComponent(
+    `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone || 'Not provided'}\n\nMessage:\n${formData.message}`
+  )}`;
+
+  const packTints = [
+    'bg-[#FEF5E3] border-[#F7D081]/60',
+    'bg-[#E6F6F0] border-[#A3D1C2]/60',
+    'bg-[#FFFFFF] border-[#0C458F]/15',
+    'bg-[#E3F1FC] border-[#0C458F]/15',
+  ];
+
   return (
     <>
       <Head>
-        <title>Contact Us | Nutri Elan Foods</title>
+        <title>Contact Us | Nutri Elan — Healthy Millet &amp; Ragi Snacks</title>
         <meta
           name="description"
-          content="Reach Nutri Elan Foods in Bengaluru for product inquiries, order support, allergens, or school & bulk orders."
+          content="Reach Nutri Elan Foods in Bengaluru at +91 99723 87879 or nutrielanfoods@gmail.com for product questions, order support, allergens, or bulk school packs."
         />
       </Head>
 
       <Header />
 
-      <main id="main-content" className="pt-36 pb-24 bg-transparent min-h-screen">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-terracotta-600 block mb-3">
-              Always Here for Parents
-            </span>
-            <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-forest-900">
-              We&apos;d love to hear from you.
+      <main id="main-content" className="bg-transparent min-h-screen">
+        {/* 1. Signature Royal Cobalt Page Hero Banner (matching nutrielan.com enhanced 20x) */}
+        <section className="relative pt-36 sm:pt-40 pb-16 sm:pb-20 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+          <div
+            className="absolute -top-24 right-0 w-[480px] h-[480px] rounded-full pointer-events-none opacity-25 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute bottom-0 left-10 w-[360px] h-[360px] rounded-full pointer-events-none opacity-20 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #FEF4DF 0%, transparent 70%)' }}
+          />
+
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <nav
+              aria-label="Breadcrumb"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5E1F8] mb-5"
+            >
+              <Link href="/" className="hover:text-white transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+              <span className="text-white font-bold">Contact Us</span>
+            </nav>
+
+            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+              Contact <span className="font-serif italic font-semibold text-[#FEF4DF]">Us</span>
             </h1>
-            <p className="mt-3 text-base text-[#635B55] leading-relaxed">
-              Questions about ingredients, feeding stages, orders, or bulk school packs? Our Bengaluru team is glad to help.
+
+            <p className="mt-4 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
+              We&apos;re here to assist you — reach out anytime for ingredient guidance, feeding
+              stage queries, order support, or school &amp; bulk packs.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-            {/* Left: Verified Contact Info */}
-            <div className="bg-oat-50 rounded-[2rem] p-8 sm:p-10 border border-forest-900/10 shadow-xs space-y-8">
-              <div>
-                <h2 className="font-serif text-2xl font-semibold text-forest-900 mb-1">
-                  Nutri Elan Foods Pvt. Ltd.
-                </h2>
-                <p className="text-xs font-mono text-[#635B55]">
-                  Bengaluru, Karnataka · India
-                </p>
-              </div>
+          {/* Smooth Wave Into White Canvas */}
+          <div
+            className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 1440 48"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              className="w-full h-8 sm:h-12 block"
+            >
+              <path
+                d="M0,18 C320,56 700,0 1080,28 C1260,40 1360,18 1440,22 L1440,48 L0,48 Z"
+                fill="#FFFFFF"
+                fillOpacity="0.95"
+              />
+            </svg>
+          </div>
+        </section>
 
-              <div className="space-y-6 text-sm">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-forest-900 text-harvest-300 flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-semibold block text-forest-900">Office Address</span>
-                    <p className="text-xs text-[#635B55] leading-relaxed mt-1">
-                      #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050, India
-                    </p>
-                  </div>
+        {/* 2. Three Crisp Cobalt-Bordered Contact Info Cards (echoing nutrielan.com's iconic 3-card strip) */}
+        <section className="py-14 sm:py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Card 1: Phone & WhatsApp */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45 }}
+                className="group bg-white rounded-[1.75rem] border border-[#0C458F]/20 hover:border-[#0C458F]/45 p-7 text-center shadow-sm hover:shadow-[0_22px_50px_-24px_rgba(12,69,143,0.3)] transition-all duration-300 flex flex-col items-center justify-between"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#0C458F] text-white flex items-center justify-center shadow-[0_10px_24px_-8px_rgba(12,69,143,0.6)] group-hover:scale-105 transition-transform mb-5">
+                  <Phone className="w-6 h-6" />
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-forest-900 text-harvest-300 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-5 h-5" />
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-[#4A5B72] block">
+                    Call or WhatsApp
+                  </span>
+                  <a
+                    href="tel:+919972387879"
+                    className="block text-lg font-extrabold text-[#0F223D] hover:text-[#0C458F] transition-colors"
+                  >
+                    +91 99723 87879
+                  </a>
+                  <a
+                    href="tel:+919606966558"
+                    className="block text-xs font-medium text-[#4A5B72] hover:text-[#0C458F] transition-colors"
+                  >
+                    Alt: +91 96069 66558
+                  </a>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#0C458F]/10 w-full flex flex-col items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#4A5B72]">
+                    <Clock className="w-3.5 h-3.5 text-[#0C458F]" />
+                    Mon – Sat · 9:30 AM – 6:30 PM IST
+                  </span>
+                  <a
+                    href="https://wa.me/919972387879"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E6F6F0] text-[#176440] text-[11px] font-bold hover:bg-[#2E9E52] hover:text-white transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp Support</span>
+                  </a>
+                </div>
+              </motion.div>
+
+              {/* Card 2: Email */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: 0.08 }}
+                className="group bg-white rounded-[1.75rem] border border-[#0C458F]/20 hover:border-[#0C458F]/45 p-7 text-center shadow-sm hover:shadow-[0_22px_50px_-24px_rgba(12,69,143,0.3)] transition-all duration-300 flex flex-col items-center justify-between"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#0C458F] text-white flex items-center justify-center shadow-[0_10px_24px_-8px_rgba(12,69,143,0.6)] group-hover:scale-105 transition-transform mb-5">
+                  <Mail className="w-6 h-6" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-[#4A5B72] block">
+                    Email Our Desk
+                  </span>
+                  <a
+                    href="mailto:nutrielanfoods@gmail.com"
+                    className="block text-base sm:text-lg font-extrabold text-[#0F223D] hover:text-[#0C458F] transition-colors break-all"
+                  >
+                    nutrielanfoods@gmail.com
+                  </a>
+                  <p className="text-xs text-[#4A5B72]">
+                    Orders, Nutrition &amp; Retail Partnerships
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#0C458F]/10 w-full flex flex-col items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#4A5B72]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#E59A2E]" />
+                    Typical reply within 24 hours
+                  </span>
+                  <a
+                    href="mailto:nutrielanfoods@gmail.com"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E3F1FC] text-[#0C458F] text-[11px] font-bold hover:bg-[#0C458F] hover:text-white transition-colors"
+                  >
+                    <span>Write an Email</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </a>
+                </div>
+              </motion.div>
+
+              {/* Card 3: Location */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: 0.16 }}
+                className="group bg-white rounded-[1.75rem] border border-[#0C458F]/20 hover:border-[#0C458F]/45 p-7 text-center shadow-sm hover:shadow-[0_22px_50px_-24px_rgba(12,69,143,0.3)] transition-all duration-300 flex flex-col items-center justify-between"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#0C458F] text-white flex items-center justify-center shadow-[0_10px_24px_-8px_rgba(12,69,143,0.6)] group-hover:scale-105 transition-transform mb-5">
+                  <MapPin className="w-6 h-6" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-[#4A5B72] block">
+                    Bengaluru Studio
+                  </span>
+                  <p className="text-base font-extrabold text-[#0F223D]">
+                    Nutri Elan, Healthy Millet &amp; Ragi Snacks
+                  </p>
+                  <p className="text-xs text-[#4A5B72] leading-relaxed max-w-xs mx-auto">
+                    #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#0C458F]/10 w-full flex flex-col items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF4DF] text-[#0F223D] text-[10px] font-mono font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#2E9E52]" />
+                    FSSAI: 11225334001585 · 11224999000111
+                  </span>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Signature Soft-Tinted Split Contact Band (Warm Family Care Pedestal + Elevated White Form Card) */}
+        <section className="relative py-16 sm:py-24 bg-gradient-to-br from-[#EAF5FD] via-[#F6FAFE] to-[#FEF4DF]/60 border-y border-[#0C458F]/10 overflow-hidden">
+          {/* Subtle Ambient Glows */}
+          <div
+            className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full pointer-events-none opacity-60 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #DEEEFB 0%, transparent 70%)' }}
+          />
+          <div
+            className="absolute -bottom-24 right-0 w-[420px] h-[420px] rounded-full pointer-events-none opacity-60 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #C9E7DD 0%, transparent 70%)' }}
+          />
+
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              {/* Left Column: Warm Two-Mothers Care Showcase & Official 4-Pack Display */}
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.6 }}
+                className="lg:col-span-6 space-y-6"
+              >
+                <div className="space-y-3">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#0C458F]/15 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] shadow-xs">
+                    <Sparkles className="w-3.5 h-3.5 text-[#E59A2E]" />
+                    <span>Always Here for Families</span>
+                  </span>
+
+                  <h2 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#0F223D] leading-[1.1]">
+                    A mother&apos;s care in{' '}
+                    <span className="text-[#0C458F] font-serif italic font-semibold">
+                      every reply.
+                    </span>
+                  </h2>
+
+                  <p className="text-sm sm:text-base text-[#4A5B72] leading-relaxed">
+                    Whether you&apos;re choosing your little one&apos;s first millet snack,
+                    checking allergens, tracking an order, or planning healthy school tiffin
+                    packs, our Bengaluru team is happy to help personally.
+                  </p>
+                </div>
+
+                {/* Sunlit Pedestal of ONLY Official Transparent Pack PNGs */}
+                <div className="bg-white/90 rounded-[2rem] border border-[#0C458F]/15 p-5 sm:p-6 shadow-[0_20px_50px_-28px_rgba(12,69,143,0.28)]">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#0C458F]">
+                      Our 4 Wholesome Packs
+                    </span>
+                    <Link
+                      href="/shop"
+                      className="text-xs font-bold text-[#0C458F] hover:text-[#083269] inline-flex items-center gap-1"
+                    >
+                      <span>View Shop</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                  <div>
-                    <span className="font-semibold block text-forest-900">Customer Care</span>
-                    <a
-                      href="tel:+919972387879"
-                      className="text-sm text-terracotta-600 font-semibold hover:underline block mt-1"
-                    >
-                      +91 99723 87879
-                    </a>
-                    <a
-                      href="tel:+919606966558"
-                      className="text-xs text-[#635B55] hover:text-forest-900 block mt-0.5"
-                    >
-                      +91 96069 66558
-                    </a>
-                    <span className="text-[11px] text-[#635B55] block mt-1">
-                      Mon – Sat: 9:30 AM to 6:30 PM IST
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3.5">
+                    {PRODUCTS.map((product, idx) => (
+                      <Link
+                        key={product.id}
+                        href={`/products/${product.slug}`}
+                        className={`group rounded-2xl border p-3.5 flex items-center gap-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${packTints[idx % packTints.length]}`}
+                      >
+                        <div className="relative w-12 h-14 flex-shrink-0">
+                          <Image
+                            src={product.primaryImage}
+                            alt={product.name}
+                            fill
+                            sizes="64px"
+                            className="object-contain drop-shadow-[0_8px_10px_rgba(12,69,143,0.18)] group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-[#0F223D] group-hover:text-[#0C458F] leading-tight line-clamp-2 transition-colors">
+                            {product.name}
+                          </p>
+                          <p className="mt-1 text-[11px] font-mono font-bold text-[#0C458F]">
+                            ₹{product.mrp} · {product.netQty}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t border-[#0C458F]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4A5B72]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F223D]">
+                      <ShieldCheck className="w-4 h-4 text-[#2E9E52]" />
+                      <span>100% Honest Labels · 0% Maida</span>
+                    </span>
+                    <span className="font-mono text-[#0C458F] font-semibold">
+                      Nutri Elan Foods Pvt. Ltd.
                     </span>
                   </div>
                 </div>
+              </motion.div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-forest-900 text-harvest-300 flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-semibold block text-forest-900">Email</span>
-                    <a
-                      href="mailto:nutrielanfoods@gmail.com"
-                      className="text-sm text-terracotta-600 font-semibold hover:underline block mt-1"
-                    >
-                      nutrielanfoods@gmail.com
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-6 border-t border-forest-900/10 text-xs text-[#635B55] font-mono space-y-1">
-                <p>Marketing FSSAI Lic: 11225334001585</p>
-                <p>Manufacturing FSSAI Lic: 11224999000111</p>
-              </div>
-            </div>
-
-            {/* Right: Message Form */}
-            <div className="bg-oat-50 rounded-[2rem] p-8 sm:p-10 border border-forest-900/10 shadow-xs">
-              <h2 className="font-serif text-2xl font-semibold text-forest-900 mb-1">
-                Send a Message
-              </h2>
-              <p className="text-xs text-[#635B55] mb-6">
-                Our nutrition desk typically replies within 24 hours.
-              </p>
-
-              {submitted ? (
-                <div className="p-8 text-center bg-forest-50 rounded-2xl border border-forest-900/10 space-y-3">
-                  <CheckCircle2 className="w-12 h-12 text-elan-green mx-auto" />
-                  <h3 className="font-serif text-2xl font-semibold text-forest-900">
-                    Thank you, {formData.name || 'Friend'}!
-                  </h3>
-                  <p className="text-xs text-[#635B55] max-w-sm mx-auto">
-                    Your inquiry has been noted. Our Bengaluru team will reach out shortly.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({
-                        name: '',
-                        email: '',
-                        phone: '',
-                        subject: 'General Inquiry',
-                        message: '',
-                      });
-                    }}
-                    className="mt-4 px-6 py-2.5 bg-forest-900 text-oat-100 text-xs font-semibold rounded-full hover:bg-terracotta-500 transition-colors"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-forest-900 mb-1.5">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Priya Sharma"
-                      className="w-full px-4 py-3 rounded-2xl bg-white border border-forest-900/15 text-xs focus:ring-2 focus:ring-forest-700 focus:outline-none"
-                    />
+              {/* Right Column: Elevated Crisp White Contact Form Card (exact nutrielan.com layout enhanced 20x) */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.6 }}
+                className="lg:col-span-6"
+              >
+                <div className="bg-white rounded-[2rem] p-7 sm:p-10 border border-[#0C458F]/15 shadow-[0_28px_70px_-28px_rgba(12,69,143,0.32)]">
+                  <div className="mb-6">
+                    <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0F223D]">
+                      Contact Us
+                    </h2>
+                    <p className="mt-1.5 text-sm text-[#4A5B72]">
+                      We&apos;re here to assist you—reach out anytime!
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-forest-900 mb-1.5">
-                        Email Address
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="you@domain.com"
-                        className="w-full px-4 py-3 rounded-2xl bg-white border border-forest-900/15 text-xs focus:ring-2 focus:ring-forest-700 focus:outline-none"
-                      />
+                  {submitted ? (
+                    <div className="p-7 text-center bg-[#F2F8FD] rounded-3xl border border-[#0C458F]/15 space-y-4">
+                      <div className="w-14 h-14 rounded-full bg-[#E6F6F0] text-[#2E9E52] flex items-center justify-center mx-auto">
+                        <CheckCircle2 className="w-8 h-8" />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <h3 className="font-sans text-2xl font-extrabold text-[#0F223D]">
+                          Thank you, {formData.name || 'Friend'}!
+                        </h3>
+                        <p className="text-sm text-[#4A5B72] max-w-sm mx-auto leading-relaxed">
+                          Your <span className="font-semibold text-[#0C458F]">{formData.subject}</span>{' '}
+                          message is ready. Our Bengaluru team typically responds within 24 hours.
+                        </p>
+                      </div>
+
+                      {/* Direct instant-send options so the message can also go straight to WhatsApp or Email */}
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                        <a
+                          href={whatsappPrefillUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#2E9E52] hover:bg-[#227D40] text-white text-xs font-bold transition-colors shadow-sm"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          <span>Also Send via WhatsApp</span>
+                        </a>
+                        <a
+                          href={mailtoPrefillUrl}
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0C458F] hover:bg-[#083269] text-white text-xs font-bold transition-colors shadow-sm"
+                        >
+                          <Mail className="w-4 h-4" />
+                          <span>Open in Email</span>
+                        </a>
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSubmitted(false);
+                            setFormData({
+                              name: '',
+                              email: '',
+                              phone: '',
+                              subject: 'General Inquiry',
+                              message: '',
+                            });
+                          }}
+                          className="text-xs font-bold text-[#0C458F] hover:underline"
+                        >
+                          Send another message
+                        </button>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-forest-900 mb-1.5">
-                        Phone Number
-                      </label>
-                      <input
-                        type="tel"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        placeholder="+91 XXXXX XXXXX"
-                        className="w-full px-4 py-3 rounded-2xl bg-white border border-forest-900/15 text-xs focus:ring-2 focus:ring-forest-700 focus:outline-none"
-                      />
-                    </div>
-                  </div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                      {/* Quick Topic Selector Pills */}
+                      <div>
+                        <span className="block text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#4A5B72] mb-2">
+                          How can we help?
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {INQUIRY_TOPICS.map((topic) => {
+                            const active = formData.subject === topic;
+                            return (
+                              <button
+                                key={topic}
+                                type="button"
+                                onClick={() => setFormData({ ...formData, subject: topic })}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                                  active
+                                    ? 'bg-[#0C458F] text-white shadow-sm'
+                                    : 'bg-[#F2F8FD] text-[#0F223D] border border-[#0C458F]/15 hover:border-[#0C458F]/40 hover:text-[#0C458F]'
+                                }`}
+                              >
+                                {topic}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-forest-900 mb-1.5">
-                      Subject
-                    </label>
-                    <select
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-white border border-forest-900/15 text-xs focus:ring-2 focus:ring-forest-700 focus:outline-none"
-                    >
-                      <option value="General Inquiry">General Inquiry</option>
-                      <option value="Order Tracking">Order Tracking &amp; Delivery</option>
-                      <option value="Product Ingredients & Nutrition">Ingredients &amp; Nutrition</option>
-                      <option value="Bulk & School Orders">Bulk &amp; School Orders</option>
-                    </select>
-                  </div>
+                      {/* Name */}
+                      <div>
+                        <label
+                          htmlFor="contact-name"
+                          className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                        >
+                          Name <span className="text-[#0C458F]">*</span>
+                        </label>
+                        <input
+                          id="contact-name"
+                          type="text"
+                          required
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          placeholder="Your full name"
+                          className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all"
+                        />
+                      </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-forest-900 mb-1.5">
-                      Message
-                    </label>
-                    <textarea
-                      required
-                      rows={4}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="How can we assist your family today?"
-                      className="w-full px-4 py-3 rounded-2xl bg-white border border-forest-900/15 text-xs focus:ring-2 focus:ring-forest-700 focus:outline-none"
-                    />
-                  </div>
+                      {/* Email & Optional Phone */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label
+                            htmlFor="contact-email"
+                            className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                          >
+                            Email <span className="text-[#0C458F]">*</span>
+                          </label>
+                          <input
+                            id="contact-email"
+                            type="email"
+                            required
+                            value={formData.email}
+                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            placeholder="you@example.com"
+                            className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="contact-phone"
+                            className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                          >
+                            Phone <span className="text-[#4A5B72] font-normal">(Optional)</span>
+                          </label>
+                          <input
+                            id="contact-phone"
+                            type="tel"
+                            value={formData.phone}
+                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                            placeholder="+91 XXXXX XXXXX"
+                            className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all"
+                          />
+                        </div>
+                      </div>
 
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 px-6 bg-forest-900 text-oat-100 text-xs font-semibold rounded-full hover:bg-terracotta-500 transition-colors flex items-center justify-center gap-2 shadow-md"
-                  >
-                    <span>Submit Inquiry</span>
-                    <Send className="w-3.5 h-3.5" />
-                  </button>
-                </form>
-              )}
+                      {/* Message */}
+                      <div>
+                        <label
+                          htmlFor="contact-message"
+                          className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                        >
+                          Message <span className="text-[#0C458F]">*</span>
+                        </label>
+                        <textarea
+                          id="contact-message"
+                          required
+                          rows={4}
+                          value={formData.message}
+                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                          placeholder="Tell us how we can help your family today..."
+                          className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all resize-y"
+                        />
+                      </div>
+
+                      {/* Royal Cobalt SEND CTA */}
+                      <button
+                        type="submit"
+                        className="w-full py-3.5 px-6 bg-[#0C458F] hover:bg-[#083269] text-white text-xs font-bold uppercase tracking-[0.2em] rounded-xl transition-all flex items-center justify-center gap-2.5 shadow-[0_14px_30px_-10px_rgba(12,69,143,0.65)] hover:-translate-y-0.5 active:translate-y-0"
+                      >
+                        <span>Send</span>
+                        <Send className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </motion.div>
             </div>
           </div>
-        </div>
+        </section>
+
+        {/* 4. Quick Self-Service Help Strip */}
+        <section className="py-16">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F]">
+                Quick Answers
+              </span>
+              <h2 className="mt-2 font-sans text-2xl sm:text-3xl font-extrabold text-[#0F223D]">
+                Looking for something{' '}
+                <span className="text-[#0C458F] font-serif italic font-semibold">specific?</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <Link
+                href="/faqs"
+                className="group bg-white rounded-2xl border border-[#0C458F]/15 hover:border-[#0C458F]/40 p-6 flex items-start gap-4 shadow-xs hover:shadow-md transition-all"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#E3F1FC] text-[#0C458F] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
+                  <HelpCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-sans font-extrabold text-sm text-[#0F223D] group-hover:text-[#0C458F] transition-colors">
+                    Frequently Asked Questions
+                  </h3>
+                  <p className="mt-1 text-xs text-[#4A5B72] leading-relaxed">
+                    Age suitability, shelf life, storage tips, and everyday nutrition answers.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/shipping"
+                className="group bg-white rounded-2xl border border-[#0C458F]/15 hover:border-[#0C458F]/40 p-6 flex items-start gap-4 shadow-xs hover:shadow-md transition-all"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#E6F6F0] text-[#176440] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
+                  <Truck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-sans font-extrabold text-sm text-[#0F223D] group-hover:text-[#0C458F] transition-colors">
+                    Shipping &amp; Returns
+                  </h3>
+                  <p className="mt-1 text-xs text-[#4A5B72] leading-relaxed">
+                    Pan-India delivery timelines, free shipping above ₹499, and order support.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/ingredients"
+                className="group bg-white rounded-2xl border border-[#0C458F]/15 hover:border-[#0C458F]/40 p-6 flex items-start gap-4 shadow-xs hover:shadow-md transition-all"
+              >
+                <div className="w-11 h-11 rounded-xl bg-[#FEF4DF] text-[#0F223D] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
+                  <Leaf className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-sans font-extrabold text-sm text-[#0F223D] group-hover:text-[#0C458F] transition-colors">
+                    Full Ingredient Labels
+                  </h3>
+                  <p className="mt-1 text-xs text-[#4A5B72] leading-relaxed">
+                    Inspect every pack&apos;s verbatim ingredients, allergens, and macros.
+                  </p>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />
