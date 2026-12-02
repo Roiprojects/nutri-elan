@@ -28,7 +28,7 @@ export const ProductCollection: React.FC<ProductCollectionProps> = ({
     activeCat === 'All' ? products : products.filter((p) => p.category === activeCat);
 
   return (
-    <section id="collection" className="py-20 sm:py-28 bg-oat-100 relative overflow-hidden">
+    <section id="collection" className="py-20 sm:py-28 bg-transparent bg-atelier-dots relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header Row */}
         <motion.div

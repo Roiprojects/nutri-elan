@@ -12,7 +12,7 @@ export const StorySection: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-oat-100 relative overflow-hidden">
+    <section className="py-20 sm:py-28 bg-transparent relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Authentic Brand Story */}

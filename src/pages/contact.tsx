@@ -31,7 +31,7 @@ export default function ContactPage() {
 
       <Header />
 
-      <main id="main-content" className="pt-36 pb-24 bg-oat-100 min-h-screen">
+      <main id="main-content" className="pt-36 pb-24 bg-transparent min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.25em] text-terracotta-600 block mb-3">

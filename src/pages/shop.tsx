@@ -35,7 +35,7 @@ export default function ShopPage() {
 
       <Header />
 
-      <main id="main-content" className="pt-36 pb-24 bg-oat-100 min-h-screen">
+      <main id="main-content" className="pt-36 pb-24 bg-transparent min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Editorial Header */}
           <div className="max-w-3xl mb-12">

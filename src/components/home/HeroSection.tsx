@@ -15,7 +15,7 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative pt-32 sm:pt-36 lg:pt-40 pb-16 sm:pb-24 bg-oat-100 overflow-hidden">
+    <section className="relative pt-32 sm:pt-36 lg:pt-40 pb-16 sm:pb-24 bg-transparent overflow-hidden">
       {/* Warm sunlight radial glow */}
       <div
         className="absolute top-0 right-0 w-[680px] h-[680px] rounded-full pointer-events-none opacity-45 blur-3xl -translate-y-1/3 translate-x-1/4"
@@ -117,7 +117,7 @@ export const HeroSection: React.FC = () => {
             transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative rounded-[2.25rem] bg-forest-900 p-6 sm:p-8 lg:p-9 shadow-[0_32px_80px_rgba(17,43,32,0.28)] overflow-hidden border border-forest-800">
+            <div className="relative rounded-[2.25rem] bg-forest-900 bg-forest-mesh p-6 sm:p-8 lg:p-9 shadow-[0_32px_80px_rgba(17,43,32,0.28)] overflow-hidden border border-forest-800">
               {/* Warm architectural radial glow behind packs */}
               <div
                 className="absolute inset-0 pointer-events-none"

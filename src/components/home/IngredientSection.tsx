@@ -18,7 +18,21 @@ export const IngredientSection: React.FC = () => {
   const serving = activeProduct.nutritionPerServing || activeProduct.nutrition;
 
   return (
-    <section className="relative py-20 sm:py-28 bg-forest-900 text-oat-100 overflow-hidden">
+    <section className="relative py-20 sm:py-28 bg-forest-900 bg-forest-mesh text-oat-100 overflow-hidden">
+      {/* Delicate etched botanical contour curves on dark forest stage */}
+      <svg
+        className="absolute inset-0 w-full h-full opacity-[0.08] text-harvest-300 pointer-events-none"
+        xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="xMidYMid slice"
+        viewBox="0 0 1440 720"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path d="M-80 120 C 260 40, 520 260, 920 140 C 1180 60, 1340 180, 1520 110" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M-80 175 C 260 95, 520 315, 920 195 C 1180 115, 1340 235, 1520 165" stroke="currentColor" strokeWidth="0.9" />
+        <path d="M-80 560 C 280 460, 620 680, 1020 530 C 1240 450, 1380 570, 1520 500" stroke="currentColor" strokeWidth="1.1" />
+        <circle cx="1290" cy="140" r="170" stroke="currentColor" strokeWidth="0.8" strokeDasharray="4 6" />
+      </svg>
       {/* Ambient botanical light */}
       <div
         className="absolute top-0 right-0 w-[640px] h-[640px] rounded-full pointer-events-none opacity-20 blur-3xl -translate-y-1/3 translate-x-1/4"

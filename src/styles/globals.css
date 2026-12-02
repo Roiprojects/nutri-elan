@@ -32,13 +32,13 @@ html.lenis body {
 
 html {
   color: #231F1D;
-  background-color: #FAF7F2;
+  background-color: #F9F5EE;
   text-rendering: optimizeLegibility;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #FAF7F2;
+  background-color: transparent;
   color: #231F1D;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -51,6 +51,55 @@ body {
   font-variation-settings: 'SOFT' 50, 'WONK' 0;
 }
 
+/* Slow ambient mesh background motion */
+@keyframes driftSlow {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(34px, 24px, 0) scale(1.06);
+  }
+}
+
+@keyframes driftReverse {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-32px, -22px, 0) scale(1.05);
+  }
+}
+
+.animate-drift-slow {
+  animation: driftSlow 20s ease-in-out infinite;
+}
+
+.animate-drift-reverse {
+  animation: driftReverse 24s ease-in-out infinite;
+}
+
+/* Subtle atelier dot-grid background pattern */
+.bg-atelier-dots {
+  background-image: radial-gradient(rgba(20, 51, 38, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Subtle dark botanical weave pattern */
+.bg-forest-mesh {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(212, 154, 58, 0.16), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(194, 89, 43, 0.16), transparent 45%),
+    radial-gradient(rgba(250, 247, 242, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drift-slow,
+  .animate-drift-reverse {
+    animation: none;
+  }
+}
+
 /* Refined Scrollbar */
 ::-webkit-scrollbar {
   width: 7px;
@@ -58,7 +107,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAF7F2;
+  background: #F9F5EE;
 }
 
 ::-webkit-scrollbar-thumb {

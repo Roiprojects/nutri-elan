@@ -30,7 +30,7 @@ export const TestimonialsSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-oat-200/65 border-t border-forest-900/10 relative overflow-hidden">
+    <section className="py-20 sm:py-28 bg-white/45 backdrop-blur-sm border-t border-forest-900/10 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Heading */}
         <motion.div
@@ -57,7 +57,7 @@ export const TestimonialsSection: React.FC = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
-              className="bg-oat-50 rounded-3xl p-7 border border-forest-900/10 flex flex-col justify-between shadow-sm"
+              className="bg-white/80 backdrop-blur-md rounded-3xl p-7 border border-forest-900/10 flex flex-col justify-between shadow-sm"
             >
               <div>
                 <div className="flex items-center justify-between mb-5">

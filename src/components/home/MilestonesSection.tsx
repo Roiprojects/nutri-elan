@@ -42,7 +42,7 @@ export const MilestonesSection: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 sm:py-28 bg-oat-100 relative overflow-hidden">
+    <section className="py-20 sm:py-28 bg-transparent relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <motion.div
@@ -76,7 +76,7 @@ export const MilestonesSection: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.55, delay: idx * 0.08 }}
-                className="group flex flex-col justify-between bg-oat-50 rounded-3xl p-6 border border-forest-900/10 hover:shadow-[0_20px_50px_rgba(20,51,38,0.1)] transition-all duration-400"
+                className="group flex flex-col justify-between bg-white/75 backdrop-blur-md rounded-3xl p-6 border border-forest-900/10 hover:bg-white/95 hover:shadow-[0_20px_50px_rgba(20,51,38,0.1)] transition-all duration-400"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">

@@ -28,7 +28,7 @@ export default function CartPage() {
 
       <Header theme="light" />
 
-      <main className="pt-36 pb-24 bg-oat-100 min-h-screen">
+      <main className="pt-36 pb-24 bg-transparent min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-aubergine-950">

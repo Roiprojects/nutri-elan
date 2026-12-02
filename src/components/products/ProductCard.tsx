@@ -28,7 +28,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
   };
 
   return (
-    <article className="group relative flex flex-col bg-oat-50 rounded-3xl overflow-hidden border border-forest-900/10 transition-all duration-500 hover:shadow-[0_24px_60px_rgba(20,51,38,0.12)] hover:-translate-y-1.5">
+    <article className="group relative flex flex-col bg-white/80 backdrop-blur-md rounded-3xl overflow-hidden border border-forest-900/10 transition-all duration-500 hover:bg-white hover:shadow-[0_24px_60px_rgba(20,51,38,0.12)] hover:-translate-y-1.5">
       {/* Visual Stage */}
       <div className="relative bg-oat-200/80 pt-4 pb-6 px-5 overflow-hidden">
         {/* Soft Studio Light */}

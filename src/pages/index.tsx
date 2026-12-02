@@ -27,7 +27,7 @@ export default function HomePage() {
 
       <Header />
 
-      <main id="main-content" className="relative w-full bg-oat-100 text-[#231F1D]">
+      <main id="main-content" className="relative w-full bg-transparent text-[#231F1D]">
         {/* 1. Editorial Split Hero with Interactive 4-Pack Pantry Stage */}
         <HeroSection />
 

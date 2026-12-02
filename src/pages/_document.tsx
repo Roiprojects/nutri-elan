@@ -11,7 +11,7 @@ export default function Document() {
           rel="stylesheet"
         />
       </Head>
-      <body className="bg-oat-100 text-[#231F1D] antialiased selection:bg-forest-900 selection:text-oat-100">
+      <body className="bg-transparent text-[#231F1D] antialiased selection:bg-forest-900 selection:text-oat-100">
         <Main />
         <NextScript />
       </body>
