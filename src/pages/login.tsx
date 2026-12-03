@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { Logo } from '../components/layout/Logo';
@@ -280,18 +280,16 @@ export default function LoginPage() {
                 })}
               </div>
 
-              {/* Animated Forms */}
-              <AnimatePresence mode="wait">
-                {mode === 'login' ? (
-                  <motion.form
-                    key="login-form"
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 12 }}
-                    transition={{ duration: 0.22 }}
-                    onSubmit={handleLoginSubmit}
-                    className="space-y-4"
-                  >
+              {/* Instant-Mount Forms (Zero AnimatePresence Wait Lag) */}
+              {mode === 'login' ? (
+                <motion.form
+                  key="login-form"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22 }}
+                  onSubmit={handleLoginSubmit}
+                  className="space-y-4"
+                >
                     <div>
                       <h2 className="font-sans text-xl sm:text-2xl font-extrabold text-[#0E2A47]">
                         Sign in to your account
@@ -408,17 +406,16 @@ export default function LoginPage() {
                         Create a free account →
                       </button>
                     </p>
-                  </motion.form>
-                ) : (
-                  <motion.form
-                    key="signup-form"
-                    initial={{ opacity: 0, x: 12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -12 }}
-                    transition={{ duration: 0.22 }}
-                    onSubmit={handleSignupSubmit}
-                    className="space-y-4"
-                  >
+                </motion.form>
+              ) : (
+                <motion.form
+                  key="signup-form"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22 }}
+                  onSubmit={handleSignupSubmit}
+                  className="space-y-4"
+                >
                     <div>
                       <h2 className="font-sans text-xl sm:text-2xl font-extrabold text-[#0E2A47]">
                         Create your family account
@@ -596,9 +593,8 @@ export default function LoginPage() {
                         Sign in instead →
                       </button>
                     </p>
-                  </motion.form>
-                )}
-              </AnimatePresence>
+                </motion.form>
+              )}
 
               {/* Bottom Trust Whisper */}
               <div className="pt-3 border-t border-[#EFF6FC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6D859E]">
