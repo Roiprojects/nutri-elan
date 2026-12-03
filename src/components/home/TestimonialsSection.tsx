@@ -190,11 +190,11 @@ export const TestimonialsSection: React.FC = () => {
               delivered across India in 3–5 business days.
             </p>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center lg:items-stretch xl:items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-1 max-w-sm">
               <button
                 type="button"
                 onClick={handleSingleBox}
-                className={`btn-shimmer inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-extrabold tracking-wide transition-all shadow-lg active:scale-[0.98] ${
+                className={`btn-shimmer inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap transition-all shadow-lg active:scale-[0.98] ${
                   actionAdded === 'single'
                     ? 'bg-[#2E9E52] text-white'
                     : 'bg-[#FEF4DF] hover:bg-white text-[#0E2A47]'
@@ -203,7 +203,7 @@ export const TestimonialsSection: React.FC = () => {
                 {actionAdded === 'single' ? (
                   <>
                     <Check className="w-4 h-4 stroke-[2.5]" />
-                    <span>4-Pack Added!</span>
+                    <span>4-Pack Taster Added!</span>
                   </>
                 ) : (
                   <>
@@ -216,22 +216,22 @@ export const TestimonialsSection: React.FC = () => {
               <button
                 type="button"
                 onClick={handleFamilyBox}
-                className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-xs sm:text-sm font-bold border transition-all active:scale-[0.98] ${
+                className={`inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap border transition-all active:scale-[0.98] ${
                   actionAdded === 'family'
                     ? 'bg-[#2E9E52] border-[#2E9E52] text-white'
-                    : 'bg-white/10 hover:bg-white/20 border-white/35 text-white'
+                    : 'bg-white/15 hover:bg-white/25 border-white/35 text-white'
                 }`}
               >
                 {actionAdded === 'family' ? (
                   <>
                     <Check className="w-4 h-4 stroke-[2.5]" />
-                    <span>8-Pack Added!</span>
+                    <span>8-Pack + 10% OFF Added!</span>
                   </>
                 ) : (
                   <>
                     <span>
-                      8-Pack · ₹{familyBoxDiscounted}{' '}
-                      <span className="line-through opacity-65 font-normal">₹{familyBoxFull}</span>
+                      8-Pack Family Box · ₹{familyBoxDiscounted}{' '}
+                      <span className="line-through opacity-70 font-normal">₹{familyBoxFull}</span>
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </>
