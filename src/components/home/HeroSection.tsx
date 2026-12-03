@@ -13,13 +13,14 @@ import {
   Leaf,
   Truck,
   Tag,
+  Sun,
 } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 import { useCart } from '../../context/CartContext';
 
 export const HeroSection: React.FC = () => {
   const { addBundle } = useCart();
-  const [stageMode, setStageMode] = useState<'studio' | 'film'>('studio');
+  const [stageMode, setStageMode] = useState<'banner' | 'studio' | 'film'>('banner');
   const [cinemaModalOpen, setCinemaModalOpen] = useState(false);
   const [bundleAdded, setBundleAdded] = useState(false);
 
@@ -42,55 +43,114 @@ export const HeroSection: React.FC = () => {
 
   return (
     <>
-      {/* AIDA STAGE 1 — ATTENTION: FLAGSHIP LUXURY LIGHT-BLUE EDITORIAL HERO */}
-      <section
-        id="brand-film"
-        className="relative w-full pt-32 sm:pt-36 pb-10 sm:pb-14 bg-gradient-to-br from-[#D8EDFE] via-[#EDF6FF] to-[#FFFFFF] text-[#0E2A47] overflow-hidden"
-      >
-        {/* Architectural Morning-Sky & Soft Sunlit Warmth Ambient Halos */}
-        <div
-          className="absolute -top-28 -left-24 w-[560px] h-[560px] rounded-full pointer-events-none opacity-80 blur-[120px]"
-          style={{ background: 'radial-gradient(circle, #B6DCFC 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute top-12 right-0 w-[620px] h-[620px] rounded-full pointer-events-none opacity-70 blur-[130px]"
-          style={{ background: 'radial-gradient(circle, #FEF3DB 0%, transparent 70%)' }}
-        />
+      {/* AIDA STAGE 1 — ATTENTION: FULL-BLEED SUNLIT NATURE HERO BANNER */}
+      <section id="brand-film" className="relative w-full pt-24 sm:pt-28 bg-white text-[#0E2A47]">
+        {/* Full-Bleed Panoramic Desktop Banner Container */}
+        <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#DCF0FE] via-[#EEF7FF] to-[#FFF9EE] lg:min-h-[650px] xl:min-h-[700px] flex flex-col justify-center">
+          {/* Desktop Full-Bleed Visual Backdrop (Banner | Studio | Live Film) */}
+          <div className="hidden lg:block absolute inset-0 w-full h-full">
+            <AnimatePresence mode="wait">
+              {stageMode === 'film' ? (
+                <motion.div
+                  key="hero-film"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="relative w-full h-full bg-[#0E2A47]"
+                >
+                  <video
+                    src="/nutrielan/brand-film.mp4"
+                    poster="/products/studio/hero-banner-nature.webp"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover object-right"
+                  />
+                </motion.div>
+              ) : stageMode === 'studio' ? (
+                <motion.div
+                  key="hero-studio"
+                  initial={{ opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src="/products/studio/nutri-elan-lineup.webp"
+                    alt="Nutri Elan complete 4-pack studio lineup"
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover object-right"
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="hero-banner"
+                  initial={{ opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.45 }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src="/products/studio/hero-banner-nature.webp"
+                    alt="Nutri Elan wholesome millet and ragi snacks in warm morning sunlight"
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover object-right"
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12 sm:space-y-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left 5 Cols: Calm, Commanding Editorial Copy & Frictionless CTAs */}
+            {/* Directional Soft Light-Blue Left Contrast Veil (Strictly Left 42% so Right Packs Shine Untouched!) */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  stageMode === 'film'
+                    ? 'linear-gradient(96deg, rgba(226,242,254,0.96) 0%, rgba(238,247,255,0.88) 36%, rgba(238,247,255,0.28) 54%, transparent 72%)'
+                    : 'linear-gradient(96deg, rgba(224,242,254,0.92) 0%, rgba(240,248,255,0.78) 29%, rgba(255,255,255,0.22) 44%, transparent 56%)',
+              }}
+            />
+          </div>
+
+          {/* Left-Column Editorial Attention Copy (Strictly Left 40% on Desktop) */}
+          <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 space-y-6"
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              className="max-w-lg lg:max-w-[475px] space-y-5 sm:space-y-6"
             >
-              <div className="inline-flex items-center gap-2.5">
-                <span className="w-7 h-[1.5px] bg-[#1565C0]" aria-hidden="true" />
-                <p className="text-[11px] font-mono font-bold uppercase tracking-[0.26em] text-[#1565C0]">
-                  Small-Batch Bengaluru Atelier
-                </p>
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#B9DCFA] shadow-2xs text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#1565C0]">
+                <span className="w-2 h-2 rounded-full bg-[#2E9E52]" aria-hidden="true" />
+                <span>Small-Batch Bengaluru · 0% Maida</span>
               </div>
 
-              <h1 className="editorial-display text-4xl sm:text-5xl lg:text-[3.85rem] text-[#0E2A47] leading-[1.03]">
+              <h1 className="editorial-display text-4xl sm:text-5xl lg:text-[3.75rem] text-[#0E2A47] leading-[1.03]">
                 Kids crave crunch.
                 <br />
                 You demand{' '}
                 <span className="italic font-normal text-[#1565C0]">real nutrition.</span>
               </h1>
 
-              <p className="text-base sm:text-[17px] text-[#355475] leading-[1.78] max-w-md">
+              <p className="text-sm sm:text-base lg:text-[16.5px] text-[#244261] leading-[1.75] font-medium max-w-md">
                 Whole ancient millets, sprouted ragi, roasted almonds &amp; sun-ripened dates —
                 handcrafted by two mothers so every school tiffin box comes home empty.
               </p>
 
-              {/* Refined Dual CTA Row */}
+              {/* Primary + Secondary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={handleTryAllFour}
-                  className={`btn-shimmer inline-flex items-center gap-2.5 px-7 py-4 rounded-full text-xs sm:text-sm font-extrabold tracking-wide shadow-[0_18px_38px_-10px_rgba(21,101,192,0.42)] transition-all active:scale-[0.98] ${
+                  className={`btn-shimmer inline-flex items-center gap-2.5 px-7 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-extrabold tracking-wide shadow-[0_16px_36px_-10px_rgba(21,101,192,0.45)] transition-all active:scale-[0.98] ${
                     bundleAdded
                       ? 'bg-[#2E9E52] text-white'
                       : 'bg-[#1565C0] hover:bg-[#0C458F] text-white'
@@ -112,7 +172,7 @@ export const HeroSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setCinemaModalOpen(true)}
-                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white hover:bg-[#EBF5FE] border border-[#B8DCFA] text-[#0E2A47] text-xs sm:text-sm font-bold shadow-xs transition-all group"
+                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 hover:bg-[#EBF5FE] border border-[#B8DCFA] text-[#0E2A47] text-xs sm:text-sm font-bold shadow-xs transition-all group"
                 >
                   <span className="w-6 h-6 rounded-full bg-[#E3F2FD] text-[#1565C0] group-hover:bg-[#1565C0] group-hover:text-white flex items-center justify-center transition-colors">
                     <Play className="w-3 h-3 fill-current ml-0.5" />
@@ -121,120 +181,76 @@ export const HeroSection: React.FC = () => {
                 </button>
               </div>
 
-              {/* Clean Verified Parent Rating & FSSAI Signal */}
-              <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-[#355475]">
+              {/* Quiet Verified Parent Rating Strip */}
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/80 backdrop-blur-md border border-white/90 text-xs text-[#244261]">
                 <div className="inline-flex items-center gap-0.5 text-[#E59A2E]">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="w-3.5 h-3.5 fill-current" />
                   ))}
                 </div>
-                <span className="font-bold text-[#0E2A47]">4.9 / 5.0</span>
+                <span className="font-extrabold text-[#0E2A47]">4.9 / 5.0</span>
                 <span className="opacity-35">·</span>
-                <span>Loved by 170+ Indian families</span>
-              </div>
-            </motion.div>
-
-            {/* Right 7 Cols: Flagship Double-Bezel Bright Sunlit 4-Pack Studio Showcase + Live Film Toggle */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7"
-            >
-              <div className="rounded-[2.5rem] p-2.5 sm:p-3 bg-white/90 backdrop-blur-xl border border-white shadow-[0_38px_90px_-24px_rgba(21,101,192,0.24)] ring-1 ring-[#B9DCFA]/70">
-                <div className="relative aspect-[16/10] w-full rounded-[2rem] overflow-hidden bg-[#F7F1E5] group">
-                  <AnimatePresence mode="wait">
-                    {stageMode === 'film' ? (
-                      <motion.div
-                        key="hero-film"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="relative w-full h-full bg-[#0E2A47]"
-                      >
-                        <video
-                          src="/nutrielan/brand-film.mp4"
-                          poster="/products/studio/nutri-elan-lineup.webp"
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          className="w-full h-full object-cover"
-                        />
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key="hero-studio"
-                        initial={{ opacity: 0, scale: 1.03 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.4 }}
-                        className="relative w-full h-full"
-                      >
-                        <Image
-                          src="/products/studio/nutri-elan-lineup.webp"
-                          alt="Nutri Elan complete 4-pack collection: Nutri Ragi Mix, Choco Millet Nutri Bar, Millet Nutri Bar, and Ragi Bhel"
-                          fill
-                          priority
-                          sizes="(max-width: 1024px) 100vw, 60vw"
-                          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Top-Right Compact Mode Switcher (Studio | Live Film) */}
-                  <div className="absolute top-3.5 right-3.5 z-20 inline-flex items-center gap-0.5 p-1 rounded-full bg-white/90 backdrop-blur-md border border-[#CBE4FC] shadow-sm">
-                    <button
-                      type="button"
-                      onClick={() => setStageMode('studio')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
-                        stageMode === 'studio'
-                          ? 'bg-[#1565C0] text-white'
-                          : 'text-[#355475] hover:text-[#1565C0]'
-                      }`}
-                    >
-                      <Layers className="w-3 h-3" />
-                      <span>Studio</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setStageMode('film')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
-                        stageMode === 'film'
-                          ? 'bg-[#1565C0] text-white'
-                          : 'text-[#355475] hover:text-[#1565C0]'
-                      }`}
-                    >
-                      <Film className="w-3 h-3" />
-                      <span>Live Film</span>
-                    </button>
-                  </div>
-
-                  {/* Subtle Bottom-Left Origin Pill & Bottom-Right Fullscreen Cinema Trigger */}
-                  <div className="absolute bottom-3.5 inset-x-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
-                    <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-white/80 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#0E2A47] shadow-xs">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#2E9E52]" />
-                      <span>All 4 Signature Packs · Zero Maida</span>
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => setCinemaModalOpen(true)}
-                      className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0E2A47]/80 hover:bg-[#1565C0] backdrop-blur-md text-white text-[11px] font-bold shadow-sm transition-colors ml-auto"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>60s Film</span>
-                    </button>
-                  </div>
-                </div>
+                <span className="font-medium">Loved by 170+ Indian families</span>
               </div>
             </motion.div>
           </div>
 
-          {/* Grounded Architectural 4-Pillar Proof Strip Along Hero Base */}
-          <div className="pt-8 border-t border-[#1565C0]/15 grid grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+          {/* Mobile Uncropped 2:1 Full Banner Image */}
+          <div className="lg:hidden relative w-full aspect-[2/1] overflow-hidden border-t border-[#CBE4FC]">
+            <Image
+              src="/products/studio/hero-banner-nature.webp"
+              alt="Nutri Elan wholesome millet and ragi snacks in warm morning sunlight"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
+
+          {/* Discreet Desktop Bottom-Left View Switcher (Nature Banner | Studio | Live Film) */}
+          <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-white/90 backdrop-blur-md border border-[#CBE4FC] shadow-sm absolute bottom-5 left-8 z-20">
+            <button
+              type="button"
+              onClick={() => setStageMode('banner')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                stageMode === 'banner'
+                  ? 'bg-[#1565C0] text-white'
+                  : 'text-[#355475] hover:text-[#1565C0]'
+              }`}
+            >
+              <Sun className="w-3 h-3" />
+              <span>Nature Banner</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStageMode('studio')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                stageMode === 'studio'
+                  ? 'bg-[#1565C0] text-white'
+                  : 'text-[#355475] hover:text-[#1565C0]'
+              }`}
+            >
+              <Layers className="w-3 h-3" />
+              <span>Studio</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStageMode('film')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                stageMode === 'film'
+                  ? 'bg-[#1565C0] text-white'
+                  : 'text-[#355475] hover:text-[#1565C0]'
+              }`}
+            >
+              <Film className="w-3 h-3" />
+              <span>Live Film</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Crisp Light-Blue-Trimmed 4-Pillar Trust Bar Right Beneath the Full-Bleed Banner */}
+        <div className="w-full bg-[#F4FAFF] border-y border-[#DCEEFB]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
             <div className="flex items-center gap-3">
               <span className="w-9 h-9 rounded-full bg-white border border-[#CBE4FC] text-[#2E9E52] flex items-center justify-center flex-shrink-0 shadow-2xs">
                 <Leaf className="w-4 h-4" />
@@ -309,7 +325,7 @@ export const HeroSection: React.FC = () => {
               <div className="aspect-video w-full">
                 <video
                   src="/nutrielan/brand-film.mp4"
-                  poster="/products/studio/nutri-elan-lineup.webp"
+                  poster="/products/studio/hero-banner-nature.webp"
                   autoPlay
                   controls
                   playsInline
