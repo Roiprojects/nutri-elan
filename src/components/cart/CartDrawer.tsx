@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCart } from '../../context/CartContext';
+import { useCart, FREE_SHIPPING_THRESHOLD } from '../../context/CartContext';
 import { PRODUCTS } from '../../data/products';
 import {
   X,
@@ -14,26 +14,44 @@ import {
   Truck,
   Sparkles,
   CheckCircle2,
+  Tag,
 } from 'lucide-react';
 
 export const CartDrawer: React.FC = () => {
   const {
     items,
     addToCart,
+    addBundle,
     removeFromCart,
     updateQuantity,
     subtotal,
     totalItems,
+    appliedCoupon,
+    discountAmount,
+    shippingCost,
+    grandTotal,
+    applyCoupon,
+    removeCoupon,
     isCartOpen,
     setIsCartOpen,
   } = useCart();
 
-  const freeShippingThreshold = 499;
-  const remainingForFree = Math.max(0, freeShippingThreshold - subtotal);
-  const progressPct = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const progressPct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   const inCartIds = new Set(items.map((i) => i.product.id));
   const suggestions = PRODUCTS.filter((p) => !inCartIds.has(p.id));
+  const allFourPrice = PRODUCTS.reduce((acc, p) => acc + p.mrp, 0);
+
+  const handleApplyCoupon = (codeToApply?: string) => {
+    const res = applyCoupon(codeToApply ?? couponInput);
+    setCouponFeedback({ ok: res.ok, text: res.message });
+    if (res.ok) setCouponInput('');
+    setTimeout(() => setCouponFeedback(null), 4000);
+  };
 
   return (
     <AnimatePresence>
@@ -128,19 +146,55 @@ export const CartDrawer: React.FC = () => {
               {/* Scrollable Items + Smart Upsells */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 {items.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-center py-10">
-                    <div className="w-16 h-16 rounded-full bg-[#EEF6FC] flex items-center justify-center text-[#0C458F] mb-4">
-                      <ShoppingBag className="w-7 h-7 stroke-[1.8]" />
+                  <div className="h-full flex flex-col items-center justify-center text-center py-6">
+                    <div className="w-14 h-14 rounded-full bg-[#EEF6FC] flex items-center justify-center text-[#0C458F] mb-3">
+                      <ShoppingBag className="w-6 h-6 stroke-[1.8]" />
                     </div>
                     <h3 className="font-sans text-xl font-extrabold text-[#0F223D]">
                       Your bag is empty
                     </h3>
-                    <p className="text-sm text-[#4A5B72] mt-1.5 max-w-xs mb-6">
-                      Start with any of our 4 zero-maida millet &amp; ragi packs below.
+                    <p className="text-xs sm:text-sm text-[#4A5B72] mt-1 max-w-xs mb-5">
+                      Start with our 1-click Family Taster Bundle or pick individual millet &amp;
+                      ragi packs below.
                     </p>
 
+                    {/* 1-Click All 4 Packs Taster Banner */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addBundle(PRODUCTS, 1, {
+                          openDrawer: true,
+                          label: '4-Pack Family Taster',
+                        })
+                      }
+                      className="w-full mb-5 p-3.5 rounded-2xl bg-gradient-to-r from-[#0C458F] to-[#0A2652] hover:from-[#083269] hover:to-[#071D42] text-white text-left flex items-center justify-between gap-3 shadow-md transition-all group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="relative w-14 h-10 rounded-xl overflow-hidden flex-shrink-0 ring-1 ring-white/25">
+                          <Image
+                            src="/products/studio/nutri-elan-lineup.webp"
+                            alt="All 4 Nutri Elan packs"
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#FEF4DF] block">
+                            1-Tap Taster Box
+                          </span>
+                          <span className="font-sans text-xs font-extrabold text-white block truncate">
+                            Try All 4 Packs · ₹{allFourPrice}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="px-3 py-1.5 rounded-full bg-white text-[#0C458F] text-[11px] font-extrabold flex-shrink-0 group-hover:bg-[#FEF4DF] transition-colors">
+                        + Add All
+                      </span>
+                    </button>
+
                     {/* Instant Quick-Add Shelf inside Empty Bag */}
-                    <div className="w-full space-y-2.5 text-left mb-6">
+                    <div className="w-full space-y-2.5 text-left mb-5">
                       {PRODUCTS.map((prod) => (
                         <div
                           key={prod.id}
@@ -167,7 +221,7 @@ export const CartDrawer: React.FC = () => {
                           </div>
                           <button
                             type="button"
-                            onClick={() => addToCart(prod, 1)}
+                            onClick={() => addToCart(prod, 1, { openDrawer: true })}
                             className="px-3 py-1.5 rounded-full bg-[#0C458F] hover:bg-[#083269] text-white text-[11px] font-bold flex-shrink-0 transition-colors"
                           >
                             + Add
@@ -179,9 +233,9 @@ export const CartDrawer: React.FC = () => {
                     <Link
                       href="/shop"
                       onClick={() => setIsCartOpen(false)}
-                      className="px-6 py-3 bg-[#0C458F] text-white text-xs font-bold rounded-full hover:bg-[#083269] transition-colors shadow-sm"
+                      className="text-xs font-bold text-[#0C458F] hover:underline"
                     >
-                      Explore Full Shop
+                      Explore Full Catalogue →
                     </Link>
                   </div>
                 ) : (
@@ -293,7 +347,7 @@ export const CartDrawer: React.FC = () => {
                               </div>
                               <button
                                 type="button"
-                                onClick={() => addToCart(prod, 1)}
+                                onClick={() => addToCart(prod, 1, { openDrawer: true })}
                                 className="px-3 py-1.5 rounded-full bg-[#0C458F] hover:bg-[#083269] text-white text-[11px] font-bold flex-shrink-0 transition-colors"
                               >
                                 + Add
@@ -303,6 +357,83 @@ export const CartDrawer: React.FC = () => {
                         </div>
                       </div>
                     )}
+
+                    {/* Compact Coupon Pill Bar */}
+                    <div className="pt-5 border-t border-[#0C458F]/15 space-y-2.5">
+                      {appliedCoupon ? (
+                        <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#E6F6F0] border border-[#A3D1C2]/70">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Tag className="w-3.5 h-3.5 text-[#176440] flex-shrink-0" />
+                            <div className="min-w-0">
+                              <span className="font-mono text-xs font-extrabold text-[#176440] block">
+                                {appliedCoupon.code}
+                              </span>
+                              <span className="text-[11px] text-[#176440]/85 block truncate">
+                                {discountAmount > 0
+                                  ? `Saving ₹${discountAmount} (10% OFF)`
+                                  : `Add ₹${appliedCoupon.minSubtotal - subtotal} more to unlock 10% OFF`}
+                              </span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={removeCoupon}
+                            aria-label="Remove coupon"
+                            className="text-xs font-bold text-[#176440] hover:underline flex-shrink-0"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-semibold text-[#4A5B72] inline-flex items-center gap-1">
+                              <Tag className="w-3 h-3 text-[#0C458F]" />
+                              Have a coupon?
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleApplyCoupon('DASARA10')}
+                              className="font-mono font-bold text-[#0C458F] bg-[#E3F1FC] hover:bg-[#0C458F] hover:text-white px-2.5 py-0.5 rounded-full transition-colors"
+                            >
+                              Tap: DASARA10 (10% OFF ₹399+)
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={couponInput}
+                              onChange={(e) => setCouponInput(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleApplyCoupon();
+                                }
+                              }}
+                              placeholder="Enter code (DASARA10)"
+                              className="flex-1 px-3.5 py-2 rounded-full bg-[#F7FAFE] border border-[#0C458F]/15 text-xs font-mono uppercase text-[#0F223D] focus:outline-none focus:border-[#0C458F]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleApplyCoupon()}
+                              className="px-4 py-2 rounded-full bg-[#0C458F] hover:bg-[#083269] text-white text-xs font-bold transition-colors"
+                            >
+                              Apply
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {couponFeedback && (
+                        <p
+                          className={`text-[11px] font-semibold ${
+                            couponFeedback.ok ? 'text-[#176440]' : 'text-red-600'
+                          }`}
+                        >
+                          {couponFeedback.text}
+                        </p>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
@@ -315,14 +446,20 @@ export const CartDrawer: React.FC = () => {
                       <span>Subtotal</span>
                       <span className="font-mono font-semibold text-[#0F223D]">₹{subtotal}</span>
                     </div>
+                    {discountAmount > 0 && appliedCoupon && (
+                      <div className="flex justify-between text-xs text-[#176440] font-bold">
+                        <span>Coupon ({appliedCoupon.code})</span>
+                        <span className="font-mono">−₹{discountAmount}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-xs text-[#4A5B72]">
                       <span>Shipping</span>
                       <span
                         className={`font-semibold ${
-                          remainingForFree === 0 ? 'text-[#2E9E52]' : 'text-[#0C458F]'
+                          shippingCost === 0 ? 'text-[#2E9E52]' : 'text-[#0C458F]'
                         }`}
                       >
-                        {remainingForFree === 0 ? 'FREE' : '₹50 (Free above ₹499)'}
+                        {shippingCost === 0 ? 'FREE' : `₹${shippingCost} (Free above ₹499)`}
                       </span>
                     </div>
                   </div>
@@ -332,7 +469,7 @@ export const CartDrawer: React.FC = () => {
                       Estimated Total
                     </span>
                     <span className="font-mono text-2xl font-extrabold text-[#0C458F]">
-                      ₹{subtotal + (remainingForFree === 0 ? 0 : 50)}
+                      ₹{grandTotal}
                     </span>
                   </div>
 

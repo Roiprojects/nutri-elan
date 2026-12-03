@@ -13,13 +13,28 @@ import {
   Truck,
   ChevronRight,
   MessageCircle,
+  Tag,
 } from 'lucide-react';
 
 export default function CheckoutPage() {
-  const { items, subtotal, totalItems, clearCart } = useCart();
+  const {
+    items,
+    subtotal,
+    totalItems,
+    appliedCoupon,
+    discountAmount,
+    shippingCost,
+    grandTotal,
+    applyCoupon,
+    removeCoupon,
+    clearCart,
+  } = useCart();
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [confirmedTotal, setConfirmedTotal] = useState(0);
+  const [confirmedCoupon, setConfirmedCoupon] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod'>('upi');
   const [shippingDetails, setShippingDetails] = useState({
@@ -32,21 +47,28 @@ export default function CheckoutPage() {
     pincode: '',
   });
 
-  const shippingCost = subtotal >= 499 || subtotal === 0 ? 0 : 50;
-  const grandTotal = subtotal + shippingCost;
+  const handleApplyCoupon = (code?: string) => {
+    const res = applyCoupon(code ?? couponInput);
+    setCouponMsg({ ok: res.ok, text: res.message });
+    if (res.ok) setCouponInput('');
+    setTimeout(() => setCouponMsg(null), 4000);
+  };
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     const generatedId = `NE-${Math.floor(100000 + Math.random() * 900000)}`;
     setOrderId(generatedId);
     setConfirmedTotal(grandTotal);
+    setConfirmedCoupon(discountAmount > 0 && appliedCoupon ? appliedCoupon.code : null);
     setOrderPlaced(true);
     clearCart();
   };
 
   if (orderPlaced) {
     const waUrl = `https://wa.me/919972387879?text=${encodeURIComponent(
-      `Hi Nutri Elan! I just placed order ${orderId} for ₹${confirmedTotal} (${paymentMethod.toUpperCase()}). Name: ${shippingDetails.fullName}, City: ${shippingDetails.city}.`
+      `Hi Nutri Elan! I just placed order ${orderId} for ₹${confirmedTotal}${
+        confirmedCoupon ? ` (Coupon: ${confirmedCoupon})` : ''
+      } (${paymentMethod.toUpperCase()}). Name: ${shippingDetails.fullName}, City: ${shippingDetails.city}.`
     )}`;
 
     return (
@@ -381,11 +403,69 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
-                <div className="pt-4 border-t border-[#0C458F]/15 space-y-2 text-xs">
+                <div className="pt-4 border-t border-[#0C458F]/15 space-y-2.5 text-xs">
+                  {/* Compact Coupon Pill in Checkout */}
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#E6F6F0] border border-[#A3D1C2]/70">
+                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#176440]">
+                        <Tag className="w-3.5 h-3.5" />
+                        <span>{appliedCoupon.code}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={removeCoupon}
+                        className="text-[11px] font-bold text-[#176440] hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5 pb-1">
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value)}
+                          placeholder="Coupon (DASARA10)"
+                          className="flex-1 px-3 py-2 rounded-full bg-[#F7FAFE] border border-[#0C458F]/15 text-[11px] font-mono uppercase text-[#0F223D] focus:outline-none focus:border-[#0C458F]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleApplyCoupon()}
+                          className="px-3.5 py-2 rounded-full bg-[#0C458F] hover:bg-[#083269] text-white text-[11px] font-bold transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleApplyCoupon('DASARA10')}
+                        className="text-[11px] font-semibold text-[#0C458F] hover:underline"
+                      >
+                        Tap to apply DASARA10 (10% OFF ₹399+)
+                      </button>
+                    </div>
+                  )}
+                  {couponMsg && (
+                    <p
+                      className={`text-[11px] font-semibold ${
+                        couponMsg.ok ? 'text-[#176440]' : 'text-red-600'
+                      }`}
+                    >
+                      {couponMsg.text}
+                    </p>
+                  )}
+
                   <div className="flex justify-between text-[#4A5B72]">
                     <span>Subtotal</span>
                     <span className="font-mono font-bold text-[#0F223D]">₹{subtotal}</span>
                   </div>
+                  {discountAmount > 0 && appliedCoupon && (
+                    <div className="flex justify-between text-[#176440] font-bold">
+                      <span>Coupon ({appliedCoupon.code})</span>
+                      <span className="font-mono">−₹{discountAmount}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-[#4A5B72]">
                     <span>Delivery</span>
                     <span className="font-mono font-bold text-[#2E9E52]">

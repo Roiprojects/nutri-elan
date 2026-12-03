@@ -46,7 +46,7 @@ export const CartToast: React.FC = () => {
                   </span>
                 </div>
                 <p className="font-sans text-sm font-extrabold text-[#0F223D] truncate mt-0.5">
-                  {activeToast.product.name}
+                  {activeToast.customLabel || activeToast.product.name}
                 </p>
                 <p className="text-[11px] font-mono text-[#4A5B72]">
                   Bag subtotal: <strong className="text-[#0C458F]">₹{subtotal}</strong>

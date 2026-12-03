@@ -97,13 +97,6 @@ export default function StoryPage() {
     },
   ];
 
-  const packCardTints = [
-    'bg-[#FEF5E3] border-[#F7D081]/60',
-    'bg-[#E6F6F0] border-[#A3D1C2]/60',
-    'bg-[#FFFFFF] border-[#0C458F]/15',
-    'bg-[#E8F3FC] border-[#0C458F]/15',
-  ];
-
   return (
     <>
       <Head>
@@ -229,48 +222,60 @@ export default function StoryPage() {
                 </div>
               </motion.div>
 
-              {/* Right: Sculpted Sunlit Showcase of Official Nutri Elan Packs (products/) */}
+              {/* Right: Editorial 16:9 Studio Family Lineup Magazine Spread */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.97 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.7 }}
-                className="lg:col-span-6 relative"
+                className="lg:col-span-6 space-y-5"
               >
-                <div className="relative rounded-[2.25rem] bg-gradient-to-br from-[#FFF9EC] via-[#FFFFFF] to-[#E6F2FC] p-6 sm:p-8 border border-[#0C458F]/15 shadow-[0_28px_75px_rgba(12,69,143,0.12)]">
-                  <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-[#0C458F] mb-6">
-                    <span>Founded by Two Mothers</span>
-                    <span className="text-[#2E9E52]">Bengaluru Kitchen</span>
+                <div className="relative rounded-[2.25rem] overflow-hidden bg-[#0A2652] shadow-[0_28px_75px_rgba(12,69,143,0.18)] border border-[#0C458F]/15">
+                  <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full overflow-hidden">
+                    <Image
+                      src="/products/studio/nutri-elan-lineup.webp"
+                      alt="All four Nutri Elan millet and ragi snack packs photographed together"
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover"
+                    />
+                    <div
+                      className="absolute inset-x-0 bottom-0 h-36 pointer-events-none"
+                      style={{
+                        background:
+                          'linear-gradient(to top, rgba(7,29,66,0.92) 0%, rgba(7,29,66,0.4) 55%, transparent 100%)',
+                      }}
+                    />
+                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                      <span className="px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#0C458F] shadow-sm">
+                        Founded by Two Mothers
+                      </span>
+                      <span className="px-3 py-1.5 rounded-full bg-[#2E9E52] text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-white shadow-sm">
+                        Bengaluru Kitchen
+                      </span>
+                    </div>
+                    <div className="absolute bottom-5 left-6 right-6 text-white">
+                      <p className="font-serif italic text-xl sm:text-2xl leading-snug text-[#FEF4DF]">
+                        &ldquo;Four honest recipes we proudly pack into our own children&apos;s
+                        tiffin boxes every morning.&rdquo;
+                      </p>
+                    </div>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    {PRODUCTS.map((prod, idx) => (
-                      <Link
-                        key={prod.id}
-                        href={`/products/${prod.slug}`}
-                        className={`group rounded-2xl overflow-hidden border flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-md bg-white ${packCardTints[idx % packCardTints.length]}`}
-                      >
-                        <div className="relative w-full aspect-square overflow-hidden">
-                          <Image
-                            src={prod.primaryImage}
-                            alt={prod.name}
-                            fill
-                            priority={idx < 2}
-                            sizes="(max-width: 768px) 45vw, 240px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        </div>
-                        <div className="p-3 text-center bg-white">
-                          <span className="font-sans text-xs sm:text-sm font-bold text-[#0F223D] block group-hover:text-[#0C458F]">
-                            {prod.name}
-                          </span>
-                          <span className="text-[10px] font-mono text-[#4A5B72]">
-                            {prod.netQty} · ₹{prod.mrp}
-                          </span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
+                {/* Quiet Quick-Jump Links to All 4 Signature Packs */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {PRODUCTS.map((prod) => (
+                    <Link
+                      key={prod.id}
+                      href={`/products/${prod.slug}`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F2F8FD] hover:bg-[#0C458F] text-[#0F223D] hover:text-white border border-[#0C458F]/10 text-xs font-bold transition-colors"
+                    >
+                      <span>{prod.name}</span>
+                      <span className="font-mono text-[10px] opacity-75">₹{prod.mrp}</span>
+                    </Link>
+                  ))}
                 </div>
               </motion.div>
             </div>

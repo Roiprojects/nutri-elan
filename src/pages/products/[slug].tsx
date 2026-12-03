@@ -77,12 +77,55 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
   };
 
   const saved = isSaved(product.id);
+  const lineTotal = product.mrp * quantity;
+  const packPresets = [
+    { qty: 1, label: 'Single Pack', badge: null },
+    { qty: 3, label: 'Pack of 3', badge: 'Tiffin Week' },
+    { qty: 6, label: 'Pack of 6', badge: 'Popular' },
+    { qty: 10, label: 'Pack of 10', badge: 'Free Ship' },
+  ];
+
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.shortDescription,
+    image: `https://nutri-elan.vercel.app${product.primaryImage}`,
+    brand: { '@type': 'Brand', name: 'Nutri Elan' },
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'INR',
+      price: product.mrp,
+      availability: 'https://schema.org/InStock',
+      url: `https://nutri-elan.vercel.app/products/${product.slug}`,
+    },
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: product.rating,
+      reviewCount: product.reviewCount,
+    },
+  };
 
   return (
     <>
       <Head>
         <title>{`${product.name} (₹${product.mrp}) | Nutri Elan`}</title>
         <meta name="description" content={product.shortDescription} />
+        <meta property="og:type" content="product" />
+        <meta property="og:title" content={`${product.name} — ₹${product.mrp} | Nutri Elan`} />
+        <meta property="og:description" content={product.shortDescription} />
+        <meta
+          property="og:image"
+          content={`https://nutri-elan.vercel.app${product.primaryImage}`}
+        />
+        <meta
+          name="twitter:image"
+          content={`https://nutri-elan.vercel.app${product.primaryImage}`}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        />
       </Head>
 
       <Header />
@@ -265,8 +308,69 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                 ))}
               </div>
 
-              {/* Quantity Stepper + Add to Bag + Buy Now */}
-              <div className="pt-5 border-t border-[#0C458F]/15 space-y-3">
+              {/* Quick Pack Quantity Presets + Stepper + Add to Bag + Buy Now */}
+              <div className="pt-5 border-t border-[#0C458F]/15 space-y-4">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0C458F]">
+                      Select Pack Quantity
+                    </span>
+                    {lineTotal >= 499 ? (
+                      <span className="text-[11px] font-bold text-[#176440]">
+                        Unlocks FREE Shipping + 10% OFF (DASARA10)
+                      </span>
+                    ) : lineTotal >= 399 ? (
+                      <span className="text-[11px] font-bold text-[#0C458F]">
+                        Qualifies for 10% OFF with code DASARA10
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-[#4A5B72]">
+                        Add ₹{499 - lineTotal} more for FREE shipping
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {packPresets.map((preset) => {
+                      const active = quantity === preset.qty;
+                      return (
+                        <button
+                          key={preset.qty}
+                          type="button"
+                          onClick={() => setQuantity(preset.qty)}
+                          className={`relative rounded-2xl px-3 py-2.5 text-left border transition-all ${
+                            active
+                              ? 'bg-[#0C458F] border-[#0C458F] text-white shadow-sm'
+                              : 'bg-white border-[#0C458F]/15 text-[#0F223D] hover:border-[#0C458F]/45 hover:bg-[#F5F9FD]'
+                          }`}
+                        >
+                          {preset.badge && (
+                            <span
+                              className={`inline-block text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full mb-1 ${
+                                active
+                                  ? 'bg-[#FEF4DF] text-[#0C458F]'
+                                  : 'bg-[#E3F1FC] text-[#0C458F]'
+                              }`}
+                            >
+                              {preset.badge}
+                            </span>
+                          )}
+                          <span className="block text-xs font-extrabold leading-tight">
+                            {preset.label}
+                          </span>
+                          <span
+                            className={`block font-mono text-[11px] mt-0.5 ${
+                              active ? 'text-[#DCEBFA]' : 'text-[#4A5B72]'
+                            }`}
+                          >
+                            ₹{product.mrp * preset.qty}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <div className="flex items-center justify-center border border-[#0C458F]/20 rounded-full bg-white px-2 py-1.5 shadow-xs">
                     <button

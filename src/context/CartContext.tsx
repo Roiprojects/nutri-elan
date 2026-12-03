@@ -1,13 +1,39 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product } from '../types/product';
-import { CartItem, CartContextType, CartToastItem } from '../types/cart';
+import { CartItem, CartContextType, CartToastItem, AppliedCoupon } from '../types/cart';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = 'nutrielan_cart_v1';
+const COUPON_STORAGE_KEY = 'nutrielan_coupon_v1';
+
+const VALID_COUPONS: Record<string, AppliedCoupon> = {
+  DASARA10: {
+    code: 'DASARA10',
+    percentOff: 10,
+    minSubtotal: 399,
+    description: '10% OFF on orders above ₹399',
+  },
+  WELCOME10: {
+    code: 'WELCOME10',
+    percentOff: 10,
+    minSubtotal: 399,
+    description: '10% OFF first family order above ₹399',
+  },
+  FAMILY10: {
+    code: 'FAMILY10',
+    percentOff: 10,
+    minSubtotal: 399,
+    description: '10% OFF family tiffin box above ₹399',
+  },
+};
+
+export const FREE_SHIPPING_THRESHOLD = 499;
+export const FLAT_SHIPPING_FEE = 50;
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [activeToast, setActiveToast] = useState<CartToastItem | null>(null);
@@ -18,6 +44,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const stored = localStorage.getItem(CART_STORAGE_KEY);
       if (stored) {
         setItems(JSON.parse(stored));
+      }
+      const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
+      if (storedCoupon && VALID_COUPONS[storedCoupon]) {
+        setAppliedCoupon(VALID_COUPONS[storedCoupon]);
       }
     } catch {
       // Ignore storage read error
@@ -35,6 +65,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items, isHydrated]);
 
   useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      if (appliedCoupon) {
+        localStorage.setItem(COUPON_STORAGE_KEY, appliedCoupon.code);
+      } else {
+        localStorage.removeItem(COUPON_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage write error
+    }
+  }, [appliedCoupon, isHydrated]);
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
@@ -43,6 +86,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const dismissToast = () => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setActiveToast(null);
+  };
+
+  const triggerToast = (product: Product, quantityAdded: number, customLabel?: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setActiveToast({ id: Date.now(), product, quantityAdded, customLabel });
+    toastTimerRef.current = setTimeout(() => {
+      setActiveToast(null);
+    }, 3600);
   };
 
   const addToCart = (
@@ -69,12 +120,41 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (!options?.silent) {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      setActiveToast({ id: Date.now(), product, quantityAdded: quantity });
-      toastTimerRef.current = setTimeout(() => {
-        setActiveToast(null);
-      }, 3400);
+      triggerToast(product, quantity);
     }
+  };
+
+  const addBundle = (
+    products: Product[],
+    qtyPerItem = 1,
+    options?: { openDrawer?: boolean; label?: string }
+  ) => {
+    if (products.length === 0) return;
+
+    setItems((prev) => {
+      const next = [...prev];
+      for (const product of products) {
+        const idx = next.findIndex((i) => i.product.id === product.id);
+        if (idx >= 0) {
+          next[idx] = { ...next[idx], quantity: next[idx].quantity + qtyPerItem };
+        } else {
+          next.push({ product, quantity: qtyPerItem });
+        }
+      }
+      return next;
+    });
+
+    if (options?.openDrawer) {
+      dismissToast();
+      setIsCartOpen(true);
+      return;
+    }
+
+    triggerToast(
+      products[0],
+      products.length * qtyPerItem,
+      options?.label || `${products.length * qtyPerItem}× Family Taster Bundle`
+    );
   };
 
   const removeFromCart = (productId: string) => {
@@ -95,21 +175,65 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => {
     setItems([]);
+    setAppliedCoupon(null);
   };
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0);
+
+  const isCouponEligible =
+    appliedCoupon !== null && subtotal >= appliedCoupon.minSubtotal;
+  const discountAmount = isCouponEligible
+    ? Math.round((subtotal * appliedCoupon.percentOff) / 100)
+    : 0;
+  const shippingCost =
+    subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
+  const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost);
+
+  const applyCoupon = (rawCode: string): { ok: boolean; message: string } => {
+    const code = rawCode.trim().toUpperCase();
+    if (!code) {
+      return { ok: false, message: 'Enter a coupon code (try DASARA10).' };
+    }
+    const found = VALID_COUPONS[code];
+    if (!found) {
+      return { ok: false, message: `Code "${code}" is invalid. Try DASARA10 or WELCOME10.` };
+    }
+    if (subtotal < found.minSubtotal) {
+      setAppliedCoupon(found);
+      return {
+        ok: true,
+        message: `${found.code} saved! Add ₹${found.minSubtotal - subtotal} more to unlock ${found.percentOff}% OFF.`,
+      };
+    }
+    setAppliedCoupon(found);
+    return {
+      ok: true,
+      message: `${found.code} applied — saving ₹${Math.round((subtotal * found.percentOff) / 100)}!`,
+    };
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+  };
 
   return (
     <CartContext.Provider
       value={{
         items,
         addToCart,
+        addBundle,
         removeFromCart,
         updateQuantity,
         clearCart,
         totalItems,
         subtotal,
+        appliedCoupon,
+        discountAmount,
+        shippingCost,
+        grandTotal,
+        applyCoupon,
+        removeCoupon,
         isCartOpen,
         setIsCartOpen,
         activeToast,

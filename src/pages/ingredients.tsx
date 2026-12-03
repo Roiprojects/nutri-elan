@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { PRODUCTS } from '../data/products';
+import { Product } from '../types/product';
 import {
   ChevronRight,
   Sparkles,
@@ -15,6 +16,8 @@ import {
   RotateCw,
   AlertCircle,
   BarChart3,
+  Maximize2,
+  X,
 } from 'lucide-react';
 
 const MASTER_INGREDIENTS = [
@@ -74,6 +77,19 @@ export default function IngredientsPage() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [nutritionBasis, setNutritionBasis] = useState<'serving' | '100g'>('serving');
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
+  const [lightboxState, setLightboxState] = useState<{
+    product: Product;
+    side: 'front' | 'back';
+  } | null>(null);
+
+  useEffect(() => {
+    if (!lightboxState) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxState(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxState]);
 
   const visibleIngredients =
     activeCategory === 'All'
@@ -356,25 +372,57 @@ export default function IngredientsPage() {
                       className="bg-white rounded-[2rem] p-6 sm:p-8 border border-[#0C458F]/15 shadow-xs hover:shadow-[0_22px_50px_-24px_rgba(12,69,143,0.22)] transition-all space-y-5"
                     >
                       <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-                        {/* Flippable Official Pack Cutout */}
+                        {/* Flippable & Click-to-Zoom Official Pack Cutout */}
                         <div className="flex flex-col items-center gap-2 flex-shrink-0">
-                          <div className="relative w-32 h-32 rounded-2xl overflow-hidden bg-gradient-to-b from-[#F2F8FD] to-[#FEF4DF] border border-[#0C458F]/10">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLightboxState({
+                                product,
+                                side: showBack ? 'back' : 'front',
+                              })
+                            }
+                            aria-label={`Zoom ${product.name} ${showBack ? 'back label' : 'studio photo'}`}
+                            className="group relative w-32 h-32 rounded-2xl overflow-hidden bg-gradient-to-b from-[#F2F8FD] to-[#FEF4DF] border border-[#0C458F]/10 focus:outline-none focus:ring-2 focus:ring-[#0C458F]"
+                          >
                             <Image
                               src={showBack ? backImg : product.primaryImage}
                               alt={`${product.name} ${showBack ? 'back label' : 'studio photo'}`}
                               fill
                               sizes="128px"
-                              className={showBack ? 'object-contain p-2 drop-shadow-sm' : 'object-cover'}
+                              className={
+                                showBack
+                                  ? 'object-contain p-2 drop-shadow-sm transition-transform duration-300 group-hover:scale-105'
+                                  : 'object-cover transition-transform duration-300 group-hover:scale-105'
+                              }
                             />
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleFlip(product.id)}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#E3F1FC] hover:bg-[#0C458F] text-[#0C458F] hover:text-white text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
-                          >
-                            <RotateCw className="w-3 h-3" />
-                            <span>{showBack ? 'Front' : 'Back Label'}</span>
+                            <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-white/95 text-[#0C458F] shadow-sm flex items-center justify-center opacity-90 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
+                              <Maximize2 className="w-3 h-3" />
+                            </span>
                           </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleFlip(product.id)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E3F1FC] hover:bg-[#0C458F] text-[#0C458F] hover:text-white text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
+                            >
+                              <RotateCw className="w-3 h-3" />
+                              <span>{showBack ? 'Front' : 'Label'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLightboxState({
+                                  product,
+                                  side: 'back',
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF4DF] hover:bg-[#0C458F] text-[#9A6310] hover:text-white text-[10px] font-mono font-bold uppercase tracking-wider transition-colors"
+                            >
+                              <Maximize2 className="w-2.5 h-2.5" />
+                              <span>Zoom</span>
+                            </button>
+                          </div>
                         </div>
 
                         <div className="flex-1 min-w-0 space-y-2 text-center sm:text-left">
@@ -429,6 +477,109 @@ export default function IngredientsPage() {
           </div>
         </section>
       </main>
+
+      {/* Fullscreen High-Res FSSAI Packaging Label Lightbox */}
+      <AnimatePresence>
+        {lightboxState && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxState(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${lightboxState.product.name} Packaging Label Inspector`}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#041126]/90 backdrop-blur-lg"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl bg-white rounded-[2rem] overflow-hidden shadow-2xl border border-white/20"
+            >
+              <div className="px-6 py-4 bg-[#F2F8FD] border-b border-[#0C458F]/10 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#0C458F] font-bold block">
+                    FSSAI Lic: {lightboxState.product.fssaiNumber}
+                  </span>
+                  <h3 className="font-sans text-base sm:text-lg font-extrabold text-[#0F223D] truncate">
+                    {lightboxState.product.name} —{' '}
+                    {lightboxState.side === 'back' ? 'Back Nutrition Label' : 'Studio Front Pack'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLightboxState(null)}
+                  aria-label="Close label inspector"
+                  className="w-9 h-9 rounded-full bg-white border border-[#0C458F]/15 text-[#0F223D] hover:bg-[#0C458F] hover:text-white flex items-center justify-center flex-shrink-0 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="relative aspect-square w-full max-h-[68vh] bg-gradient-to-b from-[#F5FAFE] to-[#FEF8EB] flex items-center justify-center">
+                <Image
+                  src={
+                    lightboxState.side === 'back'
+                      ? lightboxState.product.galleryImages[1] ||
+                        lightboxState.product.primaryImage
+                      : lightboxState.product.primaryImage
+                  }
+                  alt={`${lightboxState.product.name} ${lightboxState.side}`}
+                  fill
+                  sizes="(max-width: 768px) 95vw, 680px"
+                  className={
+                    lightboxState.side === 'back'
+                      ? 'object-contain p-5'
+                      : 'object-cover'
+                  }
+                />
+              </div>
+
+              <div className="px-6 py-4 bg-white border-t border-[#0C458F]/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F2F8FD] border border-[#0C458F]/10">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxState((prev) => (prev ? { ...prev, side: 'front' } : null))
+                    }
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      lightboxState.side === 'front'
+                        ? 'bg-[#0C458F] text-white'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
+                    }`}
+                  >
+                    Studio Front
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxState((prev) => (prev ? { ...prev, side: 'back' } : null))
+                    }
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      lightboxState.side === 'back'
+                        ? 'bg-[#0C458F] text-white'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
+                    }`}
+                  >
+                    Back FSSAI Label
+                  </button>
+                </div>
+
+                <Link
+                  href={`/products/${lightboxState.product.slug}`}
+                  onClick={() => setLightboxState(null)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0C458F] hover:underline"
+                >
+                  <span>Shop {lightboxState.product.name}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </>

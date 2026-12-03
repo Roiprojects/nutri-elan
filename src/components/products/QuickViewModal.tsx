@@ -24,7 +24,7 @@ interface QuickViewModalProps {
 }
 
 export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose }) => {
-  const { addToCart, setIsCartOpen } = useCart();
+  const { addToCart } = useCart();
   const [mediaTab, setMediaTab] = useState<'front' | 'back' | 'video'>('front');
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -56,8 +56,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
     setAdded(true);
     setTimeout(() => {
       onClose();
-      setIsCartOpen(true);
-    }, 450);
+    }, 520);
   };
 
   return (

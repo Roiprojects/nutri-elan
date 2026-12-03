@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { ProductCard } from '../components/products/ProductCard';
@@ -16,23 +16,36 @@ import {
   List,
   Play,
   ArrowRight,
-  RotateCcw,
   Plus,
   Check,
   Star,
   Sparkles,
+  Tag,
+  ShieldCheck,
+  Truck,
+  X,
 } from 'lucide-react';
 
 export default function ShopPage() {
-  const { addToCart } = useCart();
+  const { addToCart, addBundle, applyCoupon } = useCart();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [maxPrice, setMaxPrice] = useState<number>(100);
   const [sortBy, setSortBy] = useState<string>('featured');
-  const [layoutMode, setLayoutMode] = useState<'grid-3' | 'grid-2' | 'list'>('grid-3');
+  const [layoutMode, setLayoutMode] = useState<'grid-4' | 'grid-2' | 'list'>('grid-4');
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [bundleAdded, setBundleAdded] = useState<'single' | 'family' | null>(null);
+  const [filmModalOpen, setFilmModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!filmModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilmModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [filmModalOpen]);
 
   const categories = [
-    { label: 'All Products', value: 'All', count: PRODUCTS.length },
+    { label: 'All Packs', value: 'All', count: PRODUCTS.length },
     {
       label: 'Nutri Bars',
       value: 'Nutri Bars',
@@ -51,31 +64,38 @@ export default function ShopPage() {
   ];
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((p) => {
-      const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
-      const matchesPrice = p.mrp <= maxPrice;
-      return matchesCat && matchesPrice;
-    }).sort((a, b) => {
+    return PRODUCTS.filter(
+      (p) => selectedCategory === 'All' || p.category === selectedCategory
+    ).sort((a, b) => {
       if (sortBy === 'price-low') return a.mrp - b.mrp;
       if (sortBy === 'price-high') return b.mrp - a.mrp;
       if (sortBy === 'rating') return b.rating - a.rating;
       return 0;
     });
-  }, [selectedCategory, maxPrice, sortBy]);
+  }, [selectedCategory, sortBy]);
 
-  const handleResetFilters = () => {
-    setSelectedCategory('All');
-    setMaxPrice(100);
-    setSortBy('featured');
-  };
+  const singleBundleTotal = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
+  const familyBoxTotal = singleBundleTotal * 2;
+  const familyBoxDiscounted = familyBoxTotal - Math.round(familyBoxTotal * 0.1);
 
   const handleQuickAdd = (product: (typeof PRODUCTS)[number]) => {
     addToCart(product, 1);
     setAddedId(product.id);
-    setTimeout(() => setAddedId((prev) => (prev === product.id ? null : prev)), 1800);
+    setTimeout(() => setAddedId((prev) => (prev === product.id ? null : prev)), 1600);
   };
 
-  const hasActiveFilters = selectedCategory !== 'All' || maxPrice < 100;
+  const handleAddSingleBundle = () => {
+    addBundle(PRODUCTS, 1, { label: '4-Pack Taster Box (1× Each)' });
+    setBundleAdded('single');
+    setTimeout(() => setBundleAdded(null), 1800);
+  };
+
+  const handleAddFamilyBundle = () => {
+    addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' });
+    applyCoupon('DASARA10');
+    setBundleAdded('family');
+    setTimeout(() => setBundleAdded(null), 1800);
+  };
 
   return (
     <>
@@ -83,17 +103,17 @@ export default function ShopPage() {
         <title>Products | Nutri Elan — Wholesome Millet &amp; Ragi Snacks</title>
         <meta
           name="description"
-          content="Browse Nutri Elan millet nutri bars, sprouted ragi porridge mix, and crispy ragi bhel. Filter by category or price, watch product studio films, and inspect real labels."
+          content="Shop all 4 Nutri Elan zero-maida millet nutri bars, sprouted ragi porridge mix, and crispy ragi bhel — or grab the 1-click Family Taster Bundle."
         />
       </Head>
 
       <Header />
 
-      <main id="main-content" className="bg-transparent min-h-screen">
-        {/* 1. Cohesive Royal Cobalt Blue Page Header Banner */}
-        <section className="relative pt-36 sm:pt-40 pb-16 sm:pb-20 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+      <main id="main-content" className="bg-white min-h-screen">
+        {/* 1. Compact Signature Royal Cobalt Page Header */}
+        <section className="relative pt-32 sm:pt-36 pb-14 sm:pb-16 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
           <div
-            className="absolute -top-24 right-0 w-[460px] h-[460px] rounded-full pointer-events-none opacity-25 blur-3xl"
+            className="absolute -top-24 right-0 w-[440px] h-[440px] rounded-full pointer-events-none opacity-25 blur-3xl"
             style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
           />
           <div
@@ -104,7 +124,7 @@ export default function ShopPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
             <nav
               aria-label="Breadcrumb"
-              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5E1F8] mb-5"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5E1F8] mb-4"
             >
               <Link href="/" className="hover:text-white transition-colors">
                 Home
@@ -114,391 +134,423 @@ export default function ShopPage() {
             </nav>
 
             <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
-              Our <span className="font-serif italic font-semibold text-[#FEF4DF]">Products</span>
+              The Nutri Elan{' '}
+              <span className="font-serif italic font-semibold text-[#FEF4DF]">Collection</span>
             </h1>
 
-            <p className="mt-4 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
-              Handcrafted in Bengaluru with whole ancient millets, sprouted ragi, roasted nuts, and
-              natural dates. Hover any pack to preview its studio film or flip to inspect the real
-              nutrition label.
+            <p className="mt-3.5 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
+              Four honest, zero-maida recipes crafted by two mothers in Bengaluru. Hover any pack
+              to watch its studio film, or inspect the verified FSSAI nutrition label.
             </p>
+
+            {/* Subtle Offer & Free Shipping Strip */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-mono">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#FEF4DF]">
+                <Tag className="w-3.5 h-3.5 text-[#FEF4DF]" />
+                <span>Code DASARA10: 10% OFF ₹399+</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#E3F1FC]">
+                <Truck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+                <span>Free Shipping Above ₹499</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#E3F1FC]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+                <span>100% Natural · FSSAI Certified</span>
+              </span>
+            </div>
           </div>
 
-          {/* Smooth Wave Into Crisp White */}
-          <div className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]" aria-hidden="true">
+          <div
+            className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]"
+            aria-hidden="true"
+          >
             <svg
               viewBox="0 0 1440 48"
               xmlns="http://www.w3.org/2000/svg"
               preserveAspectRatio="none"
-              className="w-full h-8 sm:h-12 block"
+              className="w-full h-8 sm:h-11 block"
             >
               <path
                 d="M0,18 C320,56 700,0 1080,28 C1260,40 1360,18 1440,22 L1440,48 L0,48 Z"
                 fill="#FFFFFF"
-                fillOpacity="0.95"
               />
             </svg>
           </div>
         </section>
 
-        {/* 2. Classic Two-Column Shop Architecture (Sidebar Filters + Main Grid) Enhanced 20x */}
-        <section className="py-12 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-              {/* LEFT SIDEBAR: Categories, Price Range Slider, Quick-Pick Products */}
-              <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-28">
-                {/* Categories Card */}
-                <div className="bg-white rounded-3xl p-6 border border-[#0C458F]/15 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#0C458F]/10 pb-3">
-                    <h2 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F]">
-                      Categories
-                    </h2>
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={handleResetFilters}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A5B72] hover:text-[#0C458F] transition-colors"
-                      >
-                        <RotateCcw className="w-3 h-3" />
-                        <span>Reset</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <ul className="space-y-1.5">
-                    {categories.map((cat) => {
-                      const isActive = selectedCategory === cat.value;
-                      return (
-                        <li key={cat.value}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedCategory(cat.value)}
-                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
-                              isActive
-                                ? 'bg-[#0C458F] text-white shadow-sm'
-                                : 'text-[#2D415B] hover:bg-[#EEF6FC] hover:text-[#0C458F]'
-                            }`}
-                          >
-                            <span>{cat.label}</span>
-                            <span
-                              className={`font-mono text-[10px] px-2 py-0.5 rounded-full ${
-                                isActive
-                                  ? 'bg-white/20 text-white'
-                                  : 'bg-[#F2F8FD] text-[#0C458F]'
-                              }`}
-                            >
-                              {cat.count}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                {/* Filter By Price Card (echoing nutrielan.com's blue price range slider) */}
-                <div className="bg-white rounded-3xl p-6 border border-[#0C458F]/15 shadow-xs space-y-4">
-                  <h2 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] border-b border-[#0C458F]/10 pb-3">
-                    Filter by Price
-                  </h2>
-
-                  <div className="space-y-3">
-                    <input
-                      type="range"
-                      min={50}
-                      max={100}
-                      step={5}
-                      value={maxPrice}
-                      onChange={(e) => setMaxPrice(Number(e.target.value))}
-                      aria-label="Filter maximum price"
-                      className="w-full h-1.5 accent-[#0C458F] bg-[#E3F1FC] rounded-full cursor-pointer"
-                    />
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#4A5B72]">
-                        Price:{' '}
-                        <strong className="font-mono text-[#0F223D]">₹50 — ₹{maxPrice}</strong>
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#0C458F] font-mono text-[10px] font-bold">
-                        {filteredProducts.length} match
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sidebar Products Quick List (directly replicating nutrielan.com sidebar) */}
-                <div className="bg-white rounded-3xl p-6 border border-[#0C458F]/15 shadow-xs space-y-4">
-                  <h2 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F] border-b border-[#0C458F]/10 pb-3">
-                    Products
-                  </h2>
-
-                  <div className="space-y-3">
-                    {PRODUCTS.map((prod) => (
-                      <Link
-                        key={prod.id}
-                        href={`/products/${prod.slug}`}
-                        className="flex items-center gap-3 p-2 rounded-2xl hover:bg-[#F2F8FD] transition-colors group"
-                      >
-                        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#F3F8FE] border border-[#0C458F]/10 flex-shrink-0">
-                          <Image
-                            src={prod.primaryImage}
-                            alt={prod.name}
-                            fill
-                            sizes="48px"
-                            className="object-cover"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="font-sans text-xs font-bold text-[#0F223D] group-hover:text-[#0C458F] block truncate transition-colors">
-                            {prod.name}
-                          </span>
-                          <span className="font-mono text-xs font-bold text-[#0C458F] block mt-0.5">
-                            ₹{prod.mrp}.00
-                          </span>
-                          <span className="text-[10px] text-[#6D7D92]">{prod.netQty}</span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </aside>
-
-              {/* RIGHT MAIN COLUMN: Toolbar + Product Grid/List + Mint Banner */}
-              <div className="lg:col-span-9 space-y-8">
-                {/* Top Shop Toolbar (Breadcrumb, Count, Grid Switcher, Sort) */}
-                <div className="bg-white rounded-3xl px-5 py-4 border border-[#0C458F]/15 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-xs text-[#4A5B72]">
-                    <span className="font-bold text-[#0F223D]">
-                      Showing {filteredProducts.length} of {PRODUCTS.length} products
-                    </span>
-                    {selectedCategory !== 'All' && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#E3F1FC] text-[#0C458F] font-bold text-[11px]">
-                        {selectedCategory}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 justify-between sm:justify-end">
-                    {/* Layout Switcher (echoing nutrielan.com's grid icons) */}
-                    <div className="hidden sm:inline-flex items-center gap-1 p-1 rounded-full bg-[#F2F8FD] border border-[#0C458F]/10">
-                      <button
-                        type="button"
-                        onClick={() => setLayoutMode('grid-2')}
-                        aria-label="2-column grid"
-                        className={`p-1.5 rounded-full transition-colors ${
-                          layoutMode === 'grid-2'
-                            ? 'bg-[#0C458F] text-white'
-                            : 'text-[#4A5B72] hover:text-[#0C458F]'
-                        }`}
-                      >
-                        <LayoutGrid className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLayoutMode('grid-3')}
-                        aria-label="3-column grid"
-                        className={`p-1.5 rounded-full transition-colors ${
-                          layoutMode === 'grid-3'
-                            ? 'bg-[#0C458F] text-white'
-                            : 'text-[#4A5B72] hover:text-[#0C458F]'
-                        }`}
-                      >
-                        <Grid3X3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setLayoutMode('list')}
-                        aria-label="Detailed list view"
-                        className={`p-1.5 rounded-full transition-colors ${
-                          layoutMode === 'list'
-                            ? 'bg-[#0C458F] text-white'
-                            : 'text-[#4A5B72] hover:text-[#0C458F]'
-                        }`}
-                      >
-                        <List className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    {/* Sort Select */}
-                    <div className="flex items-center gap-2">
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#0C458F]" />
-                      <label htmlFor="shop-sort" className="sr-only">
-                        Sort products
-                      </label>
-                      <select
-                        id="shop-sort"
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value)}
-                        className="bg-[#F2F8FD] border border-[#0C458F]/15 rounded-full text-xs font-bold px-4 py-2 text-[#0F223D] focus:outline-none focus:ring-2 focus:ring-[#0C458F]"
-                      >
-                        <option value="featured">Default sorting</option>
-                        <option value="price-low">Price: Low to High</option>
-                        <option value="price-high">Price: High to Low</option>
-                        <option value="rating">Highest Rated</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Products Display */}
-                {filteredProducts.length === 0 ? (
-                  <div className="bg-white rounded-3xl p-12 border border-[#0C458F]/15 text-center space-y-4">
-                    <p className="font-sans text-lg font-bold text-[#0F223D]">
-                      No products match your current price filter.
-                    </p>
+        {/* 2. Zero-Clutter Full-Width Catalogue */}
+        <section className="py-10 sm:py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            {/* Editorial Horizontal Filter & Sort Bar */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#0C458F]/10">
+              {/* Category Pills */}
+              <div
+                role="tablist"
+                aria-label="Filter products by category"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {categories.map((cat) => {
+                  const isActive = selectedCategory === cat.value;
+                  return (
                     <button
+                      key={cat.value}
                       type="button"
-                      onClick={handleResetFilters}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#0C458F] text-white text-xs font-bold hover:bg-[#083269] transition-colors"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setSelectedCategory(cat.value)}
+                      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-all ${
+                        isActive
+                          ? 'bg-[#0C458F] text-white shadow-sm'
+                          : 'bg-[#F2F8FD] text-[#2D415B] hover:bg-[#E3F1FC] hover:text-[#0C458F]'
+                      }`}
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset All Filters</span>
+                      <span>{cat.label}</span>
+                      <span
+                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
+                          isActive ? 'bg-white/20 text-white' : 'bg-white text-[#0C458F]'
+                        }`}
+                      >
+                        {cat.count}
+                      </span>
                     </button>
-                  </div>
-                ) : layoutMode === 'list' ? (
-                  /* Detailed Horizontal Showcase View with Official Cutout + Studio Video */
-                  <div className="space-y-6">
-                    {filteredProducts.map((product) => {
-                      const isAdded = addedId === product.id;
-                      return (
-                        <motion.article
-                          key={product.id}
-                          initial={{ opacity: 0, y: 16 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="bg-white rounded-3xl border border-[#0C458F]/15 shadow-xs hover:shadow-[0_20px_50px_rgba(12,69,143,0.12)] transition-all overflow-hidden grid grid-cols-1 md:grid-cols-12"
-                        >
-                          <div className="md:col-span-4 relative aspect-square md:aspect-auto md:min-h-[260px] overflow-hidden bg-[#FEF8EC]">
-                            <Link
-                              href={`/products/${product.slug}`}
-                              className="relative w-full h-full block"
-                            >
-                              <Image
-                                src={product.primaryImage}
-                                alt={product.name}
-                                fill
-                                sizes="320px"
-                                className="object-cover hover:scale-105 transition-transform duration-500"
-                              />
-                            </Link>
-                          </div>
+                  );
+                })}
+              </div>
 
-                          <div className="md:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
-                            <div>
-                              <div className="flex items-center justify-between gap-2 mb-2">
-                                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#0C458F]">
-                                  {product.category} · {product.netQty}
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F223D]">
-                                  <Star className="w-3.5 h-3.5 fill-[#E59A2E] text-[#E59A2E]" />
-                                  <span>{product.rating.toFixed(1)}</span>
-                                </span>
-                              </div>
-
-                              <Link href={`/products/${product.slug}`}>
-                                <h3 className="font-sans text-2xl font-extrabold text-[#0F223D] hover:text-[#0C458F] transition-colors">
-                                  {product.name}
-                                </h3>
-                              </Link>
-
-                              <p className="mt-2 text-sm text-[#4A5B72] leading-relaxed">
-                                {product.shortDescription}
-                              </p>
-
-                              <div className="flex flex-wrap gap-2 mt-4">
-                                {product.highlights.slice(0, 3).map((h) => (
-                                  <span
-                                    key={h}
-                                    className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F2F8FD] text-[#0C458F] border border-[#0C458F]/10"
-                                  >
-                                    <Sparkles className="w-3 h-3 text-[#2E9E52]" />
-                                    <span>{h}</span>
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-
-                            <div className="pt-4 border-t border-[#0C458F]/10 flex flex-wrap items-center justify-between gap-4">
-                              <div>
-                                <span className="font-sans text-3xl font-extrabold text-[#0C458F]">
-                                  ₹{product.mrp}
-                                </span>
-                                <span className="text-xs text-[#6D7D92] ml-2">Incl. of all taxes</span>
-                              </div>
-
-                              <div className="flex items-center gap-3">
-                                <button
-                                  type="button"
-                                  onClick={() => handleQuickAdd(product)}
-                                  className={`inline-flex items-center gap-1.5 px-6 py-3 rounded-full text-xs font-bold transition-all shadow-sm ${
-                                    isAdded
-                                      ? 'bg-[#2E9E52] text-white'
-                                      : 'bg-[#0C458F] text-white hover:bg-[#083269]'
-                                  }`}
-                                >
-                                  {isAdded ? (
-                                    <>
-                                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                                      <span>Added</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                                      <span>Add to Cart</span>
-                                    </>
-                                  )}
-                                </button>
-                                <Link
-                                  href={`/products/${product.slug}`}
-                                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-[#0C458F]/20 text-[#0C458F] text-xs font-bold hover:bg-[#EEF6FC] transition-colors"
-                                >
-                                  <span>Inspect Pack</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
-                                </Link>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.article>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div
-                    className={`grid grid-cols-1 gap-6 ${
-                      layoutMode === 'grid-2' ? 'sm:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'
+              {/* Right: View Mode Switcher + Sort */}
+              <div className="flex items-center justify-between md:justify-end gap-3">
+                <div className="hidden sm:inline-flex items-center gap-1 p-1 rounded-full bg-[#F2F8FD] border border-[#0C458F]/10">
+                  <button
+                    type="button"
+                    onClick={() => setLayoutMode('grid-4')}
+                    aria-label="4-column gallery"
+                    className={`p-1.5 rounded-full transition-colors ${
+                      layoutMode === 'grid-4'
+                        ? 'bg-[#0C458F] text-white'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
                     }`}
                   >
-                    {filteredProducts.map((product, idx) => (
-                      <ProductCard key={product.id} product={product} index={idx} />
-                    ))}
-                  </div>
-                )}
-
-                {/* Mint-Sage Brand Film Callout */}
-                <div className="rounded-[2rem] bg-mint-radiant text-[#0F223D] p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-[#0C458F]/15 shadow-sm">
-                  <div className="max-w-lg">
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F] block mb-1.5">
-                      Crunchy · Tasty · Nutritious
-                    </span>
-                    <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0C458F]">
-                      Watch every recipe come alive in motion.
-                    </h2>
-                    <p className="mt-1.5 text-sm text-[#1A3548] font-medium">
-                      See our 60-second Brand Film with interactive chapters for all 4 Nutri Elan packs.
-                    </p>
-                  </div>
-                  <Link
-                    href="/#brand-film"
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0C458F] text-white text-xs sm:text-sm font-bold hover:bg-[#083269] transition-colors flex-shrink-0 shadow-md"
+                    <Grid3X3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLayoutMode('grid-2')}
+                    aria-label="2-column editorial grid"
+                    className={`p-1.5 rounded-full transition-colors ${
+                      layoutMode === 'grid-2'
+                        ? 'bg-[#0C458F] text-white'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
+                    }`}
                   >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Watch Brand Film</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLayoutMode('list')}
+                    aria-label="Detailed list view"
+                    className={`p-1.5 rounded-full transition-colors ${
+                      layoutMode === 'list'
+                        ? 'bg-[#0C458F] text-white'
+                        : 'text-[#4A5B72] hover:text-[#0C458F]'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#0C458F]" />
+                  <label htmlFor="shop-sort" className="sr-only">
+                    Sort products
+                  </label>
+                  <select
+                    id="shop-sort"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="bg-[#F2F8FD] border border-[#0C458F]/15 rounded-full text-xs font-bold px-4 py-2 text-[#0F223D] focus:outline-none focus:ring-2 focus:ring-[#0C458F]"
+                  >
+                    <option value="featured">Featured Order</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                  </select>
                 </div>
               </div>
+            </div>
+
+            {/* Product Gallery Grid or Editorial List */}
+            {layoutMode === 'list' ? (
+              <div className="space-y-6">
+                {filteredProducts.map((product) => {
+                  const isAdded = addedId === product.id;
+                  return (
+                    <motion.article
+                      key={product.id}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="bg-white rounded-[2rem] border border-[#0C458F]/15 shadow-xs hover:shadow-[0_22px_55px_rgba(12,69,143,0.12)] transition-all overflow-hidden grid grid-cols-1 md:grid-cols-12"
+                    >
+                      <div className="md:col-span-4 relative aspect-square md:aspect-auto md:min-h-[260px] overflow-hidden bg-[#FEF8EC]">
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className="relative w-full h-full block"
+                        >
+                          <Image
+                            src={product.primaryImage}
+                            alt={product.name}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 340px"
+                            className="object-cover hover:scale-105 transition-transform duration-500"
+                          />
+                        </Link>
+                      </div>
+
+                      <div className="md:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <span className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#0C458F]">
+                              {product.category} · {product.netQty}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F223D]">
+                              <Star className="w-3.5 h-3.5 fill-[#E59A2E] text-[#E59A2E]" />
+                              <span>{product.rating.toFixed(1)}</span>
+                            </span>
+                          </div>
+
+                          <Link href={`/products/${product.slug}`}>
+                            <h2 className="font-sans text-2xl font-extrabold text-[#0F223D] hover:text-[#0C458F] transition-colors">
+                              {product.name}
+                            </h2>
+                          </Link>
+
+                          <p className="mt-2 text-sm text-[#4A5B72] leading-relaxed">
+                            {product.shortDescription}
+                          </p>
+
+                          <div className="flex flex-wrap gap-2 mt-4">
+                            {product.highlights.slice(0, 3).map((h) => (
+                              <span
+                                key={h}
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold px-3 py-1 rounded-full bg-[#F2F8FD] text-[#0C458F] border border-[#0C458F]/10"
+                              >
+                                <Sparkles className="w-3 h-3 text-[#2E9E52]" />
+                                <span>{h}</span>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-[#0C458F]/10 flex flex-wrap items-center justify-between gap-4">
+                          <div>
+                            <span className="font-mono text-3xl font-extrabold text-[#0C458F]">
+                              ₹{product.mrp}
+                            </span>
+                            <span className="text-xs text-[#6D7D92] ml-2">Incl. of all taxes</span>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => handleQuickAdd(product)}
+                              className={`inline-flex items-center gap-1.5 px-6 py-3 rounded-full text-xs font-bold transition-all shadow-sm ${
+                                isAdded
+                                  ? 'bg-[#2E9E52] text-white'
+                                  : 'bg-[#0C458F] text-white hover:bg-[#083269]'
+                              }`}
+                            >
+                              {isAdded ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                  <span>Added</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                                  <span>Add to Bag</span>
+                                </>
+                              )}
+                            </button>
+                            <Link
+                              href={`/products/${product.slug}`}
+                              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-[#0C458F]/20 text-[#0C458F] text-xs font-bold hover:bg-[#EEF6FC] transition-colors"
+                            >
+                              <span>Inspect Pack</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                className={`grid grid-cols-1 gap-7 sm:gap-8 ${
+                  layoutMode === 'grid-2'
+                    ? 'sm:grid-cols-2 max-w-4xl mx-auto'
+                    : 'sm:grid-cols-2 lg:grid-cols-4'
+                }`}
+              >
+                {filteredProducts.map((product, idx) => (
+                  <ProductCard key={product.id} product={product} index={idx} />
+                ))}
+              </div>
+            )}
+
+            {/* 3. Signature 1-Click "Try All 4 Packs" Family Taster Bundle Spotlight */}
+            <div className="mt-6 rounded-[2.25rem] overflow-hidden bg-gradient-to-br from-[#F2F8FD] via-[#FFFFFF] to-[#FEF4DF]/75 border border-[#0C458F]/15 shadow-[0_24px_65px_-28px_rgba(12,69,143,0.2)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
+                <span className="inline-flex items-center gap-1.5 self-start px-3.5 py-1 rounded-full bg-[#E3F1FC] text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E59A2E]" />
+                  <span>Most Popular With First-Time Parents</span>
+                </span>
+
+                <h2 className="font-sans text-3xl sm:text-4xl font-extrabold text-[#0F223D] leading-[1.08]">
+                  Can&apos;t pick just one?{' '}
+                  <span className="font-serif italic font-semibold text-[#0C458F]">
+                    Try all four packs.
+                  </span>
+                </h2>
+
+                <p className="text-sm sm:text-base text-[#4A5B72] leading-relaxed">
+                  Get every Nutri Elan recipe in a single tap — Choco Millet Bar, Millet Nutri Bar,
+                  Sprouted Nutri Ragi Mix, and crispy Ragi Bhel. Choose the 8-Pack Family Box to
+                  automatically unlock <strong className="text-[#0C458F]">10% OFF (`DASARA10`)</strong>.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleAddSingleBundle}
+                    className={`btn-shimmer inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all active:scale-[0.98] ${
+                      bundleAdded === 'single'
+                        ? 'bg-[#2E9E52] text-white'
+                        : 'bg-[#0C458F] hover:bg-[#083269] text-white'
+                    }`}
+                  >
+                    {bundleAdded === 'single' ? (
+                      <>
+                        <Check className="w-4 h-4 stroke-[2.5]" />
+                        <span>4-Pack Taster Added!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                        <span>1× All 4 Packs · ₹{singleBundleTotal}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleAddFamilyBundle}
+                    className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-bold border transition-all active:scale-[0.98] ${
+                      bundleAdded === 'family'
+                        ? 'bg-[#2E9E52] border-[#2E9E52] text-white'
+                        : 'bg-[#FEF4DF] hover:bg-[#FDE7BA] border-[#E59A2E]/50 text-[#0F223D]'
+                    }`}
+                  >
+                    {bundleAdded === 'family' ? (
+                      <>
+                        <Check className="w-4 h-4 stroke-[2.5]" />
+                        <span>8-Pack + DASARA10 Applied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Tag className="w-3.5 h-3.5 text-[#9A6310]" />
+                        <span>
+                          2× Family Box · ₹{familyBoxDiscounted}{' '}
+                          <span className="line-through opacity-55 font-normal">
+                            ₹{familyBoxTotal}
+                          </span>
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[300px] lg:min-h-full overflow-hidden">
+                <Image
+                  src="/products/studio/nutri-elan-lineup.webp"
+                  alt="All four Nutri Elan millet and ragi snack packs arranged together"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover object-center"
+                />
+              </div>
+            </div>
+
+            {/* 4. Compact Brand Film Cinema Banner (Inline Modal!) */}
+            <div className="rounded-[2rem] bg-mint-radiant text-[#0F223D] p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-[#0C458F]/15 shadow-sm">
+              <div className="max-w-lg">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.22em] text-[#0C458F] block mb-1.5">
+                  Crunchy · Tasty · Nutritious
+                </span>
+                <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-[#0C458F]">
+                  Watch every recipe come alive in motion.
+                </h2>
+                <p className="mt-1.5 text-sm text-[#1A3548] font-medium">
+                  Play our 60-second Nutri Elan Brand Film right here without leaving the shop.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilmModalOpen(true)}
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#0C458F] text-white text-xs sm:text-sm font-bold hover:bg-[#083269] transition-colors flex-shrink-0 shadow-md"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Watch Brand Film</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </section>
       </main>
+
+      {/* Inline Fullscreen Brand Film Modal */}
+      <AnimatePresence>
+        {filmModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setFilmModalOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Nutri Elan Brand Film"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#041126]/90 backdrop-blur-lg"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl rounded-3xl overflow-hidden bg-black ring-1 ring-white/20 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setFilmModalOpen(false)}
+                aria-label="Close brand film"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-white text-white hover:text-[#0C458F] flex items-center justify-center backdrop-blur-md transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <div className="aspect-video w-full">
+                <video
+                  src="/nutrielan/brand-film.mp4"
+                  poster="/products/studio/nutri-elan-lineup.webp"
+                  autoPlay
+                  controls
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </>

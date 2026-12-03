@@ -9,6 +9,14 @@ export interface CartToastItem {
   id: number;
   product: Product;
   quantityAdded: number;
+  customLabel?: string;
+}
+
+export interface AppliedCoupon {
+  code: string;
+  percentOff: number;
+  minSubtotal: number;
+  description: string;
 }
 
 export interface CartContextType {
@@ -18,11 +26,22 @@ export interface CartContextType {
     quantity?: number,
     options?: { openDrawer?: boolean; silent?: boolean }
   ) => void;
+  addBundle: (
+    products: Product[],
+    qtyPerItem?: number,
+    options?: { openDrawer?: boolean; label?: string }
+  ) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
   subtotal: number;
+  appliedCoupon: AppliedCoupon | null;
+  discountAmount: number;
+  shippingCost: number;
+  grandTotal: number;
+  applyCoupon: (code: string) => { ok: boolean; message: string };
+  removeCoupon: () => void;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
   activeToast: CartToastItem | null;
