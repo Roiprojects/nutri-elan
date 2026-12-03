@@ -387,14 +387,10 @@ export default function IngredientsPage() {
                           >
                             <Image
                               src={showBack ? backImg : product.primaryImage}
-                              alt={`${product.name} ${showBack ? 'back label' : 'studio photo'}`}
+                              alt={`${product.name} ${showBack ? 'studio back label' : 'studio photo'}`}
                               fill
                               sizes="128px"
-                              className={
-                                showBack
-                                  ? 'object-contain p-2 drop-shadow-sm transition-transform duration-300 group-hover:scale-105'
-                                  : 'object-cover transition-transform duration-300 group-hover:scale-105'
-                              }
+                              className="object-cover transition-transform duration-300 group-hover:scale-105"
                             />
                             <span className="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-white/95 text-[#0C458F] shadow-sm flex items-center justify-center opacity-90 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
                               <Maximize2 className="w-3 h-3" />
@@ -529,11 +525,7 @@ export default function IngredientsPage() {
                   alt={`${lightboxState.product.name} ${lightboxState.side}`}
                   fill
                   sizes="(max-width: 768px) 95vw, 680px"
-                  className={
-                    lightboxState.side === 'back'
-                      ? 'object-contain p-5'
-                      : 'object-cover'
-                  }
+                  className="object-cover"
                 />
               </div>
 

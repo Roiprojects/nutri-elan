@@ -88,7 +88,7 @@ export const SCENE_OVERLAYS: SceneOverlay[] = [
     endProgress: 0.50,
     title: 'Millet Nutri Bar',
     subtitle: 'Everyday energy for growing kids. Iron-rich jaggery, little millet & whole almonds.',
-    description: 'Little Millet • Dates Syrup • Honey • Jowar • Cashewnut • Cardamom',
+    description: 'Little Millet • Dates Syrup • Honey • Jowar • cashews • Cardamom',
     badge: 'Ancient Grains Powerhouse',
     actionText: 'View Millet Bar',
     actionHref: '/products/millet-nutri-bar',

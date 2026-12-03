@@ -99,25 +99,45 @@ export const IngredientSection: React.FC = () => {
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.7 }}
           >
-            <div className="relative aspect-[4/4.6] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.4)] border border-white/15 bg-[#061836]/80 backdrop-blur-md p-6 flex flex-col justify-between">
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 45%, rgba(227, 241, 252, 0.16) 0%, transparent 65%)',
-                }}
-              />
+            <div className="relative aspect-square w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.45)] border border-[#FEF4DF]/20 bg-[#061836] group">
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                aria-label={`Zoom into ${activeProduct.name} ${showFront ? 'front pack' : 'back label'}`}
+                className="relative w-full h-full cursor-zoom-in block"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${activeProduct.id}-${showFront ? 'front' : 'back'}`}
+                    initial={{ opacity: 0, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.28 }}
+                    className="relative w-full h-full"
+                  >
+                    <Image
+                      src={displayImage}
+                      alt={`${activeProduct.name} ${showFront ? 'studio front photograph' : 'studio back ingredient label'}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 44vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+                <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#061836]/75 via-[#061836]/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#061836]/85 via-[#061836]/35 to-transparent pointer-events-none" />
+              </button>
 
-              <div className="relative z-20 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#A3D1C2]">
-                  {showFront ? 'Front Packaging' : 'Actual Back Label'}
+              <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                <span className="px-3 py-1 rounded-full bg-[#061836]/75 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-[0.2em] text-[#FEF4DF]">
+                  {showFront ? 'Studio Front' : 'Studio Back Label'}
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 pointer-events-auto">
                   <button
                     type="button"
                     onClick={() => setZoomOpen(true)}
                     aria-label="Inspect full-resolution label"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white hover:text-[#0C458F] text-white text-[11px] font-bold transition-colors border border-white/15"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#061836]/75 hover:bg-white hover:text-[#061836] backdrop-blur-md text-white text-[11px] font-bold transition-colors border border-white/20"
                   >
                     <ZoomIn className="w-3 h-3" />
                     <span>Zoom</span>
@@ -125,7 +145,7 @@ export const IngredientSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowFront((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 hover:bg-white hover:text-[#0C458F] text-white text-[11px] font-bold transition-colors border border-white/15"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061836]/75 hover:bg-white hover:text-[#061836] backdrop-blur-md text-white text-[11px] font-bold transition-colors border border-white/20"
                   >
                     <RotateCw className="w-3 h-3" />
                     <span>{showFront ? 'Back Label' : 'Front Pack'}</span>
@@ -133,37 +153,7 @@ export const IngredientSection: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setZoomOpen(true)}
-                aria-label={`Zoom into ${activeProduct.name} label`}
-                className="relative flex-1 w-full my-3 cursor-zoom-in group"
-              >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`${activeProduct.id}-${showFront ? 'front' : 'back'}`}
-                    initial={{ opacity: 0, scale: 0.94, y: 8 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: -8 }}
-                    transition={{ duration: 0.28 }}
-                    className="relative w-full h-full flex items-center justify-center"
-                  >
-                    <Image
-                      src={displayImage}
-                      alt={`${activeProduct.name} ${showFront ? 'studio photograph' : 'back ingredient label'}`}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 42vw"
-                      className={
-                        showFront
-                          ? 'object-cover rounded-2xl shadow-2xl'
-                          : 'object-contain p-2 drop-shadow-[0_22px_36px_rgba(0,0,0,0.5)] group-hover:scale-[1.03] transition-transform duration-300'
-                      }
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </button>
-
-              <div className="relative z-20 rounded-2xl bg-[#0A2652]/90 backdrop-blur-md border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+              <div className="absolute bottom-4 inset-x-4 z-20 rounded-2xl bg-[#061836]/80 backdrop-blur-md border border-white/15 px-4 py-3 flex items-center justify-between gap-3 pointer-events-none">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-full bg-[#A3D1C2]/20 text-[#A3D1C2] flex items-center justify-center flex-shrink-0">
                     <ShieldCheck className="w-4 h-4" />
@@ -177,8 +167,8 @@ export const IngredientSection: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono text-[#A3D1C2] hidden sm:inline">
-                  Tap to inspect
+                <span className="text-[10px] font-mono text-[#FEF4DF] hidden sm:inline">
+                  Tap to zoom
                 </span>
               </div>
             </div>
@@ -407,13 +397,13 @@ export const IngredientSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="relative w-full h-[65vh] max-h-[600px] rounded-2xl bg-[#061836] border border-white/10 p-4">
+              <div className="relative w-full aspect-square max-h-[68vh] rounded-2xl overflow-hidden bg-[#061836] border border-white/10">
                 <Image
                   src={displayImage}
                   alt={`${activeProduct.name} zoomed label`}
                   fill
                   sizes="(max-width: 768px) 95vw, 640px"
-                  className="object-contain p-2"
+                  className="object-cover"
                 />
               </div>
             </motion.div>

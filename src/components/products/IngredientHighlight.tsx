@@ -14,7 +14,7 @@ export const IngredientHighlight: React.FC = () => {
       title: 'Sun-Ripened Dates & Jaggery',
       subtitle: 'Ancient Natural Sweeteners',
       description:
-        'Zero white refined sugar. We sweeten purely with luscious dates and iron-dense natural jaggery round for steady, crash-free energy.',
+        'Zero white refined sugar. We sweeten purely with luscious dates and iron-dense natural jaggery for steady, crash-free energy.',
       badge: 'Zero Refined Sugar',
     },
     {

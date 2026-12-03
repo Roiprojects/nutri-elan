@@ -92,14 +92,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                 >
                   <Image
                     src={viewMode === 'back' ? backImage : frontImage}
-                    alt={`${product.name} ${viewMode === 'back' ? 'back label' : 'studio photograph'}`}
+                    alt={`${product.name} ${viewMode === 'back' ? 'studio back label' : 'studio photograph'}`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
-                    className={
-                      viewMode === 'back'
-                        ? 'object-contain p-5 pb-14 drop-shadow-[0_14px_20px_rgba(12,69,143,0.16)]'
-                        : 'object-cover'
-                    }
+                    className="object-cover"
                     priority={index < 4}
                   />
                 </motion.div>

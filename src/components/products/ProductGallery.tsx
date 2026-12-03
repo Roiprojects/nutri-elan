@@ -99,15 +99,11 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                 >
                   <Image
                     src={images[selectedIndex]}
-                    alt={`${productName} ${selectedIndex === 0 ? 'studio photograph' : 'back nutrition label'}`}
+                    alt={`${productName} ${selectedIndex === 0 ? 'studio photograph' : 'studio back nutrition label'}`}
                     fill
                     priority
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    className={
-                      selectedIndex === 0
-                        ? 'object-cover'
-                        : 'object-contain p-8 sm:p-10 drop-shadow-[0_18px_30px_rgba(12,69,143,0.18)]'
-                    }
+                    className="object-cover"
                   />
                 </motion.div>
               </AnimatePresence>
@@ -147,8 +143,6 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                 }}
                 aria-label={`Select ${idx === 0 ? 'front' : 'back'} view`}
                 className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#F4F9FE] transition-all ${
-                  idx === 0 ? 'p-0' : 'p-2'
-                } ${
                   isActive
                     ? 'border-[#0C458F] ring-2 ring-[#0C458F]/20 shadow-md'
                     : 'border-[#0C458F]/15 hover:border-[#0C458F]/45 opacity-80 hover:opacity-100'
@@ -160,7 +154,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     alt={`${productName} thumbnail ${idx + 1}`}
                     fill
                     sizes="96px"
-                    className={idx === 0 ? 'object-cover' : 'object-contain drop-shadow-sm'}
+                    className="object-cover"
                   />
                 </div>
               </button>
@@ -225,13 +219,13 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="relative w-full h-[65vh] max-h-[600px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#F3F8FE] to-[#FEF6E4] border border-[#0C458F]/10">
+              <div className="relative w-full aspect-square max-h-[68vh] rounded-2xl overflow-hidden bg-gradient-to-b from-[#F3F8FE] to-[#FEF6E4] border border-[#0C458F]/10">
                 <Image
                   src={images[selectedIndex]}
                   alt={`${productName} high-resolution view`}
                   fill
                   sizes="(max-width: 768px) 95vw, 640px"
-                  className={selectedIndex === 0 ? 'object-cover' : 'object-contain p-4'}
+                  className="object-cover"
                 />
               </div>
             </motion.div>

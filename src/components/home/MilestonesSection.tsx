@@ -49,7 +49,7 @@ const MILESTONE_ITEMS: MilestoneConfig[] = [
     age: 'School Days',
     title: 'Millet Nutri Bar',
     subtitle: 'Discovering Wholesome Tastes',
-    desc: 'Little millet, jowar crisp, sun-dried dates, wild honey, and iron-rich jaggery round — crafted into a clean lunchbox bar built for curious, active kids.',
+    desc: 'Little millet, jowar crisp, sun-dried dates, wild honey, and iron-rich jaggery — crafted into a clean lunchbox bar built for curious, active kids.',
     productSlug: 'millet-nutri-bar',
     accentBadge: 'bg-[#FEF4DF] text-[#9A6310] border-[#F7D081]/70',
   },

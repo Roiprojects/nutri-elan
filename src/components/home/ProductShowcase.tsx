@@ -270,19 +270,19 @@ export const ProductShowcase: React.FC = () => {
                         ) : mediaMode === 'back' ? (
                           <motion.div
                             key="back"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
+                            initial={{ opacity: 0, scale: 1.03 }}
+                            animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0 }}
-                            transition={{ duration: 0.24 }}
+                            transition={{ duration: 0.28 }}
                             onClick={() => setZoomOpen(true)}
-                            className="relative w-full h-full bg-gradient-to-b from-[#F4F9FE] via-white to-[#FEF6E6] cursor-zoom-in"
+                            className="relative w-full h-full cursor-zoom-in"
                           >
                             <Image
                               src={backImg}
-                              alt={`${product.name} back nutrition label`}
+                              alt={`${product.name} studio back nutrition label`}
                               fill
                               sizes="(max-width: 1024px) 90vw, 540px"
-                              className="object-contain p-6 drop-shadow-[0_18px_28px_rgba(6,24,54,0.18)]"
+                              className="object-cover"
                             />
                           </motion.div>
                         ) : (
@@ -543,7 +543,7 @@ export const ProductShowcase: React.FC = () => {
                   alt={`${product.name} zoom`}
                   fill
                   sizes="(max-width: 768px) 95vw, 640px"
-                  className={mediaMode === 'back' ? 'object-contain p-4' : 'object-cover'}
+                  className="object-cover"
                 />
               </div>
             </motion.div>
