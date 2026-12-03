@@ -133,9 +133,9 @@ export default function ShopPage() {
               <span className="text-white font-bold">Products</span>
             </nav>
 
-            <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white">
+            <h1 className="editorial-display text-4xl sm:text-5xl lg:text-6xl text-white">
               The Nutri Elan{' '}
-              <span className="font-serif italic font-semibold text-[#FEF4DF]">Collection</span>
+              <span className="italic font-normal text-[#FEF4DF]">Collection</span>
             </h1>
 
             <p className="mt-3.5 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">

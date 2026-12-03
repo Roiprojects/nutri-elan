@@ -172,15 +172,46 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         Skip to main content
       </a>
 
-      {/* Clean Full-Width Editorial Header — Adaptive Glass Over Hero, Pure Crisp White on Scroll */}
-      <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-          isOverDarkHero
-            ? 'bg-[#071D42]/45 backdrop-blur-md border-b border-white/15 py-4'
-            : 'bg-white/95 backdrop-blur-xl border-b border-[#0C458F]/10 shadow-[0_8px_32px_rgba(12,69,143,0.06)] py-3'
+      {/* Quiet Luxury Announcement Hairline (Fades Away Gracefully on Scroll) */}
+      <div
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
+          isScrolled
+            ? 'opacity-0 -translate-y-full pointer-events-none'
+            : 'opacity-100 translate-y-0'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div
+          className={`w-full py-1.5 px-4 text-center text-[10px] sm:text-[11px] font-mono tracking-[0.18em] uppercase border-b ${
+            isOverDarkHero
+              ? 'bg-[#05142E]/80 backdrop-blur-md text-[#FEF4DF]/90 border-white/10'
+              : 'bg-[#061836] text-[#FEF4DF] border-[#0C458F]/20'
+          }`}
+        >
+          <span className="hidden sm:inline">
+            Small-Batch Bengaluru · Free Pan-India Shipping ₹499+ · Code{' '}
+            <strong className="text-white font-bold">DASARA10</strong> for 10% OFF ₹399+
+          </span>
+          <span className="sm:hidden">
+            Free Ship ₹499+ · Code <strong className="text-white font-bold">DASARA10</strong> (10% OFF)
+          </span>
+        </div>
+      </div>
+
+      {/* Architectural Luxury Header — Transparent Over Hero, Floating Frosted Glass Capsule on Scroll */}
+      <header
+        className={`fixed inset-x-0 z-40 transition-all duration-500 ease-out ${
+          isScrolled ? 'top-2.5 sm:top-3.5 px-3 sm:px-6' : 'top-7 sm:top-8 px-0'
+        }`}
+      >
+        <div
+          className={`mx-auto flex items-center justify-between gap-4 transition-all duration-500 ease-out relative overflow-visible ${
+            isScrolled
+              ? 'max-w-6xl rounded-full bg-white/90 backdrop-blur-2xl border border-[#0C458F]/15 shadow-[0_18px_50px_-14px_rgba(6,24,54,0.18)] px-5 sm:px-7 py-2.5'
+              : isOverDarkHero
+              ? 'max-w-7xl px-4 sm:px-6 lg:px-8 py-4 bg-transparent'
+              : 'max-w-full bg-white/95 backdrop-blur-xl border-b border-[#0C458F]/10 px-4 sm:px-6 lg:px-10 py-3.5'
+          }`}
+        >
           {/* Left: Authentic Nutri Elan Wordmark */}
           <Link
             href="/"
@@ -375,12 +406,14 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
           </div>
         </div>
 
-        {/* Hairline Scroll Progress */}
-        <div
-          className="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#0C458F] via-[#3D78C9] to-[#2E9E52] transition-[width] duration-100 ease-out"
-          style={{ width: `${Math.round(scrollProgress * 100)}%` }}
-          aria-hidden="true"
-        />
+        {/* Ultra-Fine Champagne-Cobalt Viewport Reading Progress Line */}
+        {isScrolled && (
+          <div
+            className="fixed top-0 left-0 z-50 h-[2px] bg-gradient-to-r from-[#0C458F] via-[#D9B46A] to-[#2E9E52] transition-[width] duration-100 ease-out pointer-events-none"
+            style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+            aria-hidden="true"
+          />
+        )}
       </header>
 
       {/* Command Search Modal */}

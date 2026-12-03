@@ -203,7 +203,7 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
 
               {/* Title & Tagline */}
               <div>
-                <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0F223D] leading-[1.08]">
+                <h1 className="editorial-display text-3xl sm:text-4xl lg:text-5xl text-[#061836] leading-[1.06]">
                   {product.name}
                 </h1>
                 <p className="text-sm font-semibold text-[#0C458F] mt-2">{product.tagline}</p>

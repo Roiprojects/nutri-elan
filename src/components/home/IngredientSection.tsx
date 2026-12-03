@@ -39,8 +39,8 @@ export const IngredientSection: React.FC = () => {
   const sugarPct = Math.min(100, Math.round(((serving.addedSugarsG ?? 0) / 10) * 100));
 
   return (
-    <section className="relative bg-[#0A2652] bg-navy-mesh text-white overflow-hidden">
-      {/* Seamless Organic Top Wave from Sky-Ice Story Band into Deep Royal Navy */}
+    <section className="relative bg-gradient-to-b from-[#061836] via-[#082047] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+      {/* Seamless Organic Top Wave from Story Monograph Band into Obsidian Navy Atelier */}
       <div className="w-full overflow-hidden leading-[0]" aria-hidden="true">
         <svg
           viewBox="0 0 1440 52"
@@ -50,7 +50,7 @@ export const IngredientSection: React.FC = () => {
         >
           <path
             d="M0,0 L1440,0 L1440,22 C1160,56 840,2 520,30 C280,50 120,16 0,28 Z"
-            fill="#EAF4FD"
+            fill="#F1F6FC"
           />
         </svg>
       </div>
@@ -193,17 +193,20 @@ export const IngredientSection: React.FC = () => {
             transition={{ duration: 0.65 }}
           >
             <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.24em] text-[#A3D1C2] block mb-2">
-                100% Honest Label Transparency
-              </span>
-              <h2 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+              <div className="inline-flex items-center gap-3 mb-3">
+                <span className="w-7 h-[1px] bg-[#D9B46A]" aria-hidden="true" />
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.26em] text-[#FEF4DF]">
+                  100% Honest Label Transparency
+                </span>
+              </div>
+              <h2 className="editorial-display text-4xl sm:text-5xl lg:text-[3.5rem] text-white leading-[1.04]">
                 Know every{' '}
-                <span className="font-serif italic font-semibold text-[#FDE7BA]">ingredient.</span>
+                <span className="italic font-normal text-[#FEF4DF]">ingredient.</span>
               </h2>
             </div>
 
             {/* Product Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/15 pb-4">
+            <div className="flex flex-wrap items-center gap-2 border-b border-[#FEF4DF]/15 pb-4">
               {TAB_MAP.map((tab) => {
                 const isActive = activeId === tab.id;
                 return (
@@ -216,8 +219,8 @@ export const IngredientSection: React.FC = () => {
                     }}
                     className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 ${
                       isActive
-                        ? 'bg-white text-[#0C458F] shadow-md'
-                        : 'bg-white/10 text-[#C5E1F8] hover:bg-white/20 hover:text-white'
+                        ? 'bg-[#FEF4DF] text-[#061836] shadow-md'
+                        : 'bg-white/10 text-[#C5E1F8] hover:bg-white/20 hover:text-white border border-white/10'
                     }`}
                   >
                     {tab.label}
@@ -240,9 +243,10 @@ export const IngredientSection: React.FC = () => {
                     {activeProduct.ingredients.map((ing) => (
                       <span
                         key={ing}
-                        className="px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-white capitalize"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-[#FEF4DF]/15 text-xs font-medium text-[#FEF4DF] capitalize"
                       >
-                        {ing}
+                        <span className="w-1 h-1 rounded-full bg-[#D9B46A]" aria-hidden="true" />
+                        <span>{ing}</span>
                       </span>
                     ))}
                   </div>

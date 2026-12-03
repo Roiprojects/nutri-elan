@@ -47,7 +47,25 @@ body {
 
 .font-serif {
   font-family: var(--font-serif);
-  font-variation-settings: 'SOFT' 50, 'WONK' 0;
+  font-variation-settings: 'SOFT' 35, 'WONK' 0, 'opsz' 96;
+}
+
+.editorial-display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'SOFT' 30, 'WONK' 0, 'opsz' 120;
+}
+
+.glass-luxury-dark {
+  background: linear-gradient(135deg, rgba(6, 24, 54, 0.72), rgba(10, 38, 82, 0.58));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(254, 244, 223, 0.16);
+}
+
+.hairline-gold {
+  background: linear-gradient(90deg, transparent, rgba(217, 180, 106, 0.65), transparent);
 }
 
 /* Slow ambient sunlit watercolor orb motion */

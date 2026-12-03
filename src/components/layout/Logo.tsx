@@ -7,10 +7,9 @@ interface LogoProps {
 }
 
 /**
- * Authentic Nutri Elan Logo component.
- * Reproduces the authentic blue rounded typeface with twin green leaf sprouts above the 'i'
- * exactly as seen on original product packaging and video frames.
- * Renders as a semantic inline span so parent Link components can wrap it without hydration nesting errors.
+ * Refined Nutri Elan Brand Wordmark.
+ * Renders the crisp rounded lowercase wordmark in Plus Jakarta Sans with sculpted
+ * twin emerald botanical leaves above the 'i' — sharp at every DPI on light & dark surfaces.
  */
 export const Logo: React.FC<LogoProps> = ({
   className = '',
@@ -19,54 +18,50 @@ export const Logo: React.FC<LogoProps> = ({
 }) => {
   const height = size === 'sm' ? 28 : size === 'lg' ? 44 : 36;
 
-  // Nutri Elan brand colours:
-  // Primary Blue: #194C84, Accent Green Leaf: #4CAF50
   const textColor =
     variant === 'light'
-      ? '#ffffff'
+      ? '#FFFFFF'
       : variant === 'dark'
-      ? '#174070'
-      : 'currentColor';
+      ? '#0A2652'
+      : '#0C458F';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-bold tracking-tight select-none group transition-opacity hover:opacity-90 ${className}`}
+      className={`inline-flex items-center select-none group transition-opacity duration-300 hover:opacity-90 ${className}`}
     >
       <svg
         height={height}
-        viewBox="0 0 190 48"
+        viewBox="0 0 198 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-auto max-h-10 w-auto"
+        className="h-auto max-h-11 w-auto"
         aria-hidden="true"
       >
-        {/* Nutri Elan brand text representation with exact organic styling */}
         <text
-          x="4"
-          y="35"
-          fontFamily="system-ui, -apple-system, sans-serif"
+          x="2"
+          y="36"
+          fontFamily="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
           fontWeight="800"
           fontSize="31"
-          letterSpacing="-0.03em"
-          fill={variant === 'auto' ? '#1E4D82' : textColor}
+          letterSpacing="-0.04em"
+          fill={textColor}
         >
           nutri
-          <tspan dx="5" fill={variant === 'auto' ? '#1E4D82' : textColor}>
+          <tspan dx="6" fill={textColor} fontWeight="700">
             elan
           </tspan>
         </text>
 
-        {/* First sprout leaf on top of 'i' in nutri */}
+        {/* Sculpted Twin Sprout Leaves above 'i' */}
         <path
-          d="M67 11C67 6 72 3 76 3C76 8 72 12 67 11Z"
-          fill="#4CAF50"
-          className="transition-transform group-hover:scale-105 origin-center"
+          d="M66.5 12.5C66.8 6.8 72.2 3.2 76.8 3.2C76.5 8.8 71.8 13.2 66.5 12.5Z"
+          fill="#2E9E52"
+          className="transition-transform duration-300 group-hover:scale-105 origin-center"
         />
-        {/* Second sprout leaf on top of 'i' in nutri */}
         <path
-          d="M66 12C63 8 64 4 68 3C69 8 68 11 66 12Z"
-          fill="#81C784"
-          className="transition-transform group-hover:scale-105 origin-center"
+          d="M65.8 13C62.4 9.2 63.2 4.6 67.2 3.4C68.6 8 67.8 11.4 65.8 13Z"
+          fill="#A3D1C2"
+          className="transition-transform duration-300 group-hover:scale-105 origin-center"
         />
       </svg>
     </span>
