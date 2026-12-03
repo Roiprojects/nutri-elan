@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,23 +8,58 @@ import {
   Star,
   ShieldCheck,
   Check,
-  Film,
-  Layers,
   Leaf,
   Truck,
   Tag,
-  Sun,
 } from 'lucide-react';
 import { PRODUCTS } from '../../data/products';
 import { useCart } from '../../context/CartContext';
 
 export const HeroSection: React.FC = () => {
   const { addBundle } = useCart();
-  const [stageMode, setStageMode] = useState<'banner' | 'studio' | 'film'>('banner');
+  const [filmEnded, setFilmEnded] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
   const [cinemaModalOpen, setCinemaModalOpen] = useState(false);
   const [bundleAdded, setBundleAdded] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const tasterPrice = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
+
+  // Render only one active video element (desktop OR mobile) to avoid duplicate downloads
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // Autoplay hero film once on arrival; gracefully cross-fade to banner image if reduced motion or autoplay blocked
+  useEffect(() => {
+    if (filmEnded) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setFilmEnded(true);
+      return;
+    }
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        setFilmEnded(true);
+      });
+    }
+  }, [isDesktop, filmEnded]);
+
+  const openCinemaModal = () => {
+    if (videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+    }
+    setFilmEnded(true);
+    setCinemaModalOpen(true);
+  };
 
   useEffect(() => {
     if (!cinemaModalOpen) return;
@@ -43,79 +78,63 @@ export const HeroSection: React.FC = () => {
 
   return (
     <>
-      {/* AIDA STAGE 1 — ATTENTION: FULL-BLEED SUNLIT NATURE HERO BANNER */}
+      {/* AIDA STAGE 1 — ATTENTION: HERO FILM FIRST -> SMOOTH DISSOLVE TO SUNLIT NATURE BANNER */}
       <section id="brand-film" className="relative w-full pt-24 sm:pt-28 bg-white text-[#0E2A47]">
         {/* Full-Bleed Panoramic Desktop Banner Container */}
         <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#DCF0FE] via-[#EEF7FF] to-[#FFF9EE] lg:min-h-[650px] xl:min-h-[700px] flex flex-col justify-center">
-          {/* Desktop Full-Bleed Visual Backdrop (Banner | Studio | Live Film) */}
+          {/* Desktop Full-Bleed Visual Backdrop: Preloaded Banner Beneath + Autoplaying Brand Film Above */}
           <div className="hidden lg:block absolute inset-0 w-full h-full">
-            <AnimatePresence mode="wait">
-              {stageMode === 'film' ? (
-                <motion.div
-                  key="hero-film"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.35 }}
-                  className="relative w-full h-full bg-[#0E2A47]"
-                >
-                  <video
-                    src="/nutrielan/brand-film.mp4"
-                    poster="/products/studio/hero-banner-nature.webp"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="w-full h-full object-cover object-right"
-                  />
-                </motion.div>
-              ) : stageMode === 'studio' ? (
-                <motion.div
-                  key="hero-studio"
-                  initial={{ opacity: 0, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className="relative w-full h-full"
-                >
-                  <Image
-                    src="/products/studio/nutri-elan-lineup.webp"
-                    alt="Nutri Elan complete 4-pack studio lineup"
-                    fill
-                    priority
-                    sizes="100vw"
-                    className="object-cover object-right"
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="hero-banner"
-                  initial={{ opacity: 0, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45 }}
-                  className="relative w-full h-full"
-                >
-                  <Image
-                    src="/products/studio/hero-banner-nature.webp"
-                    alt="Nutri Elan wholesome millet and ragi snacks in warm morning sunlight"
-                    fill
-                    priority
-                    sizes="100vw"
-                    className="object-cover object-right"
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Persistent Sunlit Panoramic Nature Banner (revealed seamlessly once film ends) */}
+            <Image
+              src="/products/studio/hero-banner-nature.webp"
+              alt="Nutri Elan wholesome millet and ragi snacks in warm morning sunlight"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-right"
+            />
 
-            {/* Directional Soft Light-Blue Left Contrast Veil (Strictly Left 42% so Right Packs Shine Untouched!) */}
+            {/* Opening Brand Film — Plays Once First, Then Dissolves Smoothly Into the Banner */}
+            {isDesktop && (
+              <div
+                className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
+                  filmEnded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                }`}
+              >
+                <video
+                  ref={videoRef}
+                  src="/nutrielan/brand-film.mp4"
+                  poster="/products/studio/hero-banner-nature.webp"
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="auto"
+                  onEnded={() => setFilmEnded(true)}
+                  onError={() => setFilmEnded(true)}
+                  className="w-full h-full object-cover object-right"
+                />
+              </div>
+            )}
+
+            {/* Directional Soft Light-Blue Left Contrast Veil (Adapts Smoothly Between Video and Banner) */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              aria-hidden="true"
+              className={`absolute inset-0 pointer-events-none transition-opacity duration-1000 ${
+                filmEnded ? 'opacity-0' : 'opacity-100'
+              }`}
               style={{
                 background:
-                  stageMode === 'film'
-                    ? 'linear-gradient(96deg, rgba(226,242,254,0.96) 0%, rgba(238,247,255,0.88) 36%, rgba(238,247,255,0.28) 54%, transparent 72%)'
-                    : 'linear-gradient(96deg, rgba(224,242,254,0.92) 0%, rgba(240,248,255,0.78) 29%, rgba(255,255,255,0.22) 44%, transparent 56%)',
+                  'linear-gradient(96deg, rgba(226,242,254,0.96) 0%, rgba(238,247,255,0.88) 36%, rgba(238,247,255,0.28) 54%, transparent 72%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className={`absolute inset-0 pointer-events-none transition-opacity duration-1000 ${
+                filmEnded ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                background:
+                  'linear-gradient(96deg, rgba(224,242,254,0.92) 0%, rgba(240,248,255,0.78) 29%, rgba(255,255,255,0.22) 44%, transparent 56%)',
               }}
             />
           </div>
@@ -171,7 +190,7 @@ export const HeroSection: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => setCinemaModalOpen(true)}
+                  onClick={openCinemaModal}
                   className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white/95 hover:bg-[#EBF5FE] border border-[#B8DCFA] text-[#0E2A47] text-xs sm:text-sm font-bold shadow-xs transition-all group"
                 >
                   <span className="w-6 h-6 rounded-full bg-[#E3F2FD] text-[#1565C0] group-hover:bg-[#1565C0] group-hover:text-white flex items-center justify-center transition-colors">
@@ -195,8 +214,8 @@ export const HeroSection: React.FC = () => {
             </motion.div>
           </div>
 
-          {/* Mobile Uncropped 2:1 Full Banner Image */}
-          <div className="lg:hidden relative w-full aspect-[2/1] overflow-hidden border-t border-[#CBE4FC]">
+          {/* Mobile Visual Stage: Brand Film Plays First -> Smoothly Dissolves Into Full 2:1 Banner */}
+          <div className="lg:hidden relative w-full aspect-[16/9] sm:aspect-[2/1] overflow-hidden border-t border-[#CBE4FC]">
             <Image
               src="/products/studio/hero-banner-nature.webp"
               alt="Nutri Elan wholesome millet and ragi snacks in warm morning sunlight"
@@ -205,46 +224,26 @@ export const HeroSection: React.FC = () => {
               sizes="100vw"
               className="object-cover object-center"
             />
-          </div>
-
-          {/* Discreet Desktop Bottom-Left View Switcher (Nature Banner | Studio | Live Film) */}
-          <div className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-white/90 backdrop-blur-md border border-[#CBE4FC] shadow-sm absolute bottom-5 left-8 z-20">
-            <button
-              type="button"
-              onClick={() => setStageMode('banner')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
-                stageMode === 'banner'
-                  ? 'bg-[#1565C0] text-white'
-                  : 'text-[#355475] hover:text-[#1565C0]'
-              }`}
-            >
-              <Sun className="w-3 h-3" />
-              <span>Nature Banner</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStageMode('studio')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
-                stageMode === 'studio'
-                  ? 'bg-[#1565C0] text-white'
-                  : 'text-[#355475] hover:text-[#1565C0]'
-              }`}
-            >
-              <Layers className="w-3 h-3" />
-              <span>Studio</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStageMode('film')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors ${
-                stageMode === 'film'
-                  ? 'bg-[#1565C0] text-white'
-                  : 'text-[#355475] hover:text-[#1565C0]'
-              }`}
-            >
-              <Film className="w-3 h-3" />
-              <span>Live Film</span>
-            </button>
+            {!isDesktop && (
+              <div
+                className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
+                  filmEnded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                }`}
+              >
+                <video
+                  ref={videoRef}
+                  src="/nutrielan/brand-film.mp4"
+                  poster="/products/studio/hero-banner-nature.webp"
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="auto"
+                  onEnded={() => setFilmEnded(true)}
+                  onError={() => setFilmEnded(true)}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            )}
           </div>
         </div>
 
