@@ -21,6 +21,9 @@ import {
   Plus,
   Check,
   Heart,
+  Sparkles,
+  Truck,
+  Copy,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -65,7 +68,7 @@ const QUICK_PAGES = [
 
 export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const router = useRouter();
-  const { totalItems, setIsCartOpen, addToCart } = useCart();
+  const { totalItems, setIsCartOpen, addToCart, applyCoupon, appliedCoupon } = useCart();
   const { count: wishlistCount } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -74,9 +77,19 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [quickAddedId, setQuickAddedId] = useState<string | null>(null);
+  const [couponCopied, setCouponCopied] = useState(false);
   const [bagPulse, setBagPulse] = useState(false);
   const prevTotalRef = useRef(totalItems);
   const policiesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleApplyTopCoupon = () => {
+    applyCoupon('DASARA10');
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText('DASARA10').catch(() => {});
+    }
+    setCouponCopied(true);
+    setTimeout(() => setCouponCopied(false), 2600);
+  };
 
   const isOverDarkHero = transparentOnTop && !isScrolled;
 
@@ -172,29 +185,80 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         Skip to main content
       </a>
 
-      {/* Airy Powder Sky-Blue Announcement Hairline (Fades Gracefully on Scroll) */}
+      {/* Polished Sky-Cerulean Announcement Ribbon with 1-Click Coupon Pill (Fades on Scroll) */}
       <div
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
+        className={`fixed top-0 inset-x-0 z-40 h-9 transition-all duration-500 ${
           isScrolled
             ? 'opacity-0 -translate-y-full pointer-events-none'
             : 'opacity-100 translate-y-0'
         }`}
       >
-        <div className="w-full py-1.5 px-4 text-center text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase border-b bg-[#D8ECFD] text-[#0E2A47] border-[#9CCBF7]/60">
-          <span className="hidden sm:inline">
-            Small-Batch Bengaluru · Free Pan-India Shipping ₹499+ · Code{' '}
-            <strong className="text-[#1565C0] font-extrabold">DASARA10</strong> for 10% OFF ₹399+
-          </span>
-          <span className="sm:hidden">
-            Free Ship ₹499+ · Code <strong className="text-[#1565C0] font-extrabold">DASARA10</strong> (10% OFF)
-          </span>
+        <div className="relative w-full h-full bg-gradient-to-r from-[#1662C4] via-[#247BE0] to-[#3894F0] text-white overflow-hidden">
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 55% 100% at 50% 0%, rgba(255,255,255,0.18), transparent 70%)',
+            }}
+          />
+          <div className="relative z-10 max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-center gap-3 sm:gap-5 text-[11px] sm:text-xs font-medium tracking-wide">
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#E8F4FE]">
+              <Sparkles className="w-3.5 h-3.5 text-[#FEF4DF]" />
+              <span>Small-Batch Bengaluru</span>
+            </span>
+
+            <span className="hidden lg:inline-block h-3 w-[1px] bg-white/25" aria-hidden="true" />
+
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-white">
+              <Truck className="w-3.5 h-3.5 text-[#FEF4DF]" />
+              <span>
+                Free Pan-India Shipping <strong className="font-bold">₹499+</strong>
+              </span>
+            </span>
+
+            <span className="hidden sm:inline-block h-3 w-[1px] bg-white/25" aria-hidden="true" />
+
+            <div className="inline-flex items-center gap-2">
+              <span className="text-[#E8F4FE]">
+                <span className="hidden sm:inline">10% OFF ₹399+ with</span>
+                <span className="sm:hidden">10% OFF ₹399+ ·</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleApplyTopCoupon}
+                title="Click to copy & apply DASARA10 to your bag"
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10.5px] sm:text-[11px] font-extrabold tracking-wider transition-all shadow-2xs active:scale-95 ${
+                  couponCopied || appliedCoupon?.code === 'DASARA10'
+                    ? 'bg-[#2E9E52] text-white'
+                    : 'bg-[#FEF4DF] hover:bg-white text-[#0E2A47]'
+                }`}
+              >
+                {couponCopied ? (
+                  <>
+                    <Check className="w-3 h-3 stroke-[2.6]" />
+                    <span>DASARA10 Applied</span>
+                  </>
+                ) : appliedCoupon?.code === 'DASARA10' ? (
+                  <>
+                    <Check className="w-3 h-3 stroke-[2.6]" />
+                    <span>DASARA10 Active</span>
+                  </>
+                ) : (
+                  <>
+                    <span>DASARA10</span>
+                    <Copy className="w-2.5 h-2.5 opacity-65" />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Architectural Light-Blue Frosted Header — Clean Bar at Top, Floating Sky-Glass Capsule on Scroll */}
+      {/* Architectural White Frosted Header — Flush Below Top Ribbon, Floating White Glass Capsule on Scroll */}
       <header
         className={`fixed inset-x-0 z-40 transition-all duration-500 ease-out ${
-          isScrolled ? 'top-2.5 sm:top-3.5 px-3 sm:px-6' : 'top-7 sm:top-8 px-0'
+          isScrolled ? 'top-2.5 sm:top-3.5 px-3 sm:px-6' : 'top-9 px-0'
         }`}
       >
         <div
