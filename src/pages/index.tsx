@@ -21,7 +21,7 @@ export default function HomePage() {
 
       <Header />
 
-      <main id="main-content" className="relative w-full bg-[#F4FAFF] text-[#0E2A47]">
+      <main id="main-content" className="relative w-full bg-white text-[#0E2A47]">
         {/* A — ATTENTION: Light-Blue Split Hero Hook + Framed Brand Film */}
         <HeroSection />
 

@@ -29,23 +29,23 @@ interface ProductThemeMeta {
 const PRODUCT_META: Record<string, ProductThemeMeta> = {
   'choco-millet-nutri-bar': {
     stageLabel: 'School Tiffins · Velvety Cocoa & Millets',
-    bgGradient: 'from-[#EFF7FF] via-[#F7FBFF] to-[#E3F2FD]',
-    orbColor: 'rgba(130, 193, 250, 0.28)',
+    bgGradient: 'from-[#FFFFFF] via-[#FFFFFF] to-[#FFFBF4]',
+    orbColor: 'rgba(235, 195, 130, 0.20)',
   },
   'millet-nutri-bar': {
     stageLabel: 'Active Kids · Honey, Dates & Ancient Grains',
-    bgGradient: 'from-[#E6F3FE] via-[#F6FBFF] to-[#DCEEFB]',
-    orbColor: 'rgba(92, 168, 246, 0.25)',
+    bgGradient: 'from-[#FFFFFF] via-[#FFFFFF] to-[#F4FAFF]',
+    orbColor: 'rgba(130, 193, 250, 0.22)',
   },
   'nutri-ragi-mix': {
     stageLabel: '1+ Years · 5-Min Sprouted Ragi Porridge',
-    bgGradient: 'from-[#EAF5FE] via-[#F6FBFF] to-[#E0F1FD]',
-    orbColor: 'rgba(122, 192, 248, 0.25)',
+    bgGradient: 'from-[#FFFFFF] via-[#FFFFFF] to-[#F3FAF6]',
+    orbColor: 'rgba(130, 210, 175, 0.20)',
   },
   'ragi-bhel': {
     stageLabel: 'Family Crunch · Tangy Khatta Meetha Bhel',
-    bgGradient: 'from-[#ECF6FE] via-[#F7FBFF] to-[#DFF0FD]',
-    orbColor: 'rgba(130, 193, 250, 0.28)',
+    bgGradient: 'from-[#FFFFFF] via-[#FFFFFF] to-[#FFF9EE]',
+    orbColor: 'rgba(245, 196, 118, 0.20)',
   },
 };
 

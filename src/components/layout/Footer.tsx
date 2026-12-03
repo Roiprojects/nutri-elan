@@ -8,20 +8,13 @@ export const Footer: React.FC = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="w-full bg-gradient-to-b from-[#E3F2FD] via-[#D8ECFD] to-[#CFE7FC] text-[#0E2A47] border-t border-[#9CCBF7]/70 relative overflow-hidden">
-      {/* Soft Cloud-White & Sky-Blue Ambient Glow */}
-      <div
-        className="absolute -top-28 right-0 w-[480px] h-[480px] rounded-full pointer-events-none opacity-65 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #FFFFFF 0%, transparent 70%)' }}
-      />
-      <div
-        className="absolute bottom-0 left-0 w-[360px] h-[360px] rounded-full pointer-events-none opacity-55 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #B6DCFC 0%, transparent 70%)' }}
-      />
+    <footer className="w-full bg-white text-[#0E2A47] border-t border-[#DCEEFB] relative overflow-hidden">
+      {/* Subtle Light-Blue Top Accent Line */}
+      <div className="w-full h-[3px] bg-gradient-to-r from-[#DCEEFB] via-[#3B95EC] to-[#DCEEFB]" aria-hidden="true" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 relative z-10">
         {/* Top Editorial Signature Strip */}
-        <div className="pb-12 mb-12 border-b border-[#1565C0]/15 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="pb-12 mb-12 border-b border-[#E6F2FC] flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3.5 max-w-2xl">
             <Link href="/" aria-label="Nutri Elan Home" className="inline-block">
               <Logo variant="auto" size="md" />
@@ -33,25 +26,25 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/85 backdrop-blur-md border border-[#9CCBF7] text-[11px] font-mono font-semibold text-[#1565C0] shadow-xs self-start lg:self-auto">
+          <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#F4FAFF] border border-[#CBE4FC] text-[11px] font-mono font-semibold text-[#1565C0] self-start lg:self-auto">
             <ShieldCheck className="w-4 h-4 text-[#2E9E52]" />
             <span>FSSAI Certified · 0% Maida · Bengaluru</span>
           </div>
         </div>
 
-        {/* Clean 4-Column Light-Blue Flagship Navigation & Contact Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-[#1565C0]/15">
+        {/* Clean 4-Column Navigation & Contact Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-[#E6F2FC]">
           {/* Column 1: Philosophy */}
           <div className="lg:col-span-4 space-y-4">
             <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.24em] text-[#1565C0]">
               Our Philosophy
             </h3>
-            <p className="text-sm text-[#2B4C6F] leading-[1.8] max-w-sm">
+            <p className="text-sm text-[#4A647E] leading-[1.8] max-w-sm">
               Founded by two mothers in Bengaluru, Nutri Elan pairs sprouted ragi, whole millets,
               roasted nuts, and sun-ripened dates into honest everyday snacks families trust.
             </p>
             <p className="font-mono text-[11px] text-[#1565C0]">
-              Use code <strong className="font-extrabold">DASARA10</strong> for 10% OFF ₹399+ · Free
+              Code <strong className="font-extrabold">DASARA10</strong> for 10% OFF ₹399+ · Free
               Shipping ₹499+
             </p>
           </div>
@@ -61,7 +54,7 @@ export const Footer: React.FC = () => {
             <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.24em] text-[#1565C0]">
               The Collection
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#1E3F63]">
+            <ul className="space-y-2.5 text-sm text-[#2B4663]">
               <li>
                 <Link
                   href="/shop"
@@ -89,7 +82,7 @@ export const Footer: React.FC = () => {
             <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.24em] text-[#1565C0]">
               Explore
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#1E3F63]">
+            <ul className="space-y-2.5 text-sm text-[#2B4663]">
               <li>
                 <Link href="/story" className="hover:text-[#1565C0] transition-colors">
                   About Us
@@ -123,7 +116,7 @@ export const Footer: React.FC = () => {
             <h3 className="text-[10px] font-mono font-bold uppercase tracking-[0.24em] text-[#1565C0]">
               Bengaluru Desk
             </h3>
-            <ul className="space-y-3.5 text-sm text-[#1E3F63]">
+            <ul className="space-y-3.5 text-sm text-[#2B4663]">
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-[#1565C0] flex-shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
@@ -135,7 +128,7 @@ export const Footer: React.FC = () => {
                   </a>
                   <a
                     href="tel:+919606966558"
-                    className="block text-xs text-[#2B4C6F] hover:text-[#1565C0] transition-colors"
+                    className="block text-xs text-[#4A647E] hover:text-[#1565C0] transition-colors"
                   >
                     +91 96069 66558
                   </a>
@@ -152,7 +145,7 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#1565C0] flex-shrink-0 mt-0.5" />
-                <span className="text-xs leading-relaxed text-[#2B4C6F]">
+                <span className="text-xs leading-relaxed text-[#4A647E]">
                   #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050
                 </span>
               </li>
@@ -161,7 +154,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Copyright, FSSAI Licenses & Policy Links */}
-        <div className="pt-7 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#2B4C6F]">
+        <div className="pt-7 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#4A647E]">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
             <span>© {year} Nutri Elan Foods Pvt. Ltd. All Rights Reserved.</span>
             <span className="hidden sm:inline opacity-40">·</span>

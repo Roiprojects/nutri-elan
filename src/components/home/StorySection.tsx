@@ -5,7 +5,7 @@ import { ArrowRight, ShieldCheck, CheckCircle2, XCircle } from 'lucide-react';
 
 export const StorySection: React.FC = () => {
   return (
-    <section className="relative bg-gradient-to-b from-[#F5FAFF] via-[#EBF5FE] to-[#E3F1FD] text-[#0E2A47] overflow-hidden py-20 sm:py-28 border-t border-[#C4E1FA]">
+    <section className="relative bg-white text-[#0E2A47] overflow-hidden py-20 sm:py-28 border-t border-[#E6F2FC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* AIDA STAGE 2 (INTEREST) — PROBLEM -> TWO MOTHERS' SOLUTION */}
@@ -36,7 +36,7 @@ export const StorySection: React.FC = () => {
 
             {/* Clean Problem vs Nutri Elan Standard Contrast */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-              <div className="rounded-2xl bg-white/75 border border-[#C4E1FA] p-4 space-y-2">
+              <div className="rounded-2xl bg-[#F7F9FC] border border-[#E2EAF3] p-4 space-y-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#5B7694] block">
                   Typical Store Snacks
                 </span>
@@ -52,8 +52,8 @@ export const StorySection: React.FC = () => {
                 </ul>
               </div>
 
-              <div className="rounded-2xl bg-white border border-[#7BB8F5] p-4 shadow-xs space-y-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#1565C0] block">
+              <div className="rounded-2xl bg-[#FFFBF2] border border-[#F0D49B] p-4 shadow-2xs space-y-2">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#9A6310] block">
                   The Nutri Elan Way
                 </span>
                 <ul className="space-y-1.5 text-xs text-[#0E2A47] font-medium">

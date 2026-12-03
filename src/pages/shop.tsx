@@ -109,7 +109,7 @@ export default function ShopPage() {
 
       <Header />
 
-      <main id="main-content" className="bg-[#F4FAFF] min-h-screen">
+      <main id="main-content" className="bg-white min-h-screen">
         {/* 1. Luminous Sky-Blue Page Header */}
         <section className="relative pt-32 sm:pt-36 pb-14 sm:pb-16 bg-gradient-to-br from-[#D8ECFD] via-[#E8F4FE] to-[#F4FAFF] text-[#0E2A47] overflow-hidden border-b border-[#B9DCFA]">
           <div

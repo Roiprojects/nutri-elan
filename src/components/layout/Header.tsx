@@ -200,10 +200,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         <div
           className={`mx-auto flex items-center justify-between gap-4 transition-all duration-500 ease-out relative overflow-visible ${
             isScrolled
-              ? 'max-w-6xl rounded-full bg-[#F7FBFF]/95 backdrop-blur-2xl border border-[#7BB8F5]/35 shadow-[0_16px_45px_-14px_rgba(21,101,192,0.18)] px-5 sm:px-7 py-2.5'
+              ? 'max-w-6xl rounded-full bg-white/95 backdrop-blur-2xl border border-[#DCEEFB] shadow-[0_14px_40px_-14px_rgba(14,42,71,0.14)] px-5 sm:px-7 py-2.5'
               : isOverDarkHero
               ? 'max-w-7xl px-4 sm:px-6 lg:px-8 py-4 bg-transparent'
-              : 'max-w-full bg-[#F5FAFF]/90 backdrop-blur-xl border-b border-[#B9DCFA]/70 px-4 sm:px-6 lg:px-10 py-3.5'
+              : 'max-w-full bg-white/95 backdrop-blur-xl border-b border-[#E3F1FD] px-4 sm:px-6 lg:px-10 py-3.5'
           }`}
         >
           {/* Left: Authentic Nutri Elan Wordmark */}
