@@ -15,8 +15,6 @@ import {
   Layers,
   ShoppingBag,
   Sparkles,
-  ChevronLeft,
-  ChevronRight,
   ZoomIn,
   X,
 } from 'lucide-react';
@@ -249,7 +247,7 @@ export const ProductShowcase: React.FC = () => {
                     transition={{ type: 'spring', stiffness: 220, damping: 24 }}
                     className="relative w-full h-full rounded-[2.5rem] p-2.5 bg-white/80 backdrop-blur-md ring-1 ring-[#0C458F]/10 shadow-[0_42px_95px_-28px_rgba(6,24,54,0.28)]"
                   >
-                    <div className="relative w-full h-full rounded-[2rem] overflow-hidden bg-[#FEF8EC] ring-1 ring-[#D9B46A]/25">
+                    <div className="group/stage relative w-full h-full rounded-[2rem] overflow-hidden bg-[#FEF8EC] ring-1 ring-[#D9B46A]/25">
                       <AnimatePresence mode="wait">
                         {mediaMode === 'video' && product.videoUrl ? (
                           <motion.div
@@ -310,48 +308,24 @@ export const ProductShowcase: React.FC = () => {
                               className="absolute inset-0 pointer-events-none transition-opacity duration-300"
                               style={{
                                 opacity: tilt.active ? 1 : 0,
-                                background: `radial-gradient(340px circle at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,0.24), transparent 65%)`,
+                                background: `radial-gradient(340px circle at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,0.22), transparent 65%)`,
                               }}
                             />
                           </motion.div>
                         )}
                       </AnimatePresence>
 
-                      {/* Quiet Corner Edition Tag & Zoom Control */}
-                      <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between pointer-events-none">
-                        <span className="px-3 py-1 rounded-full bg-[#061836]/75 backdrop-blur-md text-[10px] font-mono uppercase tracking-[0.2em] text-[#FEF4DF] border border-white/15">
-                          No. 0{activeIdx + 1} / 04
-                        </span>
-                        {mediaMode !== 'video' && (
-                          <button
-                            type="button"
-                            onClick={() => setZoomOpen(true)}
-                            aria-label={`Inspect ${product.name} fullscreen`}
-                            className="pointer-events-auto w-9 h-9 rounded-full bg-white/90 hover:bg-[#061836] text-[#061836] hover:text-white backdrop-blur-md flex items-center justify-center shadow-sm transition-colors"
-                          >
-                            <ZoomIn className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="absolute bottom-4 inset-x-4 z-20 flex items-center justify-between pointer-events-none">
+                      {/* Discreet Hover-Only Zoom Control (Photo Stays 100% Pure at Rest) */}
+                      {mediaMode !== 'video' && (
                         <button
                           type="button"
-                          onClick={() => handleSelectProduct(activeIdx - 1)}
-                          aria-label="Previous product"
-                          className="pointer-events-auto w-9 h-9 rounded-full bg-white/90 hover:bg-[#061836] text-[#061836] hover:text-white backdrop-blur-md flex items-center justify-center shadow-sm transition-colors"
+                          onClick={() => setZoomOpen(true)}
+                          aria-label={`Inspect ${product.name} fullscreen`}
+                          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#061836] text-[#061836] hover:text-white backdrop-blur-md flex items-center justify-center shadow-sm opacity-0 group-hover/stage:opacity-100 focus:opacity-100 transition-all duration-200"
                         >
-                          <ChevronLeft className="w-4 h-4" />
+                          <ZoomIn className="w-4 h-4" />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSelectProduct(activeIdx + 1)}
-                          aria-label="Next product"
-                          className="pointer-events-auto w-9 h-9 rounded-full bg-white/90 hover:bg-[#061836] text-[#061836] hover:text-white backdrop-blur-md flex items-center justify-center shadow-sm transition-colors"
-                        >
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
+                      )}
                     </div>
                   </motion.div>
                 </div>

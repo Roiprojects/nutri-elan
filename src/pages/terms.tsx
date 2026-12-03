@@ -348,7 +348,7 @@ export default function TermsPage() {
                         id={clause.id}
                         initial={{ opacity: 0, y: 14 }}
                         whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-40px' }}
+                        viewport={{ once: true, amount: 0.05 }}
                         transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.2) }}
                         className="scroll-mt-32 bg-white rounded-[1.5rem] border border-[#0C458F]/15 hover:border-[#0C458F]/35 p-6 sm:p-7 shadow-xs hover:shadow-[0_18px_40px_-24px_rgba(12,69,143,0.25)] transition-all"
                       >

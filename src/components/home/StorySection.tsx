@@ -15,7 +15,7 @@ export const StorySection: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.7 }}
             className="lg:col-span-6 space-y-7"
           >
@@ -85,7 +85,7 @@ export const StorySection: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.75 }}
             className="lg:col-span-6 relative"
           >

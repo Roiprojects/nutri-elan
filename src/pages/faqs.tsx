@@ -333,7 +333,7 @@ export default function FAQsPage() {
                   <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-50px' }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.55 }}
                     className="lg:col-span-6 space-y-5"
                   >
@@ -357,7 +357,7 @@ export default function FAQsPage() {
                   <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-50px' }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.55, delay: 0.08 }}
                     className="lg:col-span-6"
                   >
@@ -428,7 +428,7 @@ export default function FAQsPage() {
                   <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-50px' }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.55 }}
                     className="lg:col-span-6 order-2 lg:order-1"
                   >
@@ -505,7 +505,7 @@ export default function FAQsPage() {
                   <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-50px' }}
+                    viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.55, delay: 0.08 }}
                     className="lg:col-span-6 order-1 lg:order-2 space-y-5"
                   >

@@ -58,7 +58,7 @@ export const TrustPillars: React.FC = () => {
               key={item.numeral}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
               className="py-5 sm:py-4 lg:py-0 lg:px-7 first:lg:pl-0 last:lg:pr-0"
             >

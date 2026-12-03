@@ -96,7 +96,7 @@ export const IngredientSection: React.FC = () => {
             className="lg:col-span-5 relative"
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.7 }}
           >
             <div className="relative aspect-[4/4.6] w-full rounded-[2rem] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.4)] border border-white/15 bg-[#061836]/80 backdrop-blur-md p-6 flex flex-col justify-between">
@@ -189,7 +189,7 @@ export const IngredientSection: React.FC = () => {
             className="lg:col-span-7 space-y-7"
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.65 }}
           >
             <div>

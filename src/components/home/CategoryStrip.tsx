@@ -31,7 +31,7 @@ export const CategoryStrip: React.FC<CategoryStripProps> = ({
         aria-label="Product Categories"
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-40px' }}
+        viewport={{ once: true, amount: 0.05 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="flex items-center justify-center gap-6 sm:gap-14 md:gap-20 py-5"
       >

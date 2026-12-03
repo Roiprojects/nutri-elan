@@ -155,13 +155,15 @@ body {
   background-size: 26px 26px;
 }
 
-/* Deep Royal Navy mesh for signature contrast bands */
+/* Deep Royal Navy mesh for signature contrast bands (includes solid base + cobalt gradient so bg-gradient is never wiped out) */
 .bg-navy-mesh {
+  background-color: #0A2652;
   background-image:
-    radial-gradient(circle at 12% 18%, rgba(163, 209, 194, 0.18), transparent 45%),
-    radial-gradient(circle at 88% 82%, rgba(254, 244, 223, 0.14), transparent 45%),
-    radial-gradient(rgba(222, 238, 251, 0.08) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 28px 28px;
+    radial-gradient(circle at 12% 18%, rgba(163, 209, 194, 0.16), transparent 45%),
+    radial-gradient(circle at 88% 82%, rgba(254, 244, 223, 0.12), transparent 45%),
+    radial-gradient(rgba(222, 238, 251, 0.08) 1px, transparent 1px),
+    linear-gradient(135deg, #0C458F 0%, #0E3F88 48%, #061836 100%);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 100% 100%;
 }
 
 /* Signature fresh Mint-Sage botanical gradient (from nutrielan.com Crunchy banner) */

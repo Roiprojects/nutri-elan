@@ -56,7 +56,7 @@ export const TestimonialsSection: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
           className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#0C458F]/15 pb-8"
         >
@@ -90,7 +90,7 @@ export const TestimonialsSection: React.FC = () => {
               key={`${rev.name}-${idx}`}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
               className="py-8 md:py-2 md:px-9 first:pt-0 first:md:pl-0 last:pb-0 last:md:pr-0 flex flex-col justify-between gap-7"
             >
@@ -150,7 +150,7 @@ export const TestimonialsSection: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.65 }}
           className="relative rounded-[2.5rem] bg-gradient-to-br from-[#061836] via-[#0B2D64] to-[#0C458F] text-white overflow-hidden shadow-[0_38px_90px_-24px_rgba(6,24,54,0.48)] ring-1 ring-[#FEF4DF]/20 grid grid-cols-1 lg:grid-cols-12 items-center"
         >

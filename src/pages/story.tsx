@@ -166,10 +166,9 @@ export default function StoryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
               {/* Left: Authentic Story Copy */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.65 }}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55 }}
                 className="lg:col-span-6 space-y-6"
               >
                 <div>
@@ -224,10 +223,9 @@ export default function StoryPage() {
 
               {/* Right: Editorial 16:9 Studio Family Lineup Magazine Spread */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.97 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.7 }}
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.6 }}
                 className="lg:col-span-6 space-y-5"
               >
                 <div className="relative rounded-[2.25rem] overflow-hidden bg-[#0A2652] shadow-[0_28px_75px_rgba(12,69,143,0.18)] border border-[#0C458F]/15">
@@ -291,7 +289,7 @@ export default function StoryPage() {
                 ref={videoWrapRef}
                 initial={{ opacity: 0, x: -18 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.65 }}
                 className="lg:col-span-6"
               >
@@ -330,7 +328,7 @@ export default function StoryPage() {
               <motion.div
                 initial={{ opacity: 0, x: 18 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.65 }}
                 className="lg:col-span-6 space-y-6"
               >
@@ -381,7 +379,7 @@ export default function StoryPage() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.6 }}
                 className="relative rounded-[2rem] bg-white p-8 sm:p-10 border border-[#0C458F]/20 shadow-[0_20px_55px_rgba(12,69,143,0.08)] text-center overflow-hidden group hover:-translate-y-1 transition-all"
               >
@@ -405,7 +403,7 @@ export default function StoryPage() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="relative rounded-[2rem] bg-white p-8 sm:p-10 border border-[#0C458F]/20 shadow-[0_20px_55px_rgba(12,69,143,0.08)] text-center overflow-hidden group hover:-translate-y-1 transition-all"
               >

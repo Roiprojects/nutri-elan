@@ -274,7 +274,7 @@ export default function ContactPage() {
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.6 }}
                 className="lg:col-span-6 space-y-6"
               >
@@ -357,7 +357,7 @@ export default function ContactPage() {
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.6 }}
                 className="lg:col-span-6"
               >

@@ -30,6 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
   const inBagQty = items.find((i) => i.product.id === product.id)?.quantity || 0;
   const saved = isSaved(product.id);
   const isVideoActive = hasVideo && (viewMode === 'video' || (viewMode === 'front' && isHovered));
+  const showControls = isHovered || viewMode !== 'front';
 
   useEffect(() => {
     const video = videoRef.current;
@@ -56,71 +57,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         onMouseLeave={() => setIsHovered(false)}
         className="group relative flex flex-col"
       >
-        {/* Frameless Editorial Gallery Visual Stage — Double-Bezel Hover Luster */}
-        <div className="relative rounded-[2rem] aspect-square bg-gradient-to-b from-[#F4F9FE] via-[#FAFBFD] to-[#FEF6E6] overflow-hidden ring-1 ring-[#0C458F]/10 group-hover:ring-[#D9B46A]/60 transition-all duration-500 group-hover:shadow-[0_30px_70px_-22px_rgba(6,24,54,0.26)]">
-          {/* Quiet Floating Top Controls */}
-          <div className="absolute top-3.5 inset-x-3.5 z-20 flex items-center justify-between gap-2">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.85 }}
-              onClick={() => toggleWishlist(product.id)}
-              aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-              className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all ${
-                saved
-                  ? 'bg-[#FFF0F0]/95 text-[#E5484D]'
-                  : 'bg-white/90 text-[#4A5B72] hover:text-[#E5484D]'
-              }`}
-            >
-              <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
-            </motion.button>
-
-            <div className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-white/90 backdrop-blur-md shadow-sm">
-              {hasVideo && (
-                <button
-                  type="button"
-                  onClick={() => setViewMode((v) => (v === 'video' ? 'front' : 'video'))}
-                  aria-label={viewMode === 'video' ? 'Stop film' : 'Play film'}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase transition-colors ${
-                    viewMode === 'video'
-                      ? 'bg-[#2E9E52] text-white'
-                      : 'text-[#0C458F] hover:bg-[#EEF6FC]'
-                  }`}
-                >
-                  {viewMode === 'video' ? (
-                    <Pause className="w-2.5 h-2.5 fill-current" />
-                  ) : (
-                    <Play className="w-2.5 h-2.5 fill-current" />
-                  )}
-                  <span>Film</span>
-                </button>
-              )}
-
-              {hasBack && (
-                <button
-                  type="button"
-                  onClick={() => setViewMode((v) => (v === 'back' ? 'front' : 'back'))}
-                  aria-label={viewMode === 'back' ? 'Show front' : 'Show back label'}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase transition-colors ${
-                    viewMode === 'back'
-                      ? 'bg-[#0C458F] text-white'
-                      : 'text-[#4A5B72] hover:bg-[#EEF6FC] hover:text-[#0C458F]'
-                  }`}
-                >
-                  <RotateCw className="w-2.5 h-2.5" />
-                  <span>{viewMode === 'back' ? 'Front' : 'Label'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setQuickViewOpen(true)}
-                aria-label={`Quick view ${product.name}`}
-                className="w-7 h-7 rounded-full text-[#0C458F] hover:bg-[#0C458F] hover:text-white flex items-center justify-center transition-colors"
-              >
-                <Eye className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+        {/* Pure Unobstructed Gallery Visual Stage — Controls Appear Quietly on Hover */}
+        <div className="relative rounded-[1.75rem] aspect-square bg-gradient-to-b from-[#F4F9FE] via-[#FAFBFD] to-[#FEF6E6] overflow-hidden ring-1 ring-[#0C458F]/10 group-hover:ring-[#D9B46A]/60 transition-all duration-500 group-hover:shadow-[0_28px_65px_-22px_rgba(6,24,54,0.24)]">
+          {/* Discreet Heart Icon (Visible on Hover or When Saved) */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.85 }}
+            onClick={() => toggleWishlist(product.id)}
+            aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+            className={`absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-all duration-200 ${
+              saved
+                ? 'bg-white/95 text-[#E5484D] opacity-100'
+                : 'bg-white/90 text-[#4A5B72] hover:text-[#E5484D] opacity-0 group-hover:opacity-100 focus:opacity-100'
+            }`}
+          >
+            <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
+          </motion.button>
 
           {/* Full-Bleed Studio Hero Image / Back Label / Live Studio Video */}
           <Link
@@ -145,7 +97,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
                     className={
                       viewMode === 'back'
-                        ? 'object-contain p-6 pt-14 drop-shadow-[0_14px_20px_rgba(12,69,143,0.16)]'
+                        ? 'object-contain p-5 pb-14 drop-shadow-[0_14px_20px_rgba(12,69,143,0.16)]'
                         : 'object-cover'
                     }
                     priority={index < 4}
@@ -174,25 +126,80 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
             )}
           </Link>
 
-          {/* Subtle Frosted Rating Pill (Bottom-Left) */}
-          <div className="pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[11px] font-bold text-[#0F223D] shadow-xs">
-            <Star className="w-3 h-3 fill-[#E59A2E] text-[#E59A2E]" />
-            <span>{product.rating.toFixed(1)}</span>
+          {/* Hover-Only Frosted Bottom Action Bar (Film · Label · Quick View) */}
+          <div
+            className={`absolute bottom-3 inset-x-3 z-20 flex justify-center transition-all duration-300 ${
+              showControls
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-2 pointer-events-none'
+            }`}
+          >
+            <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/95 backdrop-blur-md shadow-md border border-[#0C458F]/10">
+              {hasVideo && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode((v) => (v === 'video' ? 'front' : 'video'))}
+                  aria-label={viewMode === 'video' ? 'Stop film' : 'Play film'}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase transition-colors ${
+                    viewMode === 'video'
+                      ? 'bg-[#2E9E52] text-white'
+                      : 'text-[#061836] hover:bg-[#EEF6FC]'
+                  }`}
+                >
+                  {viewMode === 'video' ? (
+                    <Pause className="w-2.5 h-2.5 fill-current" />
+                  ) : (
+                    <Play className="w-2.5 h-2.5 fill-current" />
+                  )}
+                  <span>Film</span>
+                </button>
+              )}
+
+              {hasBack && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode((v) => (v === 'back' ? 'front' : 'back'))}
+                  aria-label={viewMode === 'back' ? 'Show front' : 'Show back label'}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase transition-colors ${
+                    viewMode === 'back'
+                      ? 'bg-[#061836] text-white'
+                      : 'text-[#4A5B72] hover:bg-[#EEF6FC] hover:text-[#061836]'
+                  }`}
+                >
+                  <RotateCw className="w-2.5 h-2.5" />
+                  <span>{viewMode === 'back' ? 'Front' : 'Label'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setQuickViewOpen(true)}
+                aria-label={`Quick view ${product.name}`}
+                className="w-6 h-6 rounded-full text-[#061836] hover:bg-[#061836] hover:text-white flex items-center justify-center transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Clean Unboxed Luxury Typographic Info & Action Row */}
-        <div className="pt-4 px-1 flex items-start justify-between gap-3">
+        <div className="pt-4 px-0.5 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#4A5B72] block">
-              {product.category} · {product.netQty}
-            </span>
+            <div className="flex items-center gap-2 text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-[#4A5B72]">
+              <span className="truncate">{product.netQty}</span>
+              <span className="opacity-35">·</span>
+              <span className="inline-flex items-center gap-0.5 text-[#061836]">
+                <Star className="w-2.5 h-2.5 fill-[#D9A036] text-[#D9A036]" />
+                {product.rating.toFixed(1)}
+              </span>
+            </div>
             <Link href={`/products/${product.slug}`}>
-              <h3 className="font-serif text-lg sm:text-[1.2rem] font-medium text-[#061836] hover:text-[#0C458F] transition-colors mt-0.5 truncate">
+              <h3 className="font-serif text-lg font-medium text-[#061836] hover:text-[#0C458F] transition-colors mt-0.5 truncate">
                 {product.name}
               </h3>
             </Link>
-            <span className="font-mono text-base font-bold text-[#0C458F] mt-1 block">
+            <span className="font-mono text-base font-bold text-[#0C458F] mt-0.5 block">
               ₹{product.mrp}
             </span>
           </div>

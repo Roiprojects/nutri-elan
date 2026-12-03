@@ -58,7 +58,7 @@ export const ShopByCategorySection: React.FC<ShopByCategorySectionProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-50px' }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
           className="text-center max-w-xl mx-auto mb-12"
         >
@@ -81,7 +81,7 @@ export const ShopByCategorySection: React.FC<ShopByCategorySectionProps> = ({
                 onClick={() => handleChoose(cat.value)}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
+                viewport={{ once: true, amount: 0.05 }}
                 transition={{ duration: 0.55, delay: idx * 0.08 }}
                 className={`group text-left rounded-[2rem] p-6 sm:p-7 border transition-all duration-400 hover:-translate-y-1.5 hover:shadow-[0_22px_50px_rgba(12,69,143,0.12)] ${cat.bgClass} ${
                   isSelected ? 'ring-2 ring-[#0C458F] border-[#0C458F]' : cat.ringClass

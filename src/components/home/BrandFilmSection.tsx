@@ -198,7 +198,7 @@ export const BrandFilmSection: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
         >
@@ -223,7 +223,7 @@ export const BrandFilmSection: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.7 }}
           className="relative rounded-[2rem] overflow-hidden bg-[#0A2652] p-2 sm:p-3 shadow-[0_32px_85px_rgba(10,38,82,0.32)] ring-1 ring-white/50"
         >

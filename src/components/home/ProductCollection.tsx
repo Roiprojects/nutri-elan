@@ -34,7 +34,7 @@ export const ProductCollection: React.FC<ProductCollectionProps> = ({
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
+          viewport={{ once: true, amount: 0.05 }}
           transition={{ duration: 0.6 }}
           className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#0C458F]/15 mb-9"
         >
@@ -86,7 +86,7 @@ export const ProductCollection: React.FC<ProductCollectionProps> = ({
               key={product.id}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.55, delay: idx * 0.08 }}
             >
               <ProductCard product={product} index={idx} />
