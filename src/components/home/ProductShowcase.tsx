@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,9 +10,6 @@ import {
   Plus,
   Minus,
   Heart,
-  Play,
-  RotateCw,
-  Layers,
   ShoppingBag,
   Sparkles,
   ZoomIn,
@@ -25,6 +22,12 @@ interface ProductThemeMeta {
   bgGradient: string;
   orbColor: string;
 }
+
+type MediaSlide = {
+  type: 'front' | 'video' | 'back';
+  src: string;
+  label: string;
+};
 
 const PRODUCT_META: Record<string, ProductThemeMeta> = {
   'choco-millet-nutri-bar': {
@@ -53,9 +56,11 @@ export const ProductShowcase: React.FC = () => {
   const { addToCart, addBundle, updateQuantity, items } = useCart();
   const { isSaved, toggleWishlist } = useWishlist();
   const [activeIdx, setActiveIdx] = useState(0);
-  const [mediaMode, setMediaMode] = useState<'front' | 'video' | 'back'>('front');
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, sx: 50, sy: 50, active: false });
   const [zoomOpen, setZoomOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const product = PRODUCTS[activeIdx] || PRODUCTS[0];
   const meta = PRODUCT_META[product.id] || PRODUCT_META['choco-millet-nutri-bar'];
@@ -63,6 +68,67 @@ export const ProductShowcase: React.FC = () => {
   const backImg = product.galleryImages[1] || product.primaryImage;
   const inBagQty = items.find((i) => i.product.id === product.id)?.quantity || 0;
   const saved = isSaved(product.id);
+
+  const slides: MediaSlide[] = useMemo(() => {
+    const list: MediaSlide[] = [
+      { type: 'front', src: product.primaryImage, label: 'Studio Front' },
+    ];
+    if (product.videoUrl) {
+      list.push({ type: 'video', src: product.videoUrl, label: 'Product Film' });
+    }
+    if (backImg && backImg !== product.primaryImage) {
+      list.push({ type: 'back', src: backImg, label: 'Back Nutrition Label' });
+    }
+    return list;
+  }, [product.primaryImage, product.videoUrl, backImg]);
+
+  const currentSlide = slides[slideIdx % slides.length] || slides[0];
+
+  const advanceSlide = useCallback(() => {
+    setSlideIdx((prev) => (prev + 1) % slides.length);
+  }, [slides.length]);
+
+  // Reset slide to 0 whenever the selected product changes
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [product.id]);
+
+  // Auto-slide between Front Studio Image -> Product Video -> Back Label
+  useEffect(() => {
+    if (zoomOpen || slides.length <= 1) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    if (currentSlide.type === 'video') {
+      const video = videoRef.current;
+      if (video) {
+        video.muted = true;
+        video.defaultMuted = true;
+        video.currentTime = 0;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            advanceSlide();
+          });
+        }
+      }
+      // Safety fallback in case a slow network stalls video completion
+      const fallback = setTimeout(() => {
+        advanceSlide();
+      }, 15000);
+      return () => clearTimeout(fallback);
+    }
+
+    if (isHovered) return;
+
+    const delay = currentSlide.type === 'back' ? 4200 : 3800;
+    const timer = setTimeout(() => {
+      advanceSlide();
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [currentSlide.type, currentSlide.src, isHovered, zoomOpen, slides.length, advanceSlide]);
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -75,7 +141,7 @@ export const ProductShowcase: React.FC = () => {
 
   const handleSelectProduct = (idx: number) => {
     setActiveIdx((idx + PRODUCTS.length) % PRODUCTS.length);
-    setMediaMode('front');
+    setSlideIdx(0);
   };
 
   const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -91,12 +157,16 @@ export const ProductShowcase: React.FC = () => {
     });
   };
 
-  const resetTilt = () => setTilt({ rx: 0, ry: 0, sx: 50, sy: 50, active: false });
+  const resetTilt = () => {
+    setTilt({ rx: 0, ry: 0, sx: 50, sy: 50, active: false });
+    setIsHovered(false);
+  };
+
   const discoveryTotal = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
 
   return (
     <>
-      {/* AIDA STAGE 3 — DESIRE: SENSORY LIGHT-BLUE 4-PACK SHOWCASE */}
+      {/* AIDA STAGE 3 — DESIRE: SENSORY 4-PACK AUTO-SLIDING SHOWCASE */}
       <section
         id="collection"
         className={`relative w-full bg-gradient-to-br ${meta.bgGradient} transition-colors duration-700 py-20 sm:py-28 overflow-hidden border-t border-[#C4E1FA]`}
@@ -221,7 +291,7 @@ export const ProductShowcase: React.FC = () => {
             })}
           </div>
 
-          {/* MAIN STUDIO STAGE */}
+          {/* MAIN AUTO-SLIDING STUDIO STAGE */}
           <AnimatePresence mode="wait">
             <motion.div
               key={product.id}
@@ -231,75 +301,62 @@ export const ProductShowcase: React.FC = () => {
               transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pt-1"
             >
-              {/* Left 6 Cols: Clean Double-Bezel Studio Frame */}
-              <div className="lg:col-span-6 flex flex-col items-center gap-5">
+              {/* Left 6 Cols: Clean Double-Bezel Auto-Sliding Studio Stage (Front -> Video -> Back) */}
+              <div className="lg:col-span-6 flex flex-col items-center gap-4">
                 <div
                   className="relative w-full max-w-lg aspect-square flex items-center justify-center"
                   style={{ perspective: 1200 }}
-                  onMouseMove={mediaMode !== 'video' ? handleStageMove : undefined}
+                  onMouseEnter={() => setIsHovered(true)}
+                  onMouseMove={currentSlide.type !== 'video' ? handleStageMove : undefined}
                   onMouseLeave={resetTilt}
                 >
                   <motion.div
                     animate={{
-                      rotateX: mediaMode !== 'video' ? tilt.rx : 0,
-                      rotateY: mediaMode !== 'video' ? tilt.ry : 0,
+                      rotateX: currentSlide.type !== 'video' ? tilt.rx : 0,
+                      rotateY: currentSlide.type !== 'video' ? tilt.ry : 0,
                     }}
                     transition={{ type: 'spring', stiffness: 220, damping: 24 }}
                     className="relative w-full h-full rounded-[2.5rem] p-2.5 bg-white/90 backdrop-blur-md border border-[#9CCBF7]/75 shadow-[0_36px_85px_-26px_rgba(21,101,192,0.25)]"
                   >
                     <div className="group/stage relative w-full h-full rounded-[2rem] overflow-hidden bg-[#EBF5FE]">
-                      <AnimatePresence mode="wait">
-                        {mediaMode === 'video' && product.videoUrl ? (
+                      <AnimatePresence mode="wait" initial={false}>
+                        {currentSlide.type === 'video' ? (
                           <motion.div
-                            key="video"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="relative w-full h-full bg-[#1565C0]"
+                            key={`${product.id}-video`}
+                            initial={{ opacity: 0, x: 40 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -40 }}
+                            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                            className="relative w-full h-full bg-[#0E2A47]"
                           >
                             <video
-                              src={product.videoUrl}
+                              ref={videoRef}
+                              src={currentSlide.src}
+                              poster={product.primaryImage}
                               autoPlay
-                              loop
                               muted
                               playsInline
+                              preload="auto"
+                              onEnded={advanceSlide}
+                              onError={advanceSlide}
                               className={`w-full h-full object-cover ${product.videoFocusClass || 'object-center'}`}
-                            />
-                          </motion.div>
-                        ) : mediaMode === 'back' ? (
-                          <motion.div
-                            key="back"
-                            initial={{ opacity: 0, scale: 1.03 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.28 }}
-                            onClick={() => setZoomOpen(true)}
-                            className="relative w-full h-full cursor-zoom-in"
-                          >
-                            <Image
-                              src={backImg}
-                              alt={`${product.name} studio back nutrition label`}
-                              fill
-                              sizes="(max-width: 1024px) 90vw, 540px"
-                              className="object-cover"
                             />
                           </motion.div>
                         ) : (
                           <motion.div
-                            key="front"
-                            initial={{ opacity: 0, scale: 1.03 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.3 }}
+                            key={`${product.id}-${currentSlide.type}`}
+                            initial={{ opacity: 0, x: 40 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -40 }}
+                            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
                             onClick={() => setZoomOpen(true)}
                             className="relative w-full h-full cursor-zoom-in"
                           >
                             <Image
-                              src={product.primaryImage}
-                              alt={`${product.name} studio photograph`}
+                              src={currentSlide.src}
+                              alt={`${product.name} — ${currentSlide.label}`}
                               fill
-                              priority
+                              priority={currentSlide.type === 'front'}
                               sizes="(max-width: 1024px) 90vw, 540px"
                               className="object-cover"
                             />
@@ -314,7 +371,7 @@ export const ProductShowcase: React.FC = () => {
                         )}
                       </AnimatePresence>
 
-                      {mediaMode !== 'video' && (
+                      {currentSlide.type !== 'video' && (
                         <button
                           type="button"
                           onClick={() => setZoomOpen(true)}
@@ -328,47 +385,30 @@ export const ProductShowcase: React.FC = () => {
                   </motion.div>
                 </div>
 
-                {/* Light-Blue Segmented View Switcher */}
-                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/95 backdrop-blur-md border border-[#B9DCFA] shadow-xs">
-                  <button
-                    type="button"
-                    onClick={() => setMediaMode('front')}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                      mediaMode === 'front'
-                        ? 'bg-[#1565C0] text-white shadow-xs'
-                        : 'text-[#2B4C6F] hover:text-[#1565C0]'
-                    }`}
+                {/* Quiet Minimal Slide Progress Dots (No Text Pill Buttons) */}
+                {slides.length > 1 && (
+                  <div
+                    className="flex items-center justify-center gap-2 pt-0.5"
+                    aria-label="Product media slideshow progress"
                   >
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>Studio View</span>
-                  </button>
-                  {product.videoUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setMediaMode('video')}
-                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                        mediaMode === 'video'
-                          ? 'bg-[#2E9E52] text-white shadow-xs'
-                          : 'text-[#2B4C6F] hover:text-[#1565C0]'
-                      }`}
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Watch Film</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setMediaMode('back')}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                      mediaMode === 'back'
-                        ? 'bg-[#1565C0] text-white shadow-xs'
-                        : 'text-[#2B4C6F] hover:text-[#1565C0]'
-                    }`}
-                  >
-                    <RotateCw className="w-3.5 h-3.5" />
-                    <span>Back Label</span>
-                  </button>
-                </div>
+                    {slides.map((s, idx) => {
+                      const active = idx === slideIdx % slides.length;
+                      return (
+                        <button
+                          key={s.type}
+                          type="button"
+                          onClick={() => setSlideIdx(idx)}
+                          aria-label={`Show ${s.label}`}
+                          className={`h-1.5 rounded-full transition-all duration-500 ${
+                            active
+                              ? 'w-7 bg-[#1565C0]'
+                              : 'w-1.5 bg-[#B9DCFA] hover:bg-[#5CA8F6]'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Right 6 Cols: Sensory Desire Copy, Taste Highlights & Purchase Row */}
@@ -514,7 +554,7 @@ export const ProductShowcase: React.FC = () => {
 
       {/* Fullscreen Studio Image Lightbox */}
       <AnimatePresence>
-        {zoomOpen && (
+        {zoomOpen && currentSlide.type !== 'video' && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -535,7 +575,9 @@ export const ProductShowcase: React.FC = () => {
               <div className="flex items-center justify-between px-1">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#1565C0] font-bold">
-                    {mediaMode === 'back' ? 'Studio Back Nutrition Label' : 'Commercial Studio View'}
+                    {currentSlide.type === 'back'
+                      ? 'Studio Back Nutrition Label'
+                      : 'Commercial Studio View'}
                   </span>
                   <h4 className="font-serif text-xl font-medium text-[#0E2A47]">{product.name}</h4>
                 </div>
@@ -550,7 +592,7 @@ export const ProductShowcase: React.FC = () => {
               </div>
               <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-white border border-[#B9DCFA]">
                 <Image
-                  src={mediaMode === 'back' ? backImg : product.primaryImage}
+                  src={currentSlide.src}
                   alt={`${product.name} zoom`}
                   fill
                   sizes="(max-width: 768px) 95vw, 640px"
