@@ -52,13 +52,15 @@ export const TestimonialsSection: React.FC = () => {
   const familyBoxDiscounted = familyBoxFull - Math.round(familyBoxFull * 0.1);
 
   const handleSingleBox = () => {
-    addBundle(PRODUCTS, 1, { label: '4-Pack Starter Taster Box' });
+    const ok = addBundle(PRODUCTS, 1, { label: '4-Pack Starter Taster Box' });
+    if (!ok) return;
     setActionAdded('single');
     setTimeout(() => setActionAdded(null), 1800);
   };
 
   const handleFamilyBox = () => {
-    addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' });
+    const ok = addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' });
+    if (!ok) return;
     applyCoupon('DASARA10');
     setActionAdded('family');
     setTimeout(() => setActionAdded(null), 1800);

@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Logo } from './Logo';
+import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { PRODUCTS } from '../../data/products';
@@ -24,6 +25,9 @@ import {
   Sparkles,
   Truck,
   Copy,
+  User,
+  LogOut,
+  Package,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -68,6 +72,7 @@ const QUICK_PAGES = [
 
 export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const router = useRouter();
+  const { user, isAuthenticated, logout } = useAuth();
   const { totalItems, setIsCartOpen, addToCart, applyCoupon, appliedCoupon } = useCart();
   const { count: wishlistCount } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,6 +80,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [productsOpen, setProductsOpen] = useState(false);
   const [policiesOpen, setPoliciesOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [quickAddedId, setQuickAddedId] = useState<string | null>(null);
@@ -83,6 +89,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const prevTotalRef = useRef(totalItems);
   const productsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const policiesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const accountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const userFirstName = user?.name.trim().split(/\s+/)[0] || 'Account';
+  const userInitial = userFirstName.charAt(0).toUpperCase();
 
   const handleApplyTopCoupon = () => {
     applyCoupon('DASARA10');
@@ -124,6 +134,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         setMobileMenuOpen(false);
         setProductsOpen(false);
         setPoliciesOpen(false);
+        setAccountOpen(false);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -168,6 +179,28 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
     }, 150);
   };
 
+  const openAccount = () => {
+    if (accountTimerRef.current) clearTimeout(accountTimerRef.current);
+    setProductsOpen(false);
+    setPoliciesOpen(false);
+    setAccountOpen(true);
+  };
+
+  const closeAccountDelayed = () => {
+    accountTimerRef.current = setTimeout(() => {
+      setAccountOpen(false);
+    }, 150);
+  };
+
+  const handleLogout = () => {
+    setAccountOpen(false);
+    setMobileMenuOpen(false);
+    logout();
+    if (router.pathname === '/account') {
+      router.push('/');
+    }
+  };
+
   const trimmed = searchQuery.trim().toLowerCase();
   const searchResults = trimmed
     ? PRODUCTS.filter(
@@ -188,7 +221,11 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
 
   const handleQuickAdd = (e: React.MouseEvent, prod: (typeof PRODUCTS)[number]) => {
     e.stopPropagation();
-    addToCart(prod, 1);
+    const ok = addToCart(prod, 1);
+    if (!ok) {
+      setSearchOpen(false);
+      return;
+    }
     setQuickAddedId(prod.id);
     setTimeout(() => setQuickAddedId((curr) => (curr === prod.id ? null : curr)), 1400);
   };
@@ -552,6 +589,95 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 )}
               </Link>
 
+              {/* Account / Sign In Pill */}
+              {isAuthenticated ? (
+                <div
+                  className="relative hidden sm:block"
+                  onMouseEnter={openAccount}
+                  onMouseLeave={closeAccountDelayed}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((v) => !v)}
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    className={`inline-flex items-center gap-2 pl-1.5 pr-3 h-9 rounded-full text-xs font-bold transition-all ${
+                      isOverDarkHero
+                        ? 'bg-white/15 hover:bg-white/25 border border-white/25 text-white'
+                        : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#0E2A47]'
+                    }`}
+                  >
+                    <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#1662C4] to-[#3894F0] text-white font-mono text-[11px] font-extrabold flex items-center justify-center">
+                      {userInitial}
+                    </span>
+                    <span className="max-w-[78px] truncate">{userFirstName}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${
+                        accountOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence>
+                    {accountOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{ duration: 0.16 }}
+                        role="menu"
+                        className="absolute right-0 top-full mt-3 w-60 rounded-2xl bg-white border border-[#CBE4FC] shadow-[0_24px_60px_rgba(14,42,71,0.18)] p-2 z-50 space-y-1"
+                      >
+                        <div className="px-3 py-2 border-b border-[#EFF6FC]">
+                          <span className="block text-xs font-extrabold text-[#0E2A47] truncate">
+                            {user?.name}
+                          </span>
+                          <span className="block text-[11px] text-[#557494] truncate">
+                            {user?.email}
+                          </span>
+                        </div>
+                        <Link
+                          href="/account"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F2F8FE] text-xs font-bold text-[#0E2A47] hover:text-[#1565C0] transition-colors"
+                        >
+                          <Package className="w-4 h-4 text-[#1565C0]" />
+                          <span>My Profile &amp; Orders</span>
+                        </Link>
+                        <Link
+                          href="/wishlist"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#F2F8FE] text-xs font-bold text-[#0E2A47] hover:text-[#1565C0] transition-colors"
+                        >
+                          <Heart className="w-4 h-4 text-[#1565C0]" />
+                          <span>Saved Wishlist ({wishlistCount})</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#FFF1F2] text-xs font-bold text-[#B42318] transition-colors"
+                        >
+                          <LogOut className="w-4 h-4" />
+                          <span>Sign Out</span>
+                        </button>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-bold transition-all ${
+                    isOverDarkHero
+                      ? 'bg-white/15 hover:bg-white/25 border border-white/25 text-white'
+                      : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#CBE4FC] text-[#1565C0]'
+                  }`}
+                >
+                  <User className="w-3.5 h-3.5 stroke-[2.2]" />
+                  <span>Sign In</span>
+                </Link>
+              )}
+
               <motion.button
                 type="button"
                 animate={bagPulse ? { scale: [1, 1.08, 1] } : { scale: 1 }}
@@ -860,7 +986,51 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   </button>
                 </div>
 
-                <nav className="py-5 space-y-1">
+                <div className="pt-4">
+                  {isAuthenticated ? (
+                    <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[#F2F8FE] border border-[#CBE4FC]">
+                      <Link
+                        href="/account"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2.5 min-w-0"
+                      >
+                        <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#1662C4] to-[#3894F0] text-white font-mono text-xs font-extrabold flex items-center justify-center flex-shrink-0">
+                          {userInitial}
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-xs font-extrabold text-[#0E2A47] truncate">
+                            {user?.name}
+                          </span>
+                          <span className="block text-[10px] text-[#1565C0] font-semibold">
+                            View Profile &amp; Orders
+                          </span>
+                        </div>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        aria-label="Sign out"
+                        className="p-2 rounded-full bg-white text-[#B42318] border border-[#F4D3D6]"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-[#F2F8FE] border border-[#CBE4FC] text-[#1565C0] text-xs font-extrabold"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        <span>Sign In / Create Account</span>
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                </div>
+
+                <nav className="py-4 space-y-1">
                   <Link
                     href="/shop"
                     onClick={() => setMobileMenuOpen(false)}

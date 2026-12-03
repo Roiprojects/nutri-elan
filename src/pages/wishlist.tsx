@@ -10,7 +10,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { Heart, ArrowRight, ChevronRight, ShoppingBag, Check } from 'lucide-react';
 
 export default function WishlistPage() {
-  const { addToCart, setIsCartOpen } = useCart();
+  const { addBundle, setIsCartOpen } = useCart();
   const { savedIds, toggleWishlist } = useWishlist();
   const [addedAll, setAddedAll] = useState(false);
 
@@ -18,7 +18,8 @@ export default function WishlistPage() {
 
   const handleAddAll = () => {
     if (savedProducts.length === 0) return;
-    savedProducts.forEach((p) => addToCart(p, 1, { silent: true }));
+    const ok = addBundle(savedProducts, 1, { label: `${savedProducts.length} Saved Favorites` });
+    if (!ok) return;
     setAddedAll(true);
     setTimeout(() => {
       setAddedAll(false);

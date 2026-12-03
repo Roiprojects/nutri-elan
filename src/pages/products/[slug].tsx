@@ -65,13 +65,13 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
   const serving = product.nutritionPerServing || product.nutrition;
 
   const handleAddToBag = () => {
-    addToCart(product, quantity);
+    if (!addToCart(product, quantity)) return;
     setAddedPulse(true);
     setTimeout(() => setAddedPulse(false), 1600);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity, { silent: true });
+    if (!addToCart(product, quantity, { silent: true })) return;
     setIsCartOpen(false);
     router.push('/checkout');
   };

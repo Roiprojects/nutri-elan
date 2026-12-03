@@ -52,7 +52,11 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
   const serving = product.nutritionPerServing || product.nutrition;
 
   const handleAdd = () => {
-    addToCart(product, qty);
+    const ok = addToCart(product, qty);
+    if (!ok) {
+      onClose();
+      return;
+    }
     setAdded(true);
     setTimeout(() => {
       onClose();

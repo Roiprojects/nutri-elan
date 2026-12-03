@@ -79,19 +79,19 @@ export default function ShopPage() {
   const familyBoxDiscounted = familyBoxTotal - Math.round(familyBoxTotal * 0.1);
 
   const handleQuickAdd = (product: (typeof PRODUCTS)[number]) => {
-    addToCart(product, 1);
+    if (!addToCart(product, 1)) return;
     setAddedId(product.id);
     setTimeout(() => setAddedId((prev) => (prev === product.id ? null : prev)), 1600);
   };
 
   const handleAddSingleBundle = () => {
-    addBundle(PRODUCTS, 1, { label: '4-Pack Taster Box (1× Each)' });
+    if (!addBundle(PRODUCTS, 1, { label: '4-Pack Taster Box (1× Each)' })) return;
     setBundleAdded('single');
     setTimeout(() => setBundleAdded(null), 1800);
   };
 
   const handleAddFamilyBundle = () => {
-    addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' });
+    if (!addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' })) return;
     applyCoupon('DASARA10');
     setBundleAdded('family');
     setTimeout(() => setBundleAdded(null), 1800);

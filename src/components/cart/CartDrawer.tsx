@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAuth } from '../../context/AuthContext';
 import { useCart, FREE_SHIPPING_THRESHOLD } from '../../context/CartContext';
 import { PRODUCTS } from '../../data/products';
 import {
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 
 export const CartDrawer: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const {
     items,
     addToCart,
@@ -151,12 +153,23 @@ export const CartDrawer: React.FC = () => {
                       <ShoppingBag className="w-6 h-6 stroke-[1.8]" />
                     </div>
                     <h3 className="font-sans text-xl font-extrabold text-[#0F223D]">
-                      Your bag is empty
+                      {isAuthenticated ? 'Your bag is empty' : 'Sign in to start your bag'}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#4A5B72] mt-1 max-w-xs mb-5">
-                      Start with our 1-click Family Taster Bundle or pick individual millet &amp;
-                      ragi packs below.
+                      {isAuthenticated
+                        ? 'Start with our 1-click Family Taster Bundle or pick individual millet & ragi packs below.'
+                        : 'Sign in or create a free family account to add Nutri Elan snacks to your bag and save them across visits.'}
                     </p>
+
+                    {!isAuthenticated && (
+                      <Link
+                        href="/login"
+                        onClick={() => setIsCartOpen(false)}
+                        className="btn-shimmer w-full mb-4 py-3 px-5 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] text-white text-xs font-extrabold text-center shadow-md"
+                      >
+                        Sign In / Create Account →
+                      </Link>
+                    )}
 
                     {/* 1-Click All 4 Packs Taster Banner */}
                     <button

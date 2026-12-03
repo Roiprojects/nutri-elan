@@ -25,12 +25,12 @@ export interface CartContextType {
     product: Product,
     quantity?: number,
     options?: { openDrawer?: boolean; silent?: boolean }
-  ) => void;
+  ) => boolean;
   addBundle: (
     products: Product[],
     qtyPerItem?: number,
     options?: { openDrawer?: boolean; label?: string }
-  ) => void;
+  ) => boolean;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;

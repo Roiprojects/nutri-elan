@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
+import { useAuth } from '../context/AuthContext';
 import { useCart, FREE_SHIPPING_THRESHOLD } from '../context/CartContext';
 import { PRODUCTS } from '../data/products';
 import {
@@ -78,6 +79,7 @@ const OCCASIONS = [
 const UPI_APPS = ['GPay', 'PhonePe', 'Paytm', 'BHIM'];
 
 export default function CheckoutPage() {
+  const { user, isAuthenticated, isAuthReady, recordOrder } = useAuth();
   const {
     items,
     subtotal,
@@ -119,6 +121,17 @@ export default function CheckoutPage() {
   });
 
   const conciergeRef = useRef<HTMLDivElement | null>(null);
+
+  // Automatically pre-fill contact fields from signed-in Nutri Elan account
+  useEffect(() => {
+    if (!user) return;
+    setShippingDetails((prev) => ({
+      ...prev,
+      fullName: prev.fullName || user.name,
+      email: prev.email || user.email,
+      phone: prev.phone || user.phone,
+    }));
+  }, [user]);
 
   const firstName = shippingDetails.fullName.trim().split(/\s+/)[0] || '';
   const isStep1Valid =
@@ -232,6 +245,23 @@ export default function CheckoutPage() {
       return;
     }
     const generatedId = `NE-${Math.floor(100000 + Math.random() * 900000)}`;
+    const summaryText = items
+      .map((it) => `${it.product.name} (×${it.quantity})`)
+      .join(', ');
+    recordOrder({
+      id: generatedId,
+      date: new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+      itemsSummary: summaryText,
+      total: grandTotal,
+      paymentMethod: paymentSummaryLabel,
+      city: shippingDetails.city,
+      occasion,
+      status: 'Confirmed · Preparing Dispatch',
+    });
     setOrderId(generatedId);
     setConfirmedTotal(grandTotal);
     setConfirmedCoupon(discountAmount > 0 && appliedCoupon ? appliedCoupon.code : null);
@@ -1051,19 +1081,37 @@ export default function CheckoutPage() {
                   {/* Empty Bag Warm Recovery */}
                   {items.length === 0 ? (
                     <div className="py-6 text-center space-y-4">
-                      <p className="text-sm text-[#4A647E]">
-                        Your snack box is empty right now. Try our 4-pack starter box in one tap!
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Box' })
-                        }
-                        className="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white text-xs font-bold shadow-sm transition-colors"
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-[#FEF4DF]" />
-                        <span>Add All 4 Packs · ₹230</span>
-                      </button>
+                      {isAuthReady && !isAuthenticated ? (
+                        <>
+                          <p className="text-sm text-[#4A647E]">
+                            Sign in to your Nutri Elan account to load your saved snack box and
+                            check out in 30 seconds.
+                          </p>
+                          <Link
+                            href="/login?next=/checkout"
+                            className="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs font-bold shadow-sm transition-colors"
+                          >
+                            <Lock className="w-3.5 h-3.5" />
+                            <span>Sign In / Create Account</span>
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm text-[#4A647E]">
+                            Your snack box is empty right now. Try our 4-pack starter box in one tap!
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Box' })
+                            }
+                            className="btn-shimmer inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white text-xs font-bold shadow-sm transition-colors"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-[#FEF4DF]" />
+                            <span>Add All 4 Packs · ₹230</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <>

@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product } from '../types/product';
 import { CartItem, CartContextType, CartToastItem, AppliedCoupon } from '../types/cart';
+import { PRODUCTS } from '../data/products';
+import { useAuth } from './AuthContext';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'nutrielan_cart_v1';
+const CART_STORAGE_PREFIX = 'nutrielan_cart_v2_';
 const COUPON_STORAGE_KEY = 'nutrielan_coupon_v1';
 
 const VALID_COUPONS: Record<string, AppliedCoupon> = {
@@ -32,56 +34,16 @@ export const FREE_SHIPPING_THRESHOLD = 499;
 export const FLAT_SHIPPING_FEE = 50;
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, isAuthenticated, isAuthReady, requireLoginForCart, consumePendingCartAction } =
+    useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [isCartHydrated, setIsCartHydrated] = useState(false);
   const [activeToast, setActiveToast] = useState<CartToastItem | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(CART_STORAGE_KEY);
-      if (stored) {
-        setItems(JSON.parse(stored));
-      }
-      const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
-      if (storedCoupon && VALID_COUPONS[storedCoupon]) {
-        setAppliedCoupon(VALID_COUPONS[storedCoupon]);
-      }
-    } catch {
-      // Ignore storage read error
-    }
-    setIsHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isHydrated) return;
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // Ignore storage write error
-    }
-  }, [items, isHydrated]);
-
-  useEffect(() => {
-    if (!isHydrated) return;
-    try {
-      if (appliedCoupon) {
-        localStorage.setItem(COUPON_STORAGE_KEY, appliedCoupon.code);
-      } else {
-        localStorage.removeItem(COUPON_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage write error
-    }
-  }, [appliedCoupon, isHydrated]);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
+  const userCartKey = user ? `${CART_STORAGE_PREFIX}${user.email.toLowerCase()}` : null;
 
   const dismissToast = () => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -96,11 +58,139 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, 3600);
   };
 
+  // Load user-scoped cart on auth ready / login, clear in-memory cart when logged out
+  useEffect(() => {
+    if (!isAuthReady) return;
+
+    if (!user || !userCartKey) {
+      setItems([]);
+      setIsCartHydrated(true);
+      try {
+        const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
+        if (storedCoupon && VALID_COUPONS[storedCoupon]) {
+          setAppliedCoupon(VALID_COUPONS[storedCoupon]);
+        }
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
+    let loadedItems: CartItem[] = [];
+    try {
+      const stored = localStorage.getItem(userCartKey);
+      if (stored) {
+        loadedItems = JSON.parse(stored);
+      }
+      const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
+      if (storedCoupon && VALID_COUPONS[storedCoupon]) {
+        setAppliedCoupon(VALID_COUPONS[storedCoupon]);
+      }
+    } catch {
+      loadedItems = [];
+    }
+
+    // Automatically fulfill any pending add-to-cart action saved right before login!
+    const pending = consumePendingCartAction();
+    if (pending) {
+      if (pending.type === 'single' && pending.productId) {
+        const prod = PRODUCTS.find((p) => p.id === pending.productId);
+        if (prod) {
+          const existingIdx = loadedItems.findIndex((i) => i.product.id === prod.id);
+          if (existingIdx >= 0) {
+            loadedItems[existingIdx] = {
+              ...loadedItems[existingIdx],
+              quantity: loadedItems[existingIdx].quantity + pending.quantity,
+            };
+          } else {
+            loadedItems = [...loadedItems, { product: prod, quantity: pending.quantity }];
+          }
+          if (!pending.silent) {
+            triggerToast(prod, pending.quantity);
+          }
+        }
+      } else if (pending.type === 'bundle' && pending.productIds && pending.productIds.length > 0) {
+        const bundleProds = pending.productIds
+          .map((id) => PRODUCTS.find((p) => p.id === id))
+          .filter((p): p is Product => Boolean(p));
+        for (const prod of bundleProds) {
+          const idx = loadedItems.findIndex((i) => i.product.id === prod.id);
+          if (idx >= 0) {
+            loadedItems[idx] = {
+              ...loadedItems[idx],
+              quantity: loadedItems[idx].quantity + pending.quantity,
+            };
+          } else {
+            loadedItems = [...loadedItems, { product: prod, quantity: pending.quantity }];
+          }
+        }
+        if (bundleProds.length > 0) {
+          triggerToast(
+            bundleProds[0],
+            bundleProds.length * pending.quantity,
+            pending.label || `${bundleProds.length * pending.quantity}× Family Taster Bundle`
+          );
+        }
+      }
+      try {
+        localStorage.setItem(userCartKey, JSON.stringify(loadedItems));
+      } catch {
+        // ignore
+      }
+    }
+
+    setItems(loadedItems);
+    setIsCartHydrated(true);
+  }, [isAuthReady, user, userCartKey, consumePendingCartAction]);
+
+  // Persist user's cart whenever it updates
+  useEffect(() => {
+    if (!isCartHydrated || !userCartKey) return;
+    try {
+      localStorage.setItem(userCartKey, JSON.stringify(items));
+    } catch {
+      // Ignore storage write error
+    }
+  }, [items, isCartHydrated, userCartKey]);
+
+  useEffect(() => {
+    if (!isCartHydrated) return;
+    try {
+      if (appliedCoupon) {
+        localStorage.setItem(COUPON_STORAGE_KEY, appliedCoupon.code);
+      } else {
+        localStorage.removeItem(COUPON_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage write error
+    }
+  }, [appliedCoupon, isCartHydrated]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const addToCart = (
     product: Product,
     quantity = 1,
     options?: { openDrawer?: boolean; silent?: boolean }
-  ) => {
+  ): boolean => {
+    if (!isAuthenticated) {
+      setIsCartOpen(false);
+      requireLoginForCart({
+        type: 'single',
+        productId: product.id,
+        quantity,
+        label: product.name,
+        image: product.primaryImage,
+        openDrawer: options?.openDrawer,
+        silent: options?.silent,
+      });
+      return false;
+    }
+
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -116,20 +206,34 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (options?.openDrawer) {
       dismissToast();
       setIsCartOpen(true);
-      return;
+      return true;
     }
 
     if (!options?.silent) {
       triggerToast(product, quantity);
     }
+    return true;
   };
 
   const addBundle = (
     products: Product[],
     qtyPerItem = 1,
     options?: { openDrawer?: boolean; label?: string }
-  ) => {
-    if (products.length === 0) return;
+  ): boolean => {
+    if (products.length === 0) return false;
+
+    if (!isAuthenticated) {
+      setIsCartOpen(false);
+      requireLoginForCart({
+        type: 'bundle',
+        productIds: products.map((p) => p.id),
+        quantity: qtyPerItem,
+        label: options?.label || `${products.length * qtyPerItem}× Family Taster Bundle`,
+        image: products[0]?.primaryImage,
+        openDrawer: options?.openDrawer,
+      });
+      return false;
+    }
 
     setItems((prev) => {
       const next = [...prev];
@@ -147,7 +251,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (options?.openDrawer) {
       dismissToast();
       setIsCartOpen(true);
-      return;
+      return true;
     }
 
     triggerToast(
@@ -155,6 +259,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       products.length * qtyPerItem,
       options?.label || `${products.length * qtyPerItem}× Family Taster Bundle`
     );
+    return true;
   };
 
   const removeFromCart = (productId: string) => {

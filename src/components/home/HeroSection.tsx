@@ -53,7 +53,8 @@ export const HeroSection: React.FC = () => {
   }, [isDesktop, filmEnded]);
 
   const handleTryAllFour = () => {
-    addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Box' });
+    const ok = addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Box' });
+    if (!ok) return;
     setBundleAdded(true);
     setTimeout(() => setBundleAdded(false), 1800);
   };
