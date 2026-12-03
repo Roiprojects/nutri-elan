@@ -73,6 +73,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [productsOpen, setProductsOpen] = useState(false);
   const [policiesOpen, setPoliciesOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -80,6 +81,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const [couponCopied, setCouponCopied] = useState(false);
   const [bagPulse, setBagPulse] = useState(false);
   const prevTotalRef = useRef(totalItems);
+  const productsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const policiesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleApplyTopCoupon = () => {
@@ -120,6 +122,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
       if (e.key === 'Escape') {
         setSearchOpen(false);
         setMobileMenuOpen(false);
+        setProductsOpen(false);
         setPoliciesOpen(false);
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -131,24 +134,38 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
-  const navLinks = [
-    { label: 'Products', href: '/shop' },
+  const secondaryNavLinks = [
     { label: 'Ingredients', href: '/ingredients' },
     { label: 'About Us', href: '/story' },
     { label: 'Contact', href: '/contact' },
   ];
 
+  const isProductsActive =
+    router.pathname === '/shop' || router.pathname.startsWith('/products');
   const isPolicyActive = ['/terms', '/privacy', '/shipping', '/faqs'].includes(router.pathname);
+
+  const openProducts = () => {
+    if (productsTimerRef.current) clearTimeout(productsTimerRef.current);
+    setPoliciesOpen(false);
+    setProductsOpen(true);
+  };
+
+  const closeProductsDelayed = () => {
+    productsTimerRef.current = setTimeout(() => {
+      setProductsOpen(false);
+    }, 150);
+  };
 
   const openPolicies = () => {
     if (policiesTimerRef.current) clearTimeout(policiesTimerRef.current);
+    setProductsOpen(false);
     setPoliciesOpen(true);
   };
 
   const closePoliciesDelayed = () => {
     policiesTimerRef.current = setTimeout(() => {
       setPoliciesOpen(false);
-    }, 140);
+    }, 150);
   };
 
   const trimmed = searchQuery.trim().toLowerCase();
@@ -180,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#0C458F] text-white text-xs font-semibold rounded-full shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-[#1565C0] text-white text-xs font-semibold rounded-full shadow-lg"
       >
         Skip to main content
       </a>
@@ -255,212 +272,326 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         </div>
       </div>
 
-      {/* Architectural White Frosted Header — Flush Below Top Ribbon, Floating White Glass Capsule on Scroll */}
+      {/* Elevated Frosted Flagship Navigation Bar — Aligned to Grid at Top, Floating Glass Capsule on Scroll */}
       <header
         className={`fixed inset-x-0 z-40 transition-all duration-500 ease-out ${
           isScrolled ? 'top-2.5 sm:top-3.5 px-3 sm:px-6' : 'top-9 px-0'
         }`}
       >
         <div
-          className={`mx-auto flex items-center justify-between gap-4 transition-all duration-500 ease-out relative overflow-visible ${
+          className={`transition-all duration-500 ease-out relative overflow-visible ${
             isScrolled
-              ? 'max-w-6xl rounded-full bg-white/95 backdrop-blur-2xl border border-[#DCEEFB] shadow-[0_14px_40px_-14px_rgba(14,42,71,0.14)] px-5 sm:px-7 py-2.5'
+              ? 'max-w-6xl mx-auto rounded-full bg-white/95 backdrop-blur-2xl border border-[#C6E2FC] shadow-[0_18px_46px_-16px_rgba(14,42,71,0.18)] px-4 sm:px-6 py-2.5'
               : isOverDarkHero
-              ? 'max-w-7xl px-4 sm:px-6 lg:px-8 py-4 bg-transparent'
-              : 'max-w-full bg-white/95 backdrop-blur-xl border-b border-[#E3F1FD] px-4 sm:px-6 lg:px-10 py-3.5'
+              ? 'w-full bg-transparent'
+              : 'w-full bg-white/95 backdrop-blur-2xl border-b border-[#D8ECFD] shadow-[0_10px_30px_-20px_rgba(21,101,192,0.22)]'
           }`}
         >
-          {/* Left: Authentic Nutri Elan Wordmark */}
-          <Link
-            href="/"
-            aria-label="Nutri Elan Home"
-            className="inline-flex items-center focus:outline-none"
+          <div
+            className={`mx-auto flex items-center justify-between gap-4 ${
+              isScrolled ? 'w-full' : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-3'
+            }`}
           >
-            <Logo variant={isOverDarkHero ? 'light' : 'auto'} size="sm" />
-          </Link>
+            {/* Left: Brand Wordmark + Subtle Editorial Craft Signature */}
+            <div className="flex items-center gap-3.5 flex-shrink-0">
+              <Link
+                href="/"
+                aria-label="Nutri Elan Home"
+                className="inline-flex items-center focus:outline-none"
+              >
+                <Logo
+                  variant={isOverDarkHero ? 'light' : 'auto'}
+                  size={isScrolled ? 'sm' : 'md'}
+                />
+              </Link>
+              {!isScrolled && (
+                <div className="hidden xl:flex items-center gap-2.5 pl-3.5 border-l border-[#D6E8FA]">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-[#2E9E52]"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#557494]">
+                    0% Maida · Bengaluru
+                  </span>
+                </div>
+              )}
+            </div>
 
-          {/* Center: Clean Minimal Navigation (Desktop) */}
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-8">
-            {navLinks.map((link) => {
-              const isActive = router.pathname === link.href;
-              return (
+            {/* Center: Sculpted Ice-Blue Frosted Pill Nav Dock (Desktop) */}
+            <nav
+              aria-label="Primary Navigation"
+              className={`hidden lg:flex items-center gap-1 p-1 rounded-full transition-colors ${
+                isOverDarkHero
+                  ? 'bg-white/10 backdrop-blur-md border border-white/20'
+                  : 'bg-[#F2F8FE] border border-[#DCEEFB] shadow-[inset_0_1px_2px_rgba(21,101,192,0.04)]'
+              }`}
+            >
+              {/* Products Link + Interactive 4-Pack Mini Showcase Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={openProducts}
+                onMouseLeave={closeProductsDelayed}
+              >
                 <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`relative text-[13px] font-semibold tracking-wide transition-colors py-1 ${
+                  href="/shop"
+                  onClick={() => setProductsOpen(false)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] transition-all ${
                     isOverDarkHero
-                      ? isActive
-                        ? 'text-[#FEF4DF]'
-                        : 'text-white/90 hover:text-white'
-                      : isActive
-                      ? 'text-[#0C458F]'
-                      : 'text-[#0F223D]/80 hover:text-[#0C458F]'
+                      ? isProductsActive || productsOpen
+                        ? 'bg-white text-[#1565C0] font-bold shadow-xs'
+                        : 'text-white/95 hover:bg-white/15 font-semibold'
+                      : isProductsActive || productsOpen
+                      ? 'bg-white text-[#1565C0] font-bold shadow-[0_2px_10px_-2px_rgba(21,101,192,0.22)] ring-1 ring-[#CBE4FC]/80'
+                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-white/80 font-semibold'
                   }`}
                 >
-                  <span>{link.label}</span>
-                  {isActive && (
-                    <span
-                      className={`absolute bottom-0 inset-x-0 h-[2px] rounded-full ${
-                        isOverDarkHero ? 'bg-[#FEF4DF]' : 'bg-[#0C458F]'
-                      }`}
-                    />
-                  )}
+                  <span>Products</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 opacity-75 transition-transform duration-200 ${
+                      productsOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </Link>
-              );
-            })}
 
-            {/* Clean Policies Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={openPolicies}
-              onMouseLeave={closePoliciesDelayed}
-            >
-              <button
-                type="button"
-                onClick={() => setPoliciesOpen((v) => !v)}
-                aria-expanded={policiesOpen}
-                aria-haspopup="menu"
-                className={`inline-flex items-center gap-1 text-[13px] font-semibold tracking-wide transition-colors py-1 ${
-                  isOverDarkHero
-                    ? isPolicyActive || policiesOpen
-                      ? 'text-[#FEF4DF]'
-                      : 'text-white/90 hover:text-white'
-                    : isPolicyActive || policiesOpen
-                    ? 'text-[#0C458F]'
-                    : 'text-[#0F223D]/80 hover:text-[#0C458F]'
-                }`}
-              >
-                <span>Policies</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    policiesOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+                <AnimatePresence>
+                  {productsOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                      transition={{ duration: 0.16 }}
+                      role="menu"
+                      className="absolute left-0 top-full mt-3 w-[440px] rounded-3xl bg-white border border-[#CBE4FC] shadow-[0_26px_64px_-18px_rgba(14,42,71,0.22)] p-3 z-50"
+                    >
+                      <div className="flex items-center justify-between px-2.5 pt-1 pb-2.5 border-b border-[#EBF4FC]">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#1565C0]">
+                          All 4 Signature Snacks
+                        </span>
+                        <span className="text-[10px] font-mono font-semibold text-[#557494]">
+                          Zero Maida · FSSAI Certified
+                        </span>
+                      </div>
 
-              <AnimatePresence>
-                {policiesOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                    transition={{ duration: 0.16 }}
-                    role="menu"
-                    className="absolute right-0 top-full mt-3 w-72 rounded-2xl bg-white border border-[#0C458F]/15 shadow-[0_24px_60px_rgba(12,69,143,0.18)] p-2 space-y-0.5 z-50"
+                      <div className="grid grid-cols-2 gap-2 py-2.5">
+                        {PRODUCTS.map((prod) => (
+                          <Link
+                            key={prod.id}
+                            href={`/products/${prod.slug}`}
+                            onClick={() => setProductsOpen(false)}
+                            className="flex items-center gap-3 p-2 rounded-2xl hover:bg-[#F2F8FE] transition-colors group"
+                          >
+                            <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#F6FAFE] border border-[#E3F1FD] flex-shrink-0">
+                              <Image
+                                src={prod.primaryImage}
+                                alt={prod.name}
+                                fill
+                                sizes="48px"
+                                className="object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <span className="block text-xs font-extrabold text-[#0E2A47] group-hover:text-[#1565C0] truncate leading-tight">
+                                {prod.name}
+                              </span>
+                              <span className="block text-[11px] font-mono font-bold text-[#1565C0] mt-0.5">
+                                ₹{prod.mrp}{' '}
+                                <span className="font-normal text-[#607B96]">· {prod.netQty}</span>
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+
+                      <Link
+                        href="/shop"
+                        onClick={() => setProductsOpen(false)}
+                        className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#F2F8FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-xs font-bold transition-colors group"
+                      >
+                        <span>Explore Full Shop &amp; 4-Pack Bundles</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {secondaryNavLinks.map((link) => {
+                const isActive = router.pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`px-4 py-1.5 rounded-full text-[13px] transition-all ${
+                      isOverDarkHero
+                        ? isActive
+                          ? 'bg-white text-[#1565C0] font-bold shadow-xs'
+                          : 'text-white/95 hover:bg-white/15 font-semibold'
+                        : isActive
+                        ? 'bg-white text-[#1565C0] font-bold shadow-[0_2px_10px_-2px_rgba(21,101,192,0.22)] ring-1 ring-[#CBE4FC]/80'
+                        : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-white/80 font-semibold'
+                    }`}
                   >
-                    {POLICY_LINKS.map((item) => {
-                      const Icon = item.icon;
-                      const active = router.pathname === item.href;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setPoliciesOpen(false)}
-                          className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group ${
-                            active
-                              ? 'bg-[#E3F1FC] text-[#0C458F]'
-                              : 'hover:bg-[#F5F9FD] text-[#0F223D]'
-                          }`}
-                        >
-                          <span
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                    {link.label}
+                  </Link>
+                );
+              })}
+
+              {/* Clean Policies Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={openPolicies}
+                onMouseLeave={closePoliciesDelayed}
+              >
+                <button
+                  type="button"
+                  onClick={() => setPoliciesOpen((v) => !v)}
+                  aria-expanded={policiesOpen}
+                  aria-haspopup="menu"
+                  className={`inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[13px] transition-all ${
+                    isOverDarkHero
+                      ? isPolicyActive || policiesOpen
+                        ? 'bg-white text-[#1565C0] font-bold shadow-xs'
+                        : 'text-white/95 hover:bg-white/15 font-semibold'
+                      : isPolicyActive || policiesOpen
+                      ? 'bg-white text-[#1565C0] font-bold shadow-[0_2px_10px_-2px_rgba(21,101,192,0.22)] ring-1 ring-[#CBE4FC]/80'
+                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-white/80 font-semibold'
+                  }`}
+                >
+                  <span>Policies</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 opacity-75 transition-transform duration-200 ${
+                      policiesOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {policiesOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                      transition={{ duration: 0.16 }}
+                      role="menu"
+                      className="absolute right-0 top-full mt-3 w-72 rounded-2xl bg-white border border-[#CBE4FC] shadow-[0_24px_60px_rgba(14,42,71,0.18)] p-2 space-y-0.5 z-50"
+                    >
+                      {POLICY_LINKS.map((item) => {
+                        const Icon = item.icon;
+                        const active = router.pathname === item.href;
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setPoliciesOpen(false)}
+                            className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group ${
                               active
-                                ? 'bg-[#0C458F] text-white'
-                                : 'bg-[#EEF6FC] text-[#0C458F] group-hover:bg-[#0C458F] group-hover:text-white'
+                                ? 'bg-[#E3F1FC] text-[#1565C0]'
+                                : 'hover:bg-[#F5F9FD] text-[#0E2A47]'
                             }`}
                           >
-                            <Icon className="w-4 h-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block text-xs font-bold leading-tight">
-                              {item.label}
+                            <span
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                                active
+                                  ? 'bg-[#1565C0] text-white'
+                                  : 'bg-[#EEF6FC] text-[#1565C0] group-hover:bg-[#1565C0] group-hover:text-white'
+                              }`}
+                            >
+                              <Icon className="w-4 h-4" />
                             </span>
-                            <span className="block text-[11px] text-[#4A5B72] mt-0.5 leading-snug">
-                              {item.desc}
+                            <span className="min-w-0">
+                              <span className="block text-xs font-bold leading-tight">
+                                {item.label}
+                              </span>
+                              <span className="block text-[11px] text-[#4A647E] mt-0.5 leading-snug">
+                                {item.desc}
+                              </span>
                             </span>
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </nav>
+                          </Link>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </nav>
 
-          {/* Right: Quiet Search + Wishlist Heart + Crisp Bag Pill */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search products and ingredients (Ctrl+K)"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-                isOverDarkHero
-                  ? 'text-white hover:bg-white/15'
-                  : 'text-[#0F223D] hover:bg-[#EEF6FC] hover:text-[#0C458F]'
-              }`}
-            >
-              <Search className="w-4 h-4 stroke-[2]" />
-            </button>
-
-            <Link
-              href="/wishlist"
-              aria-label={`Open wishlist, ${wishlistCount} saved items`}
-              className={`relative hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-colors ${
-                isOverDarkHero
-                  ? 'text-white hover:bg-white/15'
-                  : 'text-[#0F223D] hover:bg-[#EEF6FC] hover:text-[#0C458F]'
-              }`}
-            >
-              <Heart
-                className={`w-4 h-4 stroke-[2] ${
-                  wishlistCount > 0 ? 'fill-[#E5484D] text-[#E5484D]' : ''
-                }`}
-              />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#E5484D] text-white font-mono text-[10px] font-bold flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-
-            <motion.button
-              type="button"
-              animate={bagPulse ? { scale: [1, 1.1, 1] } : { scale: 1 }}
-              transition={{ duration: 0.35 }}
-              onClick={() => setIsCartOpen(true)}
-              aria-label={`Open shopping bag, ${totalItems} items`}
-              className={`inline-flex items-center gap-2 pl-4 pr-2.5 py-2 rounded-full text-xs font-bold transition-colors shadow-xs ${
-                isOverDarkHero
-                  ? 'bg-white text-[#1565C0] hover:bg-[#DCEEFB]'
-                  : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
-              }`}
-            >
-              <ShoppingBag className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span className="hidden sm:inline">Bag</span>
-              <span
-                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full font-mono text-[11px] font-bold ${
+            {/* Right: Tactile Ice-Blue Utility Group + Gradient Sky-Cerulean Bag Pill */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search products and ingredients (Ctrl+K)"
+                className={`inline-flex items-center justify-center gap-2 h-9 rounded-full transition-all ${
                   isOverDarkHero
-                    ? 'bg-[#0C458F] text-white'
-                    : 'bg-white text-[#0C458F]'
+                    ? 'w-9 xl:w-auto xl:px-3.5 text-white bg-white/10 hover:bg-white/20 border border-white/20'
+                    : 'w-9 xl:w-auto xl:px-3.5 bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#2B4C6F] hover:text-[#1565C0]'
                 }`}
               >
-                {totalItems}
-              </span>
-            </motion.button>
+                <Search className="w-4 h-4 stroke-[2.1] flex-shrink-0" />
+                <span className="hidden xl:inline text-xs font-semibold">Search</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open menu"
-              className={`lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-                isOverDarkHero
-                  ? 'text-white hover:bg-white/15'
-                  : 'text-[#0F223D] hover:bg-[#EEF6FC]'
-              }`}
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+              <Link
+                href="/wishlist"
+                aria-label={`Open wishlist, ${wishlistCount} saved items`}
+                className={`relative hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-all ${
+                  isOverDarkHero
+                    ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
+                    : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#2B4C6F] hover:text-[#1565C0]'
+                }`}
+              >
+                <Heart
+                  className={`w-4 h-4 stroke-[2.1] ${
+                    wishlistCount > 0 ? 'fill-[#E5484D] text-[#E5484D]' : ''
+                  }`}
+                />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#E5484D] text-white font-mono text-[10px] font-bold flex items-center justify-center shadow-xs">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              <motion.button
+                type="button"
+                animate={bagPulse ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+                transition={{ duration: 0.35 }}
+                onClick={() => setIsCartOpen(true)}
+                aria-label={`Open shopping bag, ${totalItems} items`}
+                className={`inline-flex items-center gap-2 pl-4 pr-2 h-9 rounded-full text-xs font-bold transition-all ${
+                  isOverDarkHero
+                    ? 'bg-white text-[#1565C0] hover:bg-[#DCEEFB] shadow-sm'
+                    : 'bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white shadow-[0_8px_22px_-6px_rgba(21,101,192,0.5)]'
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5 stroke-[2.2]" />
+                <span className="hidden sm:inline">Bag</span>
+                <span
+                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full font-mono text-[11px] font-extrabold transition-colors ${
+                    isOverDarkHero
+                      ? 'bg-[#1565C0] text-white'
+                      : totalItems > 0
+                      ? 'bg-[#FEF4DF] text-[#0E2A47]'
+                      : 'bg-white text-[#1565C0]'
+                  }`}
+                >
+                  {totalItems}
+                </span>
+              </motion.button>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open menu"
+                className={`lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
+                  isOverDarkHero
+                    ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
+                    : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#0E2A47]'
+                }`}
+              >
+                <Menu className="w-4 h-4 stroke-[2.2]" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -493,25 +624,25 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ duration: 0.18 }}
-              className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#0C458F]/15 p-5 sm:p-6 space-y-5"
+              className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-[#CBE4FC] p-5 sm:p-6 space-y-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between pb-4 border-b border-[#0C458F]/10">
+              <div className="flex items-center justify-between pb-4 border-b border-[#EBF4FC]">
                 <div className="flex items-center gap-3 flex-1">
-                  <Search className="w-4 h-4 text-[#0C458F]" />
+                  <Search className="w-4 h-4 text-[#1565C0]" />
                   <input
                     type="text"
                     autoFocus
                     placeholder="Search ragi bhel, millet bar, dates, refund policy..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-transparent text-sm font-medium text-[#0F223D] placeholder:text-[#6D7D92] focus:outline-none"
+                    className="w-full bg-transparent text-sm font-medium text-[#0E2A47] placeholder:text-[#6D7D92] focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => setSearchOpen(false)}
-                  className="p-1.5 rounded-full text-[#4A5B72] hover:bg-[#EEF6FC] hover:text-[#0C458F] transition-colors"
+                  className="p-1.5 rounded-full text-[#4A647E] hover:bg-[#EEF6FC] hover:text-[#1565C0] transition-colors"
                   aria-label="Close search"
                 >
                   <X className="w-4 h-4" />
@@ -522,7 +653,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 {trimmed === '' ? (
                   <>
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A5B72] block mb-3">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A647E] block mb-3">
                         All 4 Signature Packs
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -543,7 +674,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                                   setSearchOpen(false);
                                 }
                               }}
-                              className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#F5F9FD] hover:bg-[#E3F1FC] border border-[#0C458F]/10 text-left transition-colors group cursor-pointer"
+                              className="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#F5F9FD] hover:bg-[#E3F1FC] border border-[#DCEEFB] text-left transition-colors group cursor-pointer"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white flex-shrink-0 shadow-xs">
@@ -556,10 +687,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                                   />
                                 </div>
                                 <div className="min-w-0">
-                                  <span className="font-sans text-sm font-bold text-[#0F223D] block truncate group-hover:text-[#0C458F]">
+                                  <span className="font-sans text-sm font-bold text-[#0E2A47] block truncate group-hover:text-[#1565C0]">
                                     {p.name}
                                   </span>
-                                  <span className="text-[11px] font-mono text-[#4A5B72]">
+                                  <span className="text-[11px] font-mono text-[#4A647E]">
                                     ₹{p.mrp} · {p.netQty}
                                   </span>
                                 </div>
@@ -571,7 +702,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                                 className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
                                   isAdded
                                     ? 'bg-[#2E9E52] text-white'
-                                    : 'bg-[#0C458F] text-white hover:bg-[#083269]'
+                                    : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
                                 }`}
                               >
                                 {isAdded ? (
@@ -587,7 +718,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                     </div>
 
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A5B72] block mb-2.5">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A647E] block mb-2.5">
                         Quick Links
                       </span>
                       <div className="flex flex-wrap gap-2">
@@ -599,7 +730,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                               router.push(pg.href);
                               setSearchOpen(false);
                             }}
-                            className="px-3.5 py-1.5 rounded-full bg-white border border-[#0C458F]/15 hover:border-[#0C458F] hover:text-[#0C458F] text-xs font-semibold text-[#0F223D] transition-colors"
+                            className="px-3.5 py-1.5 rounded-full bg-white border border-[#CBE4FC] hover:border-[#1565C0] hover:text-[#1565C0] text-xs font-semibold text-[#0E2A47] transition-colors"
                           >
                             {pg.label}
                           </button>
@@ -639,10 +770,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                               />
                             </div>
                             <div className="min-w-0">
-                              <h4 className="font-sans text-sm font-bold text-[#0F223D] truncate">
+                              <h4 className="font-sans text-sm font-bold text-[#0E2A47] truncate">
                                 {prod.name}
                               </h4>
-                              <span className="text-[11px] text-[#4A5B72] font-mono">
+                              <span className="text-[11px] text-[#4A647E] font-mono">
                                 ₹{prod.mrp} · {prod.netQty}
                               </span>
                             </div>
@@ -654,12 +785,12 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                               className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
                                 isAdded
                                   ? 'bg-[#2E9E52] text-white'
-                                  : 'bg-[#0C458F] text-white hover:bg-[#083269]'
+                                  : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
                               }`}
                             >
                               {isAdded ? 'Added' : '+ Add'}
                             </button>
-                            <ArrowRight className="w-4 h-4 text-[#0C458F]" />
+                            <ArrowRight className="w-4 h-4 text-[#1565C0]" />
                           </div>
                         </div>
                       );
@@ -675,15 +806,15 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                         }}
                         className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-[#F2F8FD] text-left transition-colors"
                       >
-                        <span className="text-xs font-bold text-[#0F223D]">{pg.label}</span>
-                        <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#E3F1FC] text-[#0C458F] font-bold">
+                        <span className="text-xs font-bold text-[#0E2A47]">{pg.label}</span>
+                        <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#E3F1FC] text-[#1565C0] font-bold">
                           {pg.tag}
                         </span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="py-8 text-center text-xs text-[#4A5B72]">
+                  <div className="py-8 text-center text-xs text-[#4A647E]">
                     No matches found for &ldquo;{searchQuery}&rdquo;.
                   </div>
                 )}
@@ -711,18 +842,18 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="w-full max-w-xs h-full bg-white rounded-3xl border border-[#0C458F]/15 p-6 flex flex-col justify-between shadow-2xl overflow-y-auto"
+              className="w-full max-w-xs h-full bg-white rounded-3xl border border-[#CBE4FC] p-6 flex flex-col justify-between shadow-2xl overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div>
-                <div className="flex items-center justify-between pb-5 border-b border-[#0C458F]/10">
+                <div className="flex items-center justify-between pb-5 border-b border-[#EBF4FC]">
                   <Link href="/" onClick={() => setMobileMenuOpen(false)}>
                     <Logo variant="auto" size="sm" />
                   </Link>
                   <button
                     type="button"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-9 h-9 rounded-full bg-[#EEF6FC] text-[#0C458F] flex items-center justify-center"
+                    className="w-9 h-9 rounded-full bg-[#EEF6FC] text-[#1565C0] flex items-center justify-center"
                     aria-label="Close menu"
                   >
                     <X className="w-4 h-4" />
@@ -730,7 +861,20 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 </div>
 
                 <nav className="py-5 space-y-1">
-                  {navLinks.map((link) => {
+                  <Link
+                    href="/shop"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
+                      isProductsActive
+                        ? 'bg-[#1565C0] text-white'
+                        : 'text-[#0E2A47] hover:bg-[#EEF6FC]'
+                    }`}
+                  >
+                    <span>Products</span>
+                    <ArrowRight className="w-4 h-4 opacity-60" />
+                  </Link>
+
+                  {secondaryNavLinks.map((link) => {
                     const isActive = router.pathname === link.href;
                     return (
                       <Link
@@ -739,18 +883,18 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
                           isActive
-                            ? 'bg-[#0C458F] text-white'
-                            : 'text-[#0F223D] hover:bg-[#EEF6FC]'
+                            ? 'bg-[#1565C0] text-white'
+                            : 'text-[#0E2A47] hover:bg-[#EEF6FC]'
                         }`}
                       >
                         <span>{link.label}</span>
-                        <ArrowRight className="w-4 h-4 opacity-50" />
+                        <ArrowRight className="w-4 h-4 opacity-60" />
                       </Link>
                     );
                   })}
 
-                  <div className="pt-4 mt-3 border-t border-[#0C458F]/10">
-                    <span className="px-4 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A5B72] block mb-2">
+                  <div className="pt-4 mt-3 border-t border-[#EBF4FC]">
+                    <span className="px-4 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A647E] block mb-2">
                       Policies &amp; Help
                     </span>
                     {POLICY_LINKS.map((item) => (
@@ -758,7 +902,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-between px-4 py-2 rounded-xl text-xs font-semibold text-[#4A5B72] hover:bg-[#F2F8FD] hover:text-[#0C458F]"
+                        className="flex items-center justify-between px-4 py-2 rounded-xl text-xs font-semibold text-[#4A647E] hover:bg-[#F2F8FD] hover:text-[#1565C0]"
                       >
                         <span>{item.label}</span>
                         <ArrowRight className="w-3.5 h-3.5 opacity-50" />
@@ -774,7 +918,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   setMobileMenuOpen(false);
                   setIsCartOpen(true);
                 }}
-                className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#0C458F] text-white text-xs font-bold rounded-full shadow-md"
+                className="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-[#1662C4] to-[#2B82E5] text-white text-xs font-bold rounded-full shadow-md"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Open Bag ({totalItems})</span>
