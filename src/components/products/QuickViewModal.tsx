@@ -146,7 +146,10 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({ product, onClose
                     loop
                     muted
                     playsInline
-                    className={`w-full h-full object-cover rounded-2xl ${product.videoFocusClass || 'object-center'}`}
+                    disablePictureInPicture
+                    disableRemotePlayback
+                    controlsList="nodownload noplaybackrate nopictureinpicture"
+                    className={`w-full h-full object-cover rounded-2xl pointer-events-none ${product.videoFocusClass || 'object-center'}`}
                   />
                 ) : (
                   <Image

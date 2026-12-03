@@ -302,6 +302,9 @@ export default function StoryPage() {
                       muted
                       loop
                       playsInline
+                      disablePictureInPicture
+                      disableRemotePlayback
+                      controlsList="nodownload noplaybackrate nopictureinpicture"
                       preload="metadata"
                       onClick={toggleVideo}
                       onPlay={() => setIsPlaying(true)}

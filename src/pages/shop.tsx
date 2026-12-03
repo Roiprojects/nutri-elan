@@ -527,6 +527,9 @@ export default function ShopPage() {
                   autoPlay
                   controls
                   playsInline
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  controlsList="nodownload nopictureinpicture"
                   className="w-full h-full object-cover"
                 />
               </div>

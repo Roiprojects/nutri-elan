@@ -54,6 +54,9 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               loop
               playsInline
               controls
+              disablePictureInPicture
+              disableRemotePlayback
+              controlsList="nodownload nopictureinpicture"
               className={`w-full h-full object-cover ${product?.videoFocusClass || 'object-center'}`}
             />
 
@@ -135,10 +138,9 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   setSelectedIndex(idx);
                 }}
                 aria-label={`Select ${idx === 0 ? 'front' : 'back'} view`}
-                className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#F4F9FE] transition-all ${
-                  isActive
-                    ? 'border-[#0C458F] ring-2 ring-[#0C458F]/20 shadow-md'
-                    : 'border-[#0C458F]/15 hover:border-[#0C458F]/45 opacity-80 hover:opacity-100'
+                className={`relative flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 bg-[#F4F9FE] transition-all ${isActive
+                  ? 'border-[#0C458F] ring-2 ring-[#0C458F]/20 shadow-md'
+                  : 'border-[#0C458F]/15 hover:border-[#0C458F]/45 opacity-80 hover:opacity-100'
                   }`}
               >
                 <div className="relative w-full h-full">

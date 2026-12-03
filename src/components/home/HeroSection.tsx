@@ -90,10 +90,13 @@ export const HeroSection: React.FC = () => {
                 autoPlay
                 muted
                 playsInline
+                disablePictureInPicture
+                disableRemotePlayback
+                controlsList="nodownload noplaybackrate nopictureinpicture"
                 preload="auto"
                 onEnded={() => setFilmEnded(true)}
                 onError={() => setFilmEnded(true)}
-                className="w-full h-full object-cover object-right"
+                className="w-full h-full object-cover object-right pointer-events-none"
               />
             </div>
           )}
@@ -216,10 +219,13 @@ export const HeroSection: React.FC = () => {
                 autoPlay
                 muted
                 playsInline
+                disablePictureInPicture
+                disableRemotePlayback
+                controlsList="nodownload noplaybackrate nopictureinpicture"
                 preload="auto"
                 onEnded={() => setFilmEnded(true)}
                 onError={() => setFilmEnded(true)}
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center pointer-events-none"
               />
             </div>
           )}

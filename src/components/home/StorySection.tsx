@@ -123,7 +123,10 @@ export const StorySection: React.FC = () => {
                   loop
                   muted
                   playsInline
-                  className="w-full h-full object-cover"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  controlsList="nodownload noplaybackrate nopictureinpicture"
+                  className="w-full h-full object-cover pointer-events-none"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0E2A47]/80 via-[#0E2A47]/15 to-transparent pointer-events-none" />
 

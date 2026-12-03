@@ -7,6 +7,12 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { PRODUCTS } from '../data/products';
 import {
+  validateFullName,
+  validateEmail,
+  validateIndianPhone,
+  validateMessage,
+} from '../utils/validation';
+import {
   MapPin,
   Phone,
   Mail,
@@ -32,6 +38,8 @@ const INQUIRY_TOPICS = [
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -40,8 +48,27 @@ export default function ContactPage() {
     message: '',
   });
 
+  const v = {
+    name: validateFullName(formData.name),
+    email: validateEmail(formData.email),
+    phone: validateIndianPhone(formData.phone, true),
+    message: validateMessage(formData.message),
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setTouched({ name: true, email: true, phone: true, message: true });
+    if (!v.name.valid || !v.email.valid || !v.phone.valid || !v.message.valid) {
+      setFormError(
+        v.name.error ||
+          v.email.error ||
+          v.phone.error ||
+          v.message.error ||
+          'Please check the highlighted fields before sending.'
+      );
+      return;
+    }
+    setFormError(null);
     setSubmitted(true);
   };
 
@@ -427,7 +454,7 @@ export default function ContactPage() {
                       </div>
                     </div>
                   ) : (
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-5">
                       {/* Quick Topic Selector Pills */}
                       <div>
                         <span className="block text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#4A5B72] mb-2">
@@ -443,8 +470,8 @@ export default function ContactPage() {
                                 onClick={() => setFormData({ ...formData, subject: topic })}
                                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                                   active
-                                    ? 'bg-[#0C458F] text-white shadow-sm'
-                                    : 'bg-[#F2F8FD] text-[#0F223D] border border-[#0C458F]/15 hover:border-[#0C458F]/40 hover:text-[#0C458F]'
+                                    ? 'bg-[#1565C0] text-white shadow-sm'
+                                    : 'bg-[#F2F8FD] text-[#0E2A47] border border-[#CBE4FC] hover:border-[#1565C0] hover:text-[#1565C0]'
                                 }`}
                               >
                                 {topic}
@@ -458,19 +485,33 @@ export default function ContactPage() {
                       <div>
                         <label
                           htmlFor="contact-name"
-                          className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                          className="block text-xs font-bold text-[#0E2A47] mb-1.5"
                         >
-                          Name <span className="text-[#0C458F]">*</span>
+                          Name <span className="text-[#1565C0]">*</span>
                         </label>
                         <input
                           id="contact-name"
                           type="text"
-                          required
                           value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+                          onChange={(e) => {
+                            setFormData({ ...formData, name: e.target.value });
+                            setFormError(null);
+                          }}
                           placeholder="Your full name"
-                          className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all"
+                          className={`w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border text-sm text-[#0E2A47] placeholder:text-[#4A5B72]/60 focus:bg-white focus:ring-2 focus:outline-none transition-all ${
+                            touched.name && !v.name.valid
+                              ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                              : v.name.valid
+                              ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                              : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                          }`}
                         />
+                        {touched.name && !v.name.valid && (
+                          <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                            {v.name.error}
+                          </p>
+                        )}
                       </div>
 
                       {/* Email & Optional Phone */}
@@ -478,24 +519,38 @@ export default function ContactPage() {
                         <div>
                           <label
                             htmlFor="contact-email"
-                            className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                            className="block text-xs font-bold text-[#0E2A47] mb-1.5"
                           >
-                            Email <span className="text-[#0C458F]">*</span>
+                            Email <span className="text-[#1565C0]">*</span>
                           </label>
                           <input
                             id="contact-email"
                             type="email"
-                            required
                             value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                            onChange={(e) => {
+                              setFormData({ ...formData, email: e.target.value });
+                              setFormError(null);
+                            }}
                             placeholder="you@example.com"
-                            className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all"
+                            className={`w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border text-sm text-[#0E2A47] placeholder:text-[#4A5B72]/60 focus:bg-white focus:ring-2 focus:outline-none transition-all ${
+                              touched.email && !v.email.valid
+                                ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                : v.email.valid
+                                ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                            }`}
                           />
+                          {touched.email && !v.email.valid && (
+                            <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                              {v.email.error}
+                            </p>
+                          )}
                         </div>
                         <div>
                           <label
                             htmlFor="contact-phone"
-                            className="block text-xs font-bold text-[#0F223D] mb-1.5"
+                            className="block text-xs font-bold text-[#0E2A47] mb-1.5"
                           >
                             Phone <span className="text-[#4A5B72] font-normal">(Optional)</span>
                           </label>
@@ -503,38 +558,78 @@ export default function ContactPage() {
                             id="contact-phone"
                             type="tel"
                             value={formData.phone}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            placeholder="+91 XXXXX XXXXX"
-                            className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all"
+                            onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                            onChange={(e) => {
+                              setFormData({ ...formData, phone: e.target.value });
+                              setFormError(null);
+                            }}
+                            placeholder="+91 98765 43210"
+                            className={`w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border text-sm text-[#0E2A47] placeholder:text-[#4A5B72]/60 focus:bg-white focus:ring-2 focus:outline-none transition-all ${
+                              touched.phone && !v.phone.valid
+                                ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                : formData.phone && v.phone.valid
+                                ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                            }`}
                           />
+                          {touched.phone && !v.phone.valid && (
+                            <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                              {v.phone.error}
+                            </p>
+                          )}
                         </div>
                       </div>
 
                       {/* Message */}
                       <div>
-                        <label
-                          htmlFor="contact-message"
-                          className="block text-xs font-bold text-[#0F223D] mb-1.5"
-                        >
-                          Message <span className="text-[#0C458F]">*</span>
-                        </label>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <label
+                            htmlFor="contact-message"
+                            className="block text-xs font-bold text-[#0E2A47]"
+                          >
+                            Message <span className="text-[#1565C0]">*</span>
+                          </label>
+                          <span className="font-mono text-[10px] text-[#557494]">
+                            {formData.message.trim().length} chars (min 10)
+                          </span>
+                        </div>
                         <textarea
                           id="contact-message"
-                          required
                           rows={4}
                           value={formData.message}
-                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                          onBlur={() => setTouched((t) => ({ ...t, message: true }))}
+                          onChange={(e) => {
+                            setFormData({ ...formData, message: e.target.value });
+                            setFormError(null);
+                          }}
                           placeholder="Tell us how we can help your family today..."
-                          className="w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border border-[#0C458F]/20 text-sm text-[#0F223D] placeholder:text-[#4A5B72]/60 focus:bg-white focus:border-[#0C458F] focus:ring-2 focus:ring-[#0C458F]/20 focus:outline-none transition-all resize-y"
+                          className={`w-full px-4 py-3 rounded-xl bg-[#FAFCFF] border text-sm text-[#0E2A47] placeholder:text-[#4A5B72]/60 focus:bg-white focus:ring-2 focus:outline-none transition-all resize-y ${
+                            touched.message && !v.message.valid
+                              ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                              : v.message.valid
+                              ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                              : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                          }`}
                         />
+                        {touched.message && !v.message.valid && (
+                          <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                            {v.message.error}
+                          </p>
+                        )}
                       </div>
 
-                      {/* Royal Cobalt SEND CTA */}
+                      {formError && (
+                        <p className="text-xs font-semibold text-[#C2410C] bg-[#FFF7ED] border border-[#FED7AA] px-4 py-2.5 rounded-xl">
+                          {formError}
+                        </p>
+                      )}
+
+                      {/* Luminous Sky-Cerulean SEND CTA */}
                       <button
                         type="submit"
-                        className="w-full py-3.5 px-6 bg-[#0C458F] hover:bg-[#083269] text-white text-xs font-bold uppercase tracking-[0.2em] rounded-xl transition-all flex items-center justify-center gap-2.5 shadow-[0_14px_30px_-10px_rgba(12,69,143,0.65)] hover:-translate-y-0.5 active:translate-y-0"
+                        className="w-full py-3.5 px-6 bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs font-bold uppercase tracking-[0.2em] rounded-full transition-all flex items-center justify-center gap-2.5 shadow-[0_14px_30px_-10px_rgba(21,101,192,0.5)] hover:-translate-y-0.5 active:translate-y-0"
                       >
-                        <span>Send</span>
+                        <span>Send Message</span>
                         <Send className="w-3.5 h-3.5" />
                       </button>
                     </form>

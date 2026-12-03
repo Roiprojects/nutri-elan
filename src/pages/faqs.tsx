@@ -370,7 +370,10 @@ export default function FAQsPage() {
                           loop
                           muted
                           playsInline
-                          className="w-full h-full object-cover"
+                          disablePictureInPicture
+                          disableRemotePlayback
+                          controlsList="nodownload noplaybackrate nopictureinpicture"
+                          className="w-full h-full object-cover pointer-events-none"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0A2652]/70 via-transparent to-transparent pointer-events-none" />
                         <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#0C458F] shadow-sm">
@@ -442,7 +445,10 @@ export default function FAQsPage() {
                           loop
                           muted
                           playsInline
-                          className={`w-full h-full object-cover ${activeSavory.videoFocusClass || 'object-center'}`}
+                          disablePictureInPicture
+                          disableRemotePlayback
+                          controlsList="nodownload noplaybackrate nopictureinpicture"
+                          className={`w-full h-full object-cover pointer-events-none ${activeSavory.videoFocusClass || 'object-center'}`}
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0A2652]/75 via-transparent to-transparent pointer-events-none" />
                         <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#0C458F] shadow-sm">

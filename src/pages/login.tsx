@@ -9,6 +9,12 @@ import { Footer } from '../components/layout/Footer';
 import { Logo } from '../components/layout/Logo';
 import { useAuth } from '../context/AuthContext';
 import {
+  validateFullName,
+  validateEmail,
+  validateIndianPhone,
+  validatePassword,
+} from '../utils/validation';
+import {
   Mail,
   Lock,
   User,
@@ -40,12 +46,31 @@ export default function LoginPage() {
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [loginTouched, setLoginTouched] = useState<{ email?: boolean; password?: boolean }>({});
   const [signupForm, setSignupForm] = useState({
     name: '',
     phone: '',
     email: '',
     password: '',
   });
+  const [signupTouched, setSignupTouched] = useState<{
+    name?: boolean;
+    phone?: boolean;
+    email?: boolean;
+    password?: boolean;
+  }>({});
+
+  const loginV = {
+    email: validateEmail(loginForm.email),
+    password: validatePassword(loginForm.password, false),
+  };
+
+  const signupV = {
+    name: validateFullName(signupForm.name),
+    phone: validateIndianPhone(signupForm.phone),
+    email: validateEmail(signupForm.email),
+    password: validatePassword(signupForm.password, true),
+  };
 
   // Sync initial tab with ?mode=signup if passed
   useEffect(() => {
@@ -74,12 +99,38 @@ export default function LoginPage() {
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setLoginTouched({ email: true, password: true });
+    if (!loginV.email.valid || !loginV.password.valid) {
+      setFeedback({
+        ok: false,
+        text: loginV.email.error || loginV.password.error || 'Please check your login details.',
+      });
+      return;
+    }
     const res = login(loginForm.email, loginForm.password);
     setFeedback({ ok: res.ok, text: res.message });
   };
 
   const handleSignupSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSignupTouched({ name: true, phone: true, email: true, password: true });
+    if (
+      !signupV.name.valid ||
+      !signupV.phone.valid ||
+      !signupV.email.valid ||
+      !signupV.password.valid
+    ) {
+      setFeedback({
+        ok: false,
+        text:
+          signupV.name.error ||
+          signupV.phone.error ||
+          signupV.email.error ||
+          signupV.password.error ||
+          'Please complete all fields accurately.',
+      });
+      return;
+    }
     const res = signup(signupForm);
     setFeedback({ ok: res.ok, text: res.message });
   };
@@ -284,6 +335,7 @@ export default function LoginPage() {
               {mode === 'login' ? (
                 <motion.form
                   key="login-form"
+                  noValidate
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22 }}
@@ -308,17 +360,31 @@ export default function LoginPage() {
                           <Mail className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type="email"
-                            required
                             autoComplete="email"
                             value={loginForm.email}
+                            onBlur={() => setLoginTouched((t) => ({ ...t, email: true }))}
                             onChange={(e) => {
                               setLoginForm({ ...loginForm, email: e.target.value });
                               setFeedback(null);
                             }}
                             placeholder="priya.sharma@example.com"
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all"
+                            className={`w-full pl-11 pr-10 py-3.5 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                              loginTouched.email && !loginV.email.valid
+                                ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                : loginV.email.valid
+                                ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                            }`}
                           />
+                          {loginV.email.valid && (
+                            <Check className="w-4 h-4 text-[#2E9E52] absolute right-3.5 top-1/2 -translate-y-1/2" />
+                          )}
                         </div>
+                        {loginTouched.email && !loginV.email.valid && (
+                          <p className="text-[11px] font-semibold text-[#C2410C] mt-1 pl-1">
+                            {loginV.email.error}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -329,15 +395,19 @@ export default function LoginPage() {
                           <Lock className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type={showPassword ? 'text' : 'password'}
-                            required
                             autoComplete="current-password"
                             value={loginForm.password}
+                            onBlur={() => setLoginTouched((t) => ({ ...t, password: true }))}
                             onChange={(e) => {
                               setLoginForm({ ...loginForm, password: e.target.value });
                               setFeedback(null);
                             }}
                             placeholder="Enter your password"
-                            className="w-full pl-11 pr-11 py-3.5 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all"
+                            className={`w-full pl-11 pr-11 py-3.5 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                              loginTouched.password && !loginV.password.valid
+                                ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                            }`}
                           />
                           <button
                             type="button"
@@ -352,6 +422,11 @@ export default function LoginPage() {
                             )}
                           </button>
                         </div>
+                        {loginTouched.password && !loginV.password.valid && (
+                          <p className="text-[11px] font-semibold text-[#C2410C] mt-1 pl-1">
+                            {loginV.password.error}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -410,6 +485,7 @@ export default function LoginPage() {
               ) : (
                 <motion.form
                   key="signup-form"
+                  noValidate
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22 }}
@@ -434,17 +510,31 @@ export default function LoginPage() {
                           <User className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type="text"
-                            required
                             autoComplete="name"
                             value={signupForm.name}
+                            onBlur={() => setSignupTouched((t) => ({ ...t, name: true }))}
                             onChange={(e) => {
                               setSignupForm({ ...signupForm, name: e.target.value });
                               setFeedback(null);
                             }}
                             placeholder="Priya Sharma"
-                            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all"
+                            className={`w-full pl-11 pr-9 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                              signupTouched.name && !signupV.name.valid
+                                ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                : signupV.name.valid
+                                ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                            }`}
                           />
+                          {signupV.name.valid && (
+                            <Check className="w-4 h-4 text-[#2E9E52] absolute right-3 top-1/2 -translate-y-1/2" />
+                          )}
                         </div>
+                        {signupTouched.name && !signupV.name.valid && (
+                          <p className="text-[11px] font-semibold text-[#C2410C] mt-1 pl-1">
+                            {signupV.name.error}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -455,17 +545,31 @@ export default function LoginPage() {
                           <Phone className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type="tel"
-                            required
                             autoComplete="tel"
                             value={signupForm.phone}
+                            onBlur={() => setSignupTouched((t) => ({ ...t, phone: true }))}
                             onChange={(e) => {
                               setSignupForm({ ...signupForm, phone: e.target.value });
                               setFeedback(null);
                             }}
                             placeholder="+91 98765 43210"
-                            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all"
+                            className={`w-full pl-11 pr-9 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                              signupTouched.phone && !signupV.phone.valid
+                                ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                : signupV.phone.valid
+                                ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                            }`}
                           />
+                          {signupV.phone.valid && (
+                            <Check className="w-4 h-4 text-[#2E9E52] absolute right-3 top-1/2 -translate-y-1/2" />
+                          )}
                         </div>
+                        {signupTouched.phone && !signupV.phone.valid && (
+                          <p className="text-[11px] font-semibold text-[#C2410C] mt-1 pl-1">
+                            {signupV.phone.error}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -477,17 +581,31 @@ export default function LoginPage() {
                         <Mail className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="email"
-                          required
                           autoComplete="email"
                           value={signupForm.email}
+                          onBlur={() => setSignupTouched((t) => ({ ...t, email: true }))}
                           onChange={(e) => {
                             setSignupForm({ ...signupForm, email: e.target.value });
                             setFeedback(null);
                           }}
                           placeholder="you@example.com"
-                          className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all"
+                          className={`w-full pl-11 pr-9 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                            signupTouched.email && !signupV.email.valid
+                              ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                              : signupV.email.valid
+                              ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                              : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                          }`}
                         />
+                        {signupV.email.valid && (
+                          <Check className="w-4 h-4 text-[#2E9E52] absolute right-3.5 top-1/2 -translate-y-1/2" />
+                        )}
                       </div>
+                      {signupTouched.email && !signupV.email.valid && (
+                        <p className="text-[11px] font-semibold text-[#C2410C] mt-1 pl-1">
+                          {signupV.email.error}
+                        </p>
+                      )}
                     </div>
 
                     <div>
@@ -498,15 +616,21 @@ export default function LoginPage() {
                         <Lock className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type={showPassword ? 'text' : 'password'}
-                          required
                           autoComplete="new-password"
                           value={signupForm.password}
+                          onBlur={() => setSignupTouched((t) => ({ ...t, password: true }))}
                           onChange={(e) => {
                             setSignupForm({ ...signupForm, password: e.target.value });
                             setFeedback(null);
                           }}
-                          placeholder="At least 6 characters"
-                          className="w-full pl-11 pr-11 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all"
+                          placeholder="Min 6 chars with 1 letter & 1 number"
+                          className={`w-full pl-11 pr-11 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                            signupTouched.password && !signupV.password.valid
+                              ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                              : signupV.password.valid
+                              ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                              : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                          }`}
                         />
                         <button
                           type="button"
@@ -521,6 +645,11 @@ export default function LoginPage() {
                           )}
                         </button>
                       </div>
+                      {signupTouched.password && !signupV.password.valid && (
+                        <p className="text-[11px] font-semibold text-[#C2410C] mt-1 pl-1">
+                          {signupV.password.error}
+                        </p>
+                      )}
 
                       {/* Subtle Password Strength Indicator */}
                       {pwLen > 0 && (

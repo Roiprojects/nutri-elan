@@ -184,26 +184,43 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Copyright, FSSAI Licenses & Policy Links */}
-        <div className="pt-7 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#244261] font-medium">
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <span>© {year} Nutri Elan Foods Pvt. Ltd. All Rights Reserved.</span>
-            <span className="hidden sm:inline opacity-40">·</span>
-            <span className="font-mono text-[11px] font-bold text-[#1565C0]">
-              FSSAI Lic: 11224999000111 &amp; 11225334001585
-            </span>
+        {/* Bottom Copyright, FSSAI Licenses, Policy Links & Developer Credit */}
+        <div className="pt-7 space-y-4 text-xs text-[#244261] font-medium">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+              <span>© {year} Nutri Elan Foods Pvt. Ltd. All Rights Reserved.</span>
+              <span className="hidden sm:inline opacity-40">·</span>
+              <span className="font-mono text-[11px] font-bold text-[#1565C0]">
+                FSSAI Lic: 11224999000111 &amp; 11225334001585
+              </span>
+            </div>
+
+            <div className="flex items-center gap-5 text-xs font-semibold">
+              <Link href="/shipping" className="hover:text-[#1565C0] transition-colors">
+                Shipping &amp; Returns
+              </Link>
+              <Link href="/privacy" className="hover:text-[#1565C0] transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-[#1565C0] transition-colors">
+                Terms &amp; Conditions
+              </Link>
+            </div>
           </div>
 
-          <div className="flex items-center gap-5 text-xs font-semibold">
-            <Link href="/shipping" className="hover:text-[#1565C0] transition-colors">
-              Shipping &amp; Returns
-            </Link>
-            <Link href="/privacy" className="hover:text-[#1565C0] transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-[#1565C0] transition-colors">
-              Terms &amp; Conditions
-            </Link>
+          <div className="pt-3 border-t border-[#1565C0]/10 flex items-center justify-center">
+            <a
+              href="https://wa.me/919945379333?text=Hi%20ROI%20Infotech!%20I%20visited%20the%20Nutri%20Elan%20website%20and%20would%20like%20to%20connect."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/80 hover:bg-white border border-[#CBE4FC] text-[11px] font-semibold text-[#2B4C6F] hover:text-[#1565C0] shadow-2xs transition-all group"
+            >
+              <span>Developed By</span>
+              <strong className="font-extrabold text-[#1565C0] group-hover:underline underline-offset-2">
+                ROI Infotech
+              </strong>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#1565C0] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
           </div>
         </div>
       </div>

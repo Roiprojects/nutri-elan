@@ -9,6 +9,16 @@ import { useAuth } from '../context/AuthContext';
 import { useCart, FREE_SHIPPING_THRESHOLD } from '../context/CartContext';
 import { PRODUCTS } from '../data/products';
 import {
+  GIFT_NOTE_STORAGE_KEY,
+  validateFullName,
+  validateEmail,
+  validateIndianPhone,
+  validateAddress,
+  validateCityOrState,
+  validatePincode,
+  validateCouponInput,
+} from '../utils/validation';
+import {
   ShieldCheck,
   CheckCircle2,
   Lock,
@@ -109,6 +119,8 @@ export default function CheckoutPage() {
   const [addressType, setAddressType] = useState<'Home' | 'Work' | 'Other'>('Home');
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod'>('upi');
   const [upiApp, setUpiApp] = useState<string>('GPay');
+  const [giftNote, setGiftNote] = useState<string>('');
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const [shippingDetails, setShippingDetails] = useState({
     fullName: '',
@@ -122,6 +134,15 @@ export default function CheckoutPage() {
 
   const conciergeRef = useRef<HTMLDivElement | null>(null);
 
+  useEffect(() => {
+    try {
+      const savedNote = sessionStorage.getItem(GIFT_NOTE_STORAGE_KEY);
+      if (savedNote) setGiftNote(savedNote);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Automatically pre-fill contact fields from signed-in Nutri Elan account
   useEffect(() => {
     if (!user) return;
@@ -134,15 +155,18 @@ export default function CheckoutPage() {
   }, [user]);
 
   const firstName = shippingDetails.fullName.trim().split(/\s+/)[0] || '';
-  const isStep1Valid =
-    shippingDetails.fullName.trim().length >= 2 &&
-    shippingDetails.phone.replace(/\D/g, '').length >= 10 &&
-    shippingDetails.email.includes('@');
+  const fieldV = {
+    fullName: validateFullName(shippingDetails.fullName),
+    phone: validateIndianPhone(shippingDetails.phone),
+    email: validateEmail(shippingDetails.email),
+    address: validateAddress(shippingDetails.address),
+    city: validateCityOrState(shippingDetails.city, 'City'),
+    state: validateCityOrState(shippingDetails.state, 'State'),
+    pincode: validatePincode(shippingDetails.pincode),
+  };
+  const isStep1Valid = fieldV.fullName.valid && fieldV.phone.valid && fieldV.email.valid;
   const isStep2Valid =
-    shippingDetails.address.trim().length >= 5 &&
-    shippingDetails.city.trim().length >= 2 &&
-    shippingDetails.state.trim().length >= 2 &&
-    shippingDetails.pincode.replace(/\D/g, '').length === 6;
+    fieldV.address.valid && fieldV.city.valid && fieldV.state.valid && fieldV.pincode.valid;
 
   const completionPct =
     step === 1
@@ -176,7 +200,13 @@ export default function CheckoutPage() {
   ).slice(0, 2);
 
   const handleApplyCoupon = (code?: string) => {
-    const res = applyCoupon(code ?? couponInput);
+    const target = code ?? couponInput;
+    const check = validateCouponInput(target);
+    if (!check.valid) {
+      setCouponMsg({ ok: false, text: check.error || 'Enter a valid coupon code.' });
+      return;
+    }
+    const res = applyCoupon(target);
     setCouponMsg({ ok: res.ok, text: res.message });
     if (res.ok) setCouponInput('');
     setTimeout(() => setCouponMsg(null), 4000);
@@ -205,18 +235,37 @@ export default function CheckoutPage() {
   const goToStep = (target: ConciergeStep) => {
     setStepError(null);
     if (target === 2 && !isStep1Valid) {
-      setStepError('Please share your name, 10-digit phone number, and email so we can send tracking updates.');
+      setTouched((t) => ({ ...t, fullName: true, phone: true, email: true }));
+      setStepError(
+        fieldV.fullName.error ||
+          fieldV.phone.error ||
+          fieldV.email.error ||
+          'Please share your name, 10-digit Indian mobile number, and valid email.'
+      );
       return;
     }
     if (target === 3) {
       if (!isStep1Valid) {
         setStep(1);
-        setStepError('Let’s quickly start with your name, phone, and email first.');
+        setTouched((t) => ({ ...t, fullName: true, phone: true, email: true }));
+        setStepError(
+          fieldV.fullName.error ||
+            fieldV.phone.error ||
+            fieldV.email.error ||
+            'Let’s quickly start with your name, phone, and email first.'
+        );
         return;
       }
       if (!isStep2Valid) {
         setStep(2);
-        setStepError('Please enter your street address, city, state, and 6-digit PIN code.');
+        setTouched((t) => ({ ...t, pincode: true, city: true, state: true, address: true }));
+        setStepError(
+          fieldV.pincode.error ||
+            fieldV.city.error ||
+            fieldV.state.error ||
+            fieldV.address.error ||
+            'Please complete your delivery address and 6-digit Indian PIN code.'
+        );
         return;
       }
     }
@@ -554,71 +603,113 @@ export default function CheckoutPage() {
                             </span>
                           </div>
 
-                          {/* Conversational Fill-in-the-Sentence Mad-Libs Inputs */}
+                          {/* Conversational Fill-in-the-Sentence Mad-Libs Inputs with Live Validation */}
                           <div className="space-y-5 text-base sm:text-[17px] text-[#2B4C6F] leading-[2.1]">
-                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
-                              <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">
-                                My name is
-                              </span>
-                              <input
-                                type="text"
-                                autoFocus
-                                value={shippingDetails.fullName}
-                                onChange={(e) => {
-                                  setShippingDetails({
-                                    ...shippingDetails,
-                                    fullName: e.target.value,
-                                  });
-                                  setStepError(null);
-                                }}
-                                onKeyDown={(e) => handleStepKeyDown(e, 2)}
-                                placeholder="e.g. Priya Sharma"
-                                aria-label="Full Name"
-                                className="flex-1 min-w-[200px] px-3.5 py-1.5 rounded-xl bg-[#F7FBFF] border-b-2 border-[#9CCBF7] focus:border-[#1565C0] focus:bg-white text-[#0E2A47] font-sans font-bold text-base placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none transition-all"
-                              />
-                              <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">.</span>
+                            <div>
+                              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
+                                <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">
+                                  My name is
+                                </span>
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  value={shippingDetails.fullName}
+                                  onBlur={() => setTouched((t) => ({ ...t, fullName: true }))}
+                                  onChange={(e) => {
+                                    setShippingDetails({
+                                      ...shippingDetails,
+                                      fullName: e.target.value,
+                                    });
+                                    setStepError(null);
+                                  }}
+                                  onKeyDown={(e) => handleStepKeyDown(e, 2)}
+                                  placeholder="e.g. Priya Sharma"
+                                  aria-label="Full Name"
+                                  className={`flex-1 min-w-[200px] px-3.5 py-1.5 rounded-xl bg-[#F7FBFF] border-b-2 focus:bg-white text-[#0E2A47] font-sans font-bold text-base placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                                    touched.fullName && !fieldV.fullName.valid
+                                      ? 'border-[#F97316]'
+                                      : fieldV.fullName.valid
+                                      ? 'border-[#2E9E52]'
+                                      : 'border-[#9CCBF7] focus:border-[#1565C0]'
+                                  }`}
+                                />
+                                <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">.</span>
+                              </div>
+                              {touched.fullName && !fieldV.fullName.valid && (
+                                <p className="text-[11px] font-semibold text-[#C2410C] mt-1 leading-snug">
+                                  {fieldV.fullName.error}
+                                </p>
+                              )}
                             </div>
 
-                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
-                              <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">
-                                Send WhatsApp updates to
-                              </span>
-                              <input
-                                type="tel"
-                                value={shippingDetails.phone}
-                                onChange={(e) => {
-                                  setShippingDetails({
-                                    ...shippingDetails,
-                                    phone: e.target.value,
-                                  });
-                                  setStepError(null);
-                                }}
-                                onKeyDown={(e) => handleStepKeyDown(e, 2)}
-                                placeholder="+91 98765 43210"
-                                aria-label="Phone Number"
-                                className="flex-1 min-w-[190px] px-3.5 py-1.5 rounded-xl bg-[#F7FBFF] border-b-2 border-[#9CCBF7] focus:border-[#1565C0] focus:bg-white text-[#0E2A47] font-mono font-bold text-sm sm:text-base placeholder:font-sans placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none transition-all"
-                              />
+                            <div>
+                              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
+                                <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">
+                                  Send WhatsApp updates to
+                                </span>
+                                <input
+                                  type="tel"
+                                  value={shippingDetails.phone}
+                                  onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
+                                  onChange={(e) => {
+                                    setShippingDetails({
+                                      ...shippingDetails,
+                                      phone: e.target.value,
+                                    });
+                                    setStepError(null);
+                                  }}
+                                  onKeyDown={(e) => handleStepKeyDown(e, 2)}
+                                  placeholder="+91 98765 43210"
+                                  aria-label="Phone Number"
+                                  className={`flex-1 min-w-[190px] px-3.5 py-1.5 rounded-xl bg-[#F7FBFF] border-b-2 focus:bg-white text-[#0E2A47] font-mono font-bold text-sm sm:text-base placeholder:font-sans placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                                    touched.phone && !fieldV.phone.valid
+                                      ? 'border-[#F97316]'
+                                      : fieldV.phone.valid
+                                      ? 'border-[#2E9E52]'
+                                      : 'border-[#9CCBF7] focus:border-[#1565C0]'
+                                  }`}
+                                />
+                              </div>
+                              {touched.phone && !fieldV.phone.valid && (
+                                <p className="text-[11px] font-semibold text-[#C2410C] mt-1 leading-snug">
+                                  {fieldV.phone.error}
+                                </p>
+                              )}
                             </div>
 
-                            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
-                              <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">
-                                and email my receipt to
-                              </span>
-                              <input
-                                type="email"
-                                value={shippingDetails.email}
-                                onChange={(e) => {
-                                  setShippingDetails({
-                                    ...shippingDetails,
-                                    email: e.target.value,
-                                  });
-                                  setStepError(null);
-                                }}
-                                onKeyDown={(e) => handleStepKeyDown(e, 2)}
-                                placeholder="priya@example.com"
-                                aria-label="Email Address"
-                                className="flex-1 min-w-[220px] px-3.5 py-1.5 rounded-xl bg-[#F7FBFF] border-b-2 border-[#9CCBF7] focus:border-[#1565C0] focus:bg-white text-[#0E2A47] font-sans font-semibold text-sm sm:text-base placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none transition-all"
-                              />
+                            <div>
+                              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-2">
+                                <span className="font-serif text-lg sm:text-xl text-[#0E2A47]">
+                                  and email my receipt to
+                                </span>
+                                <input
+                                  type="email"
+                                  value={shippingDetails.email}
+                                  onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                                  onChange={(e) => {
+                                    setShippingDetails({
+                                      ...shippingDetails,
+                                      email: e.target.value,
+                                    });
+                                    setStepError(null);
+                                  }}
+                                  onKeyDown={(e) => handleStepKeyDown(e, 2)}
+                                  placeholder="priya@example.com"
+                                  aria-label="Email Address"
+                                  className={`flex-1 min-w-[220px] px-3.5 py-1.5 rounded-xl bg-[#F7FBFF] border-b-2 focus:bg-white text-[#0E2A47] font-sans font-semibold text-sm sm:text-base placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none transition-all ${
+                                    touched.email && !fieldV.email.valid
+                                      ? 'border-[#F97316]'
+                                      : fieldV.email.valid
+                                      ? 'border-[#2E9E52]'
+                                      : 'border-[#9CCBF7] focus:border-[#1565C0]'
+                                  }`}
+                                />
+                              </div>
+                              {touched.email && !fieldV.email.valid && (
+                                <p className="text-[11px] font-semibold text-[#C2410C] mt-1 leading-snug">
+                                  {fieldV.email.error}
+                                </p>
+                              )}
                             </div>
                           </div>
 
@@ -760,7 +851,7 @@ export default function CheckoutPage() {
                             })}
                           </div>
 
-                          {/* Smart PIN + Street + Auto-Filled City/State */}
+                          {/* Smart PIN + Street + Auto-Filled City/State with Live Validation */}
                           <div className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
                               <div className="sm:col-span-4">
@@ -772,14 +863,26 @@ export default function CheckoutPage() {
                                   inputMode="numeric"
                                   maxLength={6}
                                   value={shippingDetails.pincode}
+                                  onBlur={() => setTouched((t) => ({ ...t, pincode: true }))}
                                   onChange={(e) => {
                                     handlePincodeChange(e.target.value);
                                     setStepError(null);
                                   }}
                                   onKeyDown={(e) => handleStepKeyDown(e, 3)}
                                   placeholder="560050"
-                                  className="w-full px-4 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 font-mono font-bold text-sm text-[#0E2A47] focus:outline-none transition-all"
+                                  className={`w-full px-4 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 font-mono font-bold text-sm text-[#0E2A47] focus:outline-none transition-all ${
+                                    touched.pincode && !fieldV.pincode.valid
+                                      ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                      : fieldV.pincode.valid
+                                      ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                      : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                                  }`}
                                 />
+                                {touched.pincode && !fieldV.pincode.valid && (
+                                  <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                                    {fieldV.pincode.error}
+                                  </p>
+                                )}
                               </div>
                               <div className="sm:col-span-4">
                                 <label className="block text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494] mb-1.5">
@@ -788,6 +891,7 @@ export default function CheckoutPage() {
                                 <input
                                   type="text"
                                   value={shippingDetails.city}
+                                  onBlur={() => setTouched((t) => ({ ...t, city: true }))}
                                   onChange={(e) => {
                                     setShippingDetails({
                                       ...shippingDetails,
@@ -797,8 +901,19 @@ export default function CheckoutPage() {
                                   }}
                                   onKeyDown={(e) => handleStepKeyDown(e, 3)}
                                   placeholder="Bengaluru"
-                                  className="w-full px-4 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-semibold text-[#0E2A47] focus:outline-none transition-all"
+                                  className={`w-full px-4 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-semibold text-[#0E2A47] focus:outline-none transition-all ${
+                                    touched.city && !fieldV.city.valid
+                                      ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                      : fieldV.city.valid
+                                      ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                      : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                                  }`}
                                 />
+                                {touched.city && !fieldV.city.valid && (
+                                  <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                                    {fieldV.city.error}
+                                  </p>
+                                )}
                               </div>
                               <div className="sm:col-span-4">
                                 <label className="block text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494] mb-1.5">
@@ -807,6 +922,7 @@ export default function CheckoutPage() {
                                 <input
                                   type="text"
                                   value={shippingDetails.state}
+                                  onBlur={() => setTouched((t) => ({ ...t, state: true }))}
                                   onChange={(e) => {
                                     setShippingDetails({
                                       ...shippingDetails,
@@ -816,8 +932,19 @@ export default function CheckoutPage() {
                                   }}
                                   onKeyDown={(e) => handleStepKeyDown(e, 3)}
                                   placeholder="Karnataka"
-                                  className="w-full px-4 py-3 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-semibold text-[#0E2A47] focus:outline-none transition-all"
+                                  className={`w-full px-4 py-3 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-semibold text-[#0E2A47] focus:outline-none transition-all ${
+                                    touched.state && !fieldV.state.valid
+                                      ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                      : fieldV.state.valid
+                                      ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                      : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                                  }`}
                                 />
+                                {touched.state && !fieldV.state.valid && (
+                                  <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                                    {fieldV.state.error}
+                                  </p>
+                                )}
                               </div>
                             </div>
 
@@ -829,6 +956,7 @@ export default function CheckoutPage() {
                                 type="text"
                                 autoFocus
                                 value={shippingDetails.address}
+                                onBlur={() => setTouched((t) => ({ ...t, address: true }))}
                                 onChange={(e) => {
                                   setShippingDetails({
                                     ...shippingDetails,
@@ -838,8 +966,19 @@ export default function CheckoutPage() {
                                 }}
                                 onKeyDown={(e) => handleStepKeyDown(e, 3)}
                                 placeholder="e.g. Flat 4B, Green Meadows, Indiranagar 12th Main"
-                                className="w-full px-4 py-3.5 rounded-2xl bg-[#F7FBFF] border border-[#CBE4FC] focus:bg-white focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 text-sm font-medium text-[#0E2A47] focus:outline-none transition-all"
+                                className={`w-full px-4 py-3.5 rounded-2xl bg-[#F7FBFF] border focus:bg-white focus:ring-2 text-sm font-medium text-[#0E2A47] focus:outline-none transition-all ${
+                                  touched.address && !fieldV.address.valid
+                                    ? 'border-[#F97316] focus:border-[#F97316] focus:ring-[#F97316]/15'
+                                    : fieldV.address.valid
+                                    ? 'border-[#86D1A6] focus:border-[#2E9E52] focus:ring-[#2E9E52]/15'
+                                    : 'border-[#CBE4FC] focus:border-[#1565C0] focus:ring-[#1565C0]/15'
+                                }`}
                               />
+                              {touched.address && !fieldV.address.valid && (
+                                <p className="text-[11px] font-semibold text-[#C2410C] mt-1">
+                                  {fieldV.address.error}
+                                </p>
+                              )}
                             </div>
                           </div>
 
@@ -1028,6 +1167,11 @@ export default function CheckoutPage() {
                               {shippingDetails.address}, {shippingDetails.city},{' '}
                               {shippingDetails.state} – {shippingDetails.pincode}
                             </p>
+                            {giftNote && (
+                              <p className="text-[11px] italic text-[#7B5A20] bg-white/80 border border-[#F2DFB4] rounded-xl px-3 py-1.5">
+                                Kitchen Note: &ldquo;{giftNote}&rdquo;
+                              </p>
+                            )}
                             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#557494] pt-1 border-t border-[#F4EAD4]">
                               <span>{deliveryEta}</span>
                               <span className="font-bold text-[#1565C0]">

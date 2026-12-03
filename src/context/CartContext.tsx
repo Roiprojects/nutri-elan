@@ -3,6 +3,7 @@ import { Product } from '../types/product';
 import { CartItem, CartContextType, CartToastItem, AppliedCoupon } from '../types/cart';
 import { PRODUCTS } from '../data/products';
 import { useAuth } from './AuthContext';
+import { MAX_PACK_QTY } from '../utils/validation';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -192,15 +193,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     setItems((prev) => {
+      const safeAdd = Math.max(1, Math.min(MAX_PACK_QTY, Math.floor(quantity) || 1));
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: Math.min(MAX_PACK_QTY, item.quantity + safeAdd) }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity: safeAdd }];
     });
 
     if (options?.openDrawer) {
@@ -267,13 +269,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
       removeFromCart(productId);
       return;
     }
+    const clamped = Math.min(MAX_PACK_QTY, Math.floor(quantity));
     setItems((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        item.product.id === productId ? { ...item, quantity: clamped } : item
       )
     );
   };

@@ -114,9 +114,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                   muted
                   loop
                   playsInline
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  controlsList="nodownload noplaybackrate nopictureinpicture"
                   preload="metadata"
                   onCanPlay={() => setVideoReady(true)}
-                  className={`w-full h-full object-cover ${product.videoFocusClass || 'object-center'}`}
+                  className={`w-full h-full object-cover pointer-events-none ${product.videoFocusClass || 'object-center'}`}
                 />
               </div>
             )}

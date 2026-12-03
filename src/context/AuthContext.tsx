@@ -1,5 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
+import {
+  validateFullName,
+  validateEmail,
+  validateIndianPhone,
+  validatePassword,
+} from '../utils/validation';
 
 export interface AuthUser {
   id: string;
@@ -174,13 +180,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = (rawEmail: string, password: string): { ok: boolean; message: string } => {
+    const emailCheck = validateEmail(rawEmail);
+    if (!emailCheck.valid) {
+      return { ok: false, message: emailCheck.error || 'Please enter a valid email address.' };
+    }
+    const pwCheck = validatePassword(password, false);
+    if (!pwCheck.valid) {
+      return { ok: false, message: pwCheck.error || 'Please enter your password.' };
+    }
     const email = rawEmail.trim().toLowerCase();
-    if (!email || !email.includes('@')) {
-      return { ok: false, message: 'Please enter a valid email address.' };
-    }
-    if (!password || password.length < 4) {
-      return { ok: false, message: 'Please enter your password (at least 4 characters).' };
-    }
 
     const accounts = readAccounts();
     const found = accounts.find((acc) => acc.email.toLowerCase() === email);
@@ -211,23 +219,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     phone: string;
     password: string;
   }): { ok: boolean; message: string } => {
+    const nameCheck = validateFullName(payload.name);
+    if (!nameCheck.valid) return { ok: false, message: nameCheck.error || 'Enter your full name.' };
+
+    const phoneCheck = validateIndianPhone(payload.phone);
+    if (!phoneCheck.valid) {
+      return { ok: false, message: phoneCheck.error || 'Enter a valid 10-digit mobile number.' };
+    }
+
+    const emailCheck = validateEmail(payload.email);
+    if (!emailCheck.valid) {
+      return { ok: false, message: emailCheck.error || 'Enter a valid email address.' };
+    }
+
+    const pwCheck = validatePassword(payload.password, true);
+    if (!pwCheck.valid) {
+      return { ok: false, message: pwCheck.error || 'Choose a stronger password.' };
+    }
+
     const name = payload.name.trim();
     const email = payload.email.trim().toLowerCase();
     const phone = payload.phone.trim();
     const password = payload.password;
-
-    if (name.length < 2) {
-      return { ok: false, message: 'Please enter your full name.' };
-    }
-    if (!email.includes('@') || !email.includes('.')) {
-      return { ok: false, message: 'Please enter a valid email address.' };
-    }
-    if (phone.replace(/\D/g, '').length < 10) {
-      return { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
-    }
-    if (password.length < 6) {
-      return { ok: false, message: 'Choose a password with at least 6 characters.' };
-    }
 
     const accounts = readAccounts();
     if (accounts.some((acc) => acc.email.toLowerCase() === email)) {
