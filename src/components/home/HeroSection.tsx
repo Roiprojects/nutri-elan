@@ -1,11 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Play, Pause, X, ArrowDown } from 'lucide-react';
+import { PRODUCTS } from '../../data/products';
 
 export const HeroSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const bgVideoRef = useRef<HTMLVideoElement | null>(null);
   const [ambientPlaying, setAmbientPlaying] = useState(true);
   const [cinemaModalOpen, setCinemaModalOpen] = useState(false);
+  const [featuredIdx, setFeaturedIdx] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const videoY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
+  const copyY = useTransform(scrollYProgress, [0, 0.75], [0, -28]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setFeaturedIdx((prev) => (prev + 1) % PRODUCTS.length);
+    }, 4200);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!cinemaModalOpen) return;
@@ -28,31 +48,39 @@ export const HeroSection: React.FC = () => {
     }
   };
 
+  const featuredProduct = PRODUCTS[featuredIdx] || PRODUCTS[0];
+
   return (
     <>
-      {/* FULL-BLEED 100vh EDGE-TO-EDGE CINEMA HERO — ZERO BOXY CARDS, PURE VISUAL IMPACT */}
+      {/* FULL-BLEED 100vh EDGE-TO-EDGE CINEMA HERO WITH SCROLL PARALLAX */}
       <section
+        ref={sectionRef}
         id="brand-film"
         className="relative w-full min-h-[92vh] lg:min-h-screen flex flex-col justify-between overflow-hidden bg-[#071D42] text-white"
       >
-        {/* Full-Bleed HD Brand Film Backdrop */}
-        <video
-          ref={bgVideoRef}
-          src="/nutrielan/brand-film.mp4"
-          poster="/nutrielan/poster.webp"
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover scale-[1.02]"
-        />
+        {/* Full-Bleed HD Brand Film Backdrop with Silky Scroll Parallax */}
+        <motion.div
+          style={{ y: videoY, scale: videoScale }}
+          className="absolute inset-0 w-full h-full will-change-transform"
+        >
+          <video
+            ref={bgVideoRef}
+            src="/nutrielan/brand-film.mp4"
+            poster="/products/studio/nutri-elan-lineup.webp"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full h-full object-cover"
+          />
+        </motion.div>
 
-        {/* Art-Directed Royal Cobalt & Deep Navy Editorial Vignette — Deep Left for Text, Vibrant Film Right */}
+        {/* Art-Directed Royal Cobalt & Deep Navy Editorial Vignette */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(100deg, rgba(7,29,66,0.92) 0%, rgba(10,48,104,0.68) 42%, rgba(7,29,66,0.20) 100%)',
+              'linear-gradient(100deg, rgba(7,29,66,0.92) 0%, rgba(10,48,104,0.64) 44%, rgba(7,29,66,0.18) 100%)',
           }}
         />
         <div
@@ -66,8 +94,11 @@ export const HeroSection: React.FC = () => {
         {/* Top Spacer for Fixed Header */}
         <div className="h-24" aria-hidden="true" />
 
-        {/* Center Editorial Copy Block — Confident, Spacious, Zero Clutter */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        {/* Center Editorial Copy + Whisper-Light Studio Preview Pill (Desktop Right) */}
+        <motion.div
+          style={{ opacity: copyOpacity, y: copyY }}
+          className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 flex flex-col lg:flex-row lg:items-end justify-between gap-10"
+        >
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -78,7 +109,7 @@ export const HeroSection: React.FC = () => {
               Nutri Elan · Handcrafted in Bengaluru
             </p>
 
-            <h1 className="font-sans text-5xl sm:text-6xl lg:text-[5rem] font-extrabold tracking-[-0.035em] text-white leading-[1.02]">
+            <h1 className="font-sans text-5xl sm:text-6xl lg:text-[5.25rem] font-extrabold tracking-[-0.035em] text-white leading-[1.01]">
               Healthy beginnings,
               <br />
               <span className="font-serif italic font-semibold text-[#FEF4DF]">
@@ -113,7 +144,49 @@ export const HeroSection: React.FC = () => {
               </button>
             </div>
           </motion.div>
-        </div>
+
+          {/* Subtle Floating Studio Product Glimpse Card (Desktop Bottom-Right) */}
+          <motion.a
+            href="#collection"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.25 }}
+            className="hidden lg:flex items-center gap-4 p-3 pr-5 rounded-3xl bg-[#071D42]/65 hover:bg-[#071D42]/80 backdrop-blur-xl border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.38)] transition-all group max-w-xs"
+          >
+            <div className="relative w-16 h-16 rounded-2xl overflow-hidden flex-shrink-0 ring-1 ring-white/25">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={featuredProduct.id}
+                  initial={{ opacity: 0, scale: 1.06 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="relative w-full h-full"
+                >
+                  <Image
+                    src={featuredProduct.primaryImage}
+                    alt={featuredProduct.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#A3D1C2] block">
+                0{featuredIdx + 1} / 04 · Featured
+              </span>
+              <span className="font-sans text-sm font-extrabold text-white block truncate mt-0.5">
+                {featuredProduct.name}
+              </span>
+              <span className="text-xs font-mono text-[#FEF4DF] font-bold inline-flex items-center gap-1 mt-0.5">
+                ₹{featuredProduct.mrp} · {featuredProduct.netQty}
+                <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+              </span>
+            </div>
+          </motion.a>
+        </motion.div>
 
         {/* Minimal Grounded Bottom Bar */}
         <div className="relative z-10 border-t border-white/15">

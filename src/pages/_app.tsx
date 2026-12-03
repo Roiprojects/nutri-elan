@@ -18,7 +18,18 @@ export default function App({ Component, pageProps, router }: AppProps) {
       <CartProvider>
         <Head>
           <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-          <link rel="icon" href="/nutrielan/poster.webp" />
+          <link rel="icon" href="/products/studio/choco-millet-hero.webp" />
+          <meta property="og:site_name" content="Nutri Elan" />
+          <meta property="og:type" content="website" />
+          <meta
+            property="og:image"
+            content="https://nutri-elan.vercel.app/products/studio/og-nutri-elan.jpg"
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta
+            name="twitter:image"
+            content="https://nutri-elan.vercel.app/products/studio/og-nutri-elan.jpg"
+          />
         </Head>
         <BackgroundCanvas />
         <SmoothScroll>

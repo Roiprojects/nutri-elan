@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Star, ArrowRight, ShieldCheck, Leaf, HeartHandshake, PackageCheck } from 'lucide-react';
 
@@ -66,7 +67,7 @@ export const TestimonialsSection: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Clean Frameless 3-Column Editorial Quote Row (No Heavy Boxes, No Repeated Thumbnails!) */}
+        {/* Clean Frameless 3-Column Editorial Quote Row */}
         <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#0C458F]/15">
           {reviews.map((rev, idx) => (
             <motion.blockquote
@@ -121,44 +122,61 @@ export const TestimonialsSection: React.FC = () => {
           })}
         </div>
 
-        {/* Dramatic Clean Royal Cobalt Closing Callout */}
+        {/* Flagship Closing Callout Featuring the 16:9 Studio 4-Pack Family Lineup Photograph */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.6 }}
-          className="rounded-[2.5rem] bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#082452] text-white p-10 sm:p-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 relative overflow-hidden"
+          className="rounded-[2.5rem] bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#082452] text-white overflow-hidden shadow-[0_32px_80px_-24px_rgba(12,69,143,0.42)] grid grid-cols-1 lg:grid-cols-12 items-center"
         >
-          <div
-            className="absolute right-0 top-0 w-96 h-96 rounded-full pointer-events-none opacity-25 blur-3xl translate-x-1/3 -translate-y-1/3"
-            style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
-          />
-
-          <div className="relative z-10 max-w-xl space-y-3">
+          {/* Left Copy & CTAs */}
+          <div className="lg:col-span-6 p-9 sm:p-12 lg:p-14 space-y-6 relative z-10">
             <p className="text-[11px] font-mono font-bold uppercase tracking-[0.24em] text-[#FEF4DF]">
               Free Pan-India Shipping Above ₹499
             </p>
-            <h3 className="font-sans text-3xl sm:text-5xl font-extrabold text-white leading-[1.06]">
+            <h3 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.06]">
               Upgrade your child&apos;s{' '}
               <span className="font-serif italic font-semibold text-[#FEF4DF]">snack box</span>{' '}
               today.
             </h3>
+            <p className="text-sm sm:text-base text-[#DCEBFA] leading-relaxed max-w-md">
+              All four zero-maida recipes freshly packed in Bengaluru and delivered across India in
+              3–5 business days.
+            </p>
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <Link
+                href="/shop"
+                className="btn-shimmer inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#0C458F] text-sm font-extrabold hover:bg-[#FEF4DF] transition-colors shadow-lg group"
+              >
+                <span>Shop All 4 Packs</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-6 py-4 rounded-full border border-white/30 text-white text-sm font-bold hover:bg-white/15 transition-colors"
+              >
+                <span>Bulk &amp; School Orders</span>
+              </Link>
+            </div>
           </div>
 
-          <div className="relative z-10 flex flex-wrap items-center gap-3.5">
-            <Link
-              href="/shop"
-              className="btn-shimmer inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white text-[#0C458F] text-sm font-extrabold hover:bg-[#FEF4DF] transition-colors shadow-lg group"
-            >
-              <span>Shop All 4 Packs</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-4 rounded-full border border-white/30 text-white text-sm font-bold hover:bg-white/15 transition-colors"
-            >
-              <span>Bulk &amp; School Orders</span>
-            </Link>
+          {/* Right 16:9 Commercial Studio Group Lineup Photograph */}
+          <div className="lg:col-span-6 relative aspect-[16/10] lg:aspect-auto lg:h-full min-h-[260px] lg:min-h-[380px] overflow-hidden">
+            <Image
+              src="/products/studio/nutri-elan-lineup.webp"
+              alt="Complete Nutri Elan 4-pack studio lineup: Nutri Ragi Mix, Choco Millet Nutri Bar, Millet Nutri Bar, and Ragi Bhel"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+            <div
+              className="hidden lg:block absolute inset-y-0 left-0 w-24 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to right, rgba(11,55,118,0.85) 0%, rgba(11,55,118,0) 100%)',
+              }}
+            />
           </div>
         </motion.div>
       </div>

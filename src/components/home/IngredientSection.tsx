@@ -40,6 +40,21 @@ export const IngredientSection: React.FC = () => {
 
   return (
     <section className="relative bg-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+      {/* Seamless Organic Top Wave from Sky-Ice Story Band into Deep Royal Navy */}
+      <div className="w-full overflow-hidden leading-[0]" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 52"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          className="w-full h-9 sm:h-12 block"
+        >
+          <path
+            d="M0,0 L1440,0 L1440,22 C1160,56 840,2 520,30 C280,50 120,16 0,28 Z"
+            fill="#EAF4FD"
+          />
+        </svg>
+      </div>
+
       {/* Delicate sky-blue etched botanical curves */}
       <svg
         className="absolute inset-0 w-full h-full opacity-10 text-[#A3D1C2] pointer-events-none"

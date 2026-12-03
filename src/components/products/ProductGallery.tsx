@@ -18,11 +18,13 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   const [selectedMode, setSelectedMode] = useState<'image' | 'video'>('image');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lens, setLens] = useState({ active: false, x: 50, y: 50 });
 
   useEffect(() => {
     setSelectedMode('image');
     setSelectedIndex(0);
     setLightboxOpen(false);
+    setLens({ active: false, x: 50, y: 50 });
   }, [product?.id]);
 
   useEffect(() => {
@@ -39,6 +41,13 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   }
 
   const hasVideo = Boolean(product?.videoUrl);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    setLens({ active: true, x, y });
+  };
 
   return (
     <>
@@ -62,12 +71,14 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             </div>
           </div>
         ) : (
-          <div className="relative w-full aspect-square bg-gradient-to-b from-[#F3F8FE] via-white to-[#FEF6E4] rounded-[2rem] overflow-hidden border border-[#0C458F]/15 shadow-[0_24px_60px_-28px_rgba(12,69,143,0.22)] flex items-center justify-center group">
+          <div className="relative w-full aspect-square bg-gradient-to-b from-[#F3F8FE] via-white to-[#FEF6E4] rounded-[2rem] overflow-hidden border border-[#0C458F]/15 shadow-[0_28px_70px_-28px_rgba(12,69,143,0.26)] flex items-center justify-center group">
             <button
               type="button"
               onClick={() => setLightboxOpen(true)}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={() => setLens({ active: false, x: 50, y: 50 })}
               aria-label={`Zoom ${productName}`}
-              className="relative w-full h-full flex items-center justify-center z-10 cursor-zoom-in"
+              className="relative w-full h-full flex items-center justify-center z-10 cursor-zoom-in overflow-hidden"
             >
               <AnimatePresence mode="wait">
                 <motion.div
@@ -76,7 +87,15 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.24 }}
-                  className="relative w-full h-full"
+                  className="relative w-full h-full transition-transform duration-200 ease-out"
+                  style={
+                    lens.active
+                      ? {
+                          transform: 'scale(1.55)',
+                          transformOrigin: `${lens.x}% ${lens.y}%`,
+                        }
+                      : undefined
+                  }
                 >
                   <Image
                     src={images[selectedIndex]}
@@ -86,8 +105,8 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className={
                       selectedIndex === 0
-                        ? 'object-cover group-hover:scale-[1.03] transition-transform duration-500'
-                        : 'object-contain p-8 sm:p-10 drop-shadow-[0_18px_30px_rgba(12,69,143,0.18)] group-hover:scale-[1.03] transition-transform duration-300'
+                        ? 'object-cover'
+                        : 'object-contain p-8 sm:p-10 drop-shadow-[0_18px_30px_rgba(12,69,143,0.18)]'
                     }
                   />
                 </motion.div>
@@ -101,11 +120,15 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 bg-white/95 hover:bg-[#0C458F] text-[#0C458F] hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#0C458F]/15 shadow-xs transition-colors"
             >
               <ZoomIn className="w-3.5 h-3.5" />
-              <span>Inspect</span>
+              <span>Fullscreen</span>
             </button>
 
-            <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#0C458F] border border-[#0C458F]/15 shadow-xs z-20">
-              {selectedIndex === 0 ? 'Studio View' : 'Back Label & Nutrition'}
+            <div className="pointer-events-none absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-[#0C458F] border border-[#0C458F]/15 shadow-xs z-20">
+              {lens.active
+                ? 'Hover Zoom Active'
+                : selectedIndex === 0
+                ? 'Studio View · Hover to Zoom'
+                : 'Back Label · Hover to Zoom'}
             </div>
           </div>
         )}
@@ -189,7 +212,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F]">
-                    {selectedIndex === 0 ? 'Front Packaging' : 'Back Label & Nutrition'}
+                    {selectedIndex === 0 ? 'Commercial Studio View' : 'Back Label & Nutrition'}
                   </span>
                   <h3 className="font-sans text-lg font-extrabold text-[#0F223D]">{productName}</h3>
                 </div>
@@ -202,13 +225,13 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="relative w-full h-[65vh] max-h-[600px] rounded-2xl bg-gradient-to-b from-[#F3F8FE] to-[#FEF6E4] border border-[#0C458F]/10">
+              <div className="relative w-full h-[65vh] max-h-[600px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#F3F8FE] to-[#FEF6E4] border border-[#0C458F]/10">
                 <Image
                   src={images[selectedIndex]}
                   alt={`${productName} high-resolution view`}
                   fill
                   sizes="(max-width: 768px) 95vw, 640px"
-                  className="object-contain p-4"
+                  className={selectedIndex === 0 ? 'object-cover' : 'object-contain p-4'}
                 />
               </div>
             </motion.div>

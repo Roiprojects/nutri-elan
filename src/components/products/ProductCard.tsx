@@ -6,7 +6,7 @@ import { Product } from '../../types/product';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { QuickViewModal } from './QuickViewModal';
-import { Plus, Minus, RotateCw, Play, Pause, Eye, Heart } from 'lucide-react';
+import { Plus, Minus, RotateCw, Play, Pause, Eye, Heart, Star } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -173,6 +173,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
               </div>
             )}
           </Link>
+
+          {/* Subtle Frosted Rating Pill (Bottom-Left) */}
+          <div className="pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[11px] font-bold text-[#0F223D] shadow-xs">
+            <Star className="w-3 h-3 fill-[#E59A2E] text-[#E59A2E]" />
+            <span>{product.rating.toFixed(1)}</span>
+          </div>
         </div>
 
         {/* Clean Unboxed Typographic Info & Action Row */}
