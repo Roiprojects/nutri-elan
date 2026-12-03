@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { HeroSection } from '../components/home/HeroSection';
+import { MilestonesSection } from '../components/home/MilestonesSection';
 import { StorySection } from '../components/home/StorySection';
 import { IngredientSection } from '../components/home/IngredientSection';
 import { ProductShowcase } from '../components/home/ProductShowcase';
@@ -22,8 +23,11 @@ export default function HomePage() {
       <Header />
 
       <main id="main-content" className="relative w-full bg-white text-[#0E2A47]">
-        {/* A — ATTENTION: Light-Blue Split Hero Hook + Framed Brand Film */}
+        {/* A — ATTENTION: Panoramic Sunlit Banner + Clean 4-Pillar Trust Bar */}
         <HeroSection />
+
+        {/* A -> I BRIDGE: 4 Illustrated Childhood Growth Milestones */}
+        <MilestonesSection />
 
         {/* I — INTEREST: Problem -> Two Mothers' Solution + Clean Label Proof */}
         <StorySection />
@@ -32,7 +36,7 @@ export default function HomePage() {
         {/* D — DESIRE: Interactive Sensory 4-Pack Studio Showcase */}
         <ProductShowcase />
 
-        {/* D + A — DESIRE (Parent Proof) & ACTION (Irresistible Dual-Offer Closing Box) */}
+        {/* D + A — DESIRE (Parent Proof & 4 Promises), ACTION (Closing Offer), & Full-Bleed Food Strip */}
         <TestimonialsSection />
       </main>
 
