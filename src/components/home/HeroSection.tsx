@@ -61,9 +61,9 @@ export const HeroSection: React.FC = () => {
 
   return (
     /* AIDA STAGE 1 — ATTENTION: HERO FILM FIRST -> SMOOTH DISSOLVE TO SUNLIT NATURE BANNER */
-    <section id="brand-film" className="relative w-full pt-24 sm:pt-28 bg-white text-[#0E2A47]">
-      {/* Full-Bleed Panoramic Desktop Banner Container */}
-      <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#DCF0FE] via-[#EEF7FF] to-[#FFF9EE] lg:min-h-[650px] xl:min-h-[700px] flex flex-col justify-center">
+    <section id="brand-film" className="relative w-full pt-9 bg-white text-[#0E2A47]">
+      {/* Full-Bleed Panoramic Desktop Banner Container (Flows Seamlessly Behind Floating Capsule Navbar) */}
+      <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#DCF0FE] via-[#EEF7FF] to-[#FFF9EE] lg:min-h-[680px] xl:min-h-[730px] flex flex-col justify-center">
         {/* Desktop Full-Bleed Visual Backdrop: Preloaded Banner Beneath + Autoplaying Brand Film Above */}
         <div className="hidden lg:block absolute inset-0 w-full h-full">
           {/* Persistent Sunlit Panoramic Nature Banner (revealed seamlessly once film ends) */}
@@ -122,7 +122,7 @@ export const HeroSection: React.FC = () => {
         </div>
 
         {/* Left-Column Editorial Attention Copy (Strictly Left 40% on Desktop) */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-10 sm:pb-14 lg:pt-28 lg:pb-16">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

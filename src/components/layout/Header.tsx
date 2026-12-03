@@ -309,59 +309,33 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         </div>
       </div>
 
-      {/* Elevated Frosted Flagship Navigation Bar — Aligned to Grid at Top, Floating Glass Capsule on Scroll */}
+      {/* Always-Floating Sculpted Glass Capsule Header — Never a Boxy Rectangular Bar */}
       <header
-        className={`fixed inset-x-0 z-40 transition-all duration-500 ease-out ${
-          isScrolled ? 'top-2.5 sm:top-3.5 px-3 sm:px-6' : 'top-9 px-0'
+        className={`fixed inset-x-0 z-40 px-3 sm:px-6 transition-all duration-500 ease-out ${
+          isScrolled ? 'top-2.5 sm:top-3.5' : 'top-[46px]'
         }`}
       >
         <div
-          className={`transition-all duration-500 ease-out relative overflow-visible ${
+          className={`mx-auto rounded-full transition-all duration-500 ease-out relative overflow-visible ${
             isScrolled
-              ? 'max-w-6xl mx-auto rounded-full bg-white/95 backdrop-blur-2xl border border-[#C6E2FC] shadow-[0_18px_46px_-16px_rgba(14,42,71,0.18)] px-4 sm:px-6 py-2.5'
-              : isOverDarkHero
-              ? 'w-full bg-transparent'
-              : 'w-full bg-white/95 backdrop-blur-2xl border-b border-[#D8ECFD] shadow-[0_10px_30px_-20px_rgba(21,101,192,0.22)]'
+              ? 'max-w-6xl bg-white/95 backdrop-blur-2xl border border-[#C6E2FC] shadow-[0_18px_48px_-14px_rgba(14,42,71,0.20),0_2px_10px_-2px_rgba(21,101,192,0.08)] px-4 sm:px-6 py-2'
+              : 'max-w-7xl bg-white/90 backdrop-blur-2xl border border-white/90 ring-1 ring-[#CBE4FC]/80 shadow-[0_18px_46px_-16px_rgba(14,42,71,0.18),0_2px_8px_-2px_rgba(21,101,192,0.08)] px-4 sm:px-6 py-2.5'
           }`}
         >
-          <div
-            className={`mx-auto flex items-center justify-between gap-4 ${
-              isScrolled ? 'w-full' : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-3'
-            }`}
-          >
-            {/* Left: Brand Wordmark + Subtle Editorial Craft Signature */}
-            <div className="flex items-center gap-3.5 flex-shrink-0">
-              <Link
-                href="/"
-                aria-label="Nutri Elan Home"
-                className="inline-flex items-center focus:outline-none"
-              >
-                <Logo
-                  variant={isOverDarkHero ? 'light' : 'auto'}
-                  size={isScrolled ? 'sm' : 'md'}
-                />
-              </Link>
-              {!isScrolled && (
-                <div className="hidden xl:flex items-center gap-2.5 pl-3.5 border-l border-[#D6E8FA]">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#2E9E52]"
-                    aria-hidden="true"
-                  />
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#557494]">
-                    0% Maida · Bengaluru
-                  </span>
-                </div>
-              )}
-            </div>
+          <div className="w-full flex items-center justify-between gap-3 sm:gap-4">
+            {/* Left: Crisp Nutri Elan Wordmark */}
+            <Link
+              href="/"
+              aria-label="Nutri Elan Home"
+              className="inline-flex items-center pl-1 focus:outline-none flex-shrink-0"
+            >
+              <Logo variant="auto" size={isScrolled ? 'sm' : 'md'} />
+            </Link>
 
-            {/* Center: Sculpted Ice-Blue Frosted Pill Nav Dock (Desktop) */}
+            {/* Center: Clean Airy Pill Links Inside the Floating Capsule (Desktop) */}
             <nav
               aria-label="Primary Navigation"
-              className={`hidden lg:flex items-center gap-1 p-1 rounded-full transition-colors ${
-                isOverDarkHero
-                  ? 'bg-white/10 backdrop-blur-md border border-white/20'
-                  : 'bg-[#F2F8FE] border border-[#DCEEFB] shadow-[inset_0_1px_2px_rgba(21,101,192,0.04)]'
-              }`}
+              className="hidden lg:flex items-center gap-1"
             >
               {/* Products Link + Interactive 4-Pack Mini Showcase Dropdown */}
               <div
@@ -372,14 +346,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 <Link
                   href="/shop"
                   onClick={() => setProductsOpen(false)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[13px] transition-all ${
-                    isOverDarkHero
-                      ? isProductsActive || productsOpen
-                        ? 'bg-white text-[#1565C0] font-bold shadow-xs'
-                        : 'text-white/95 hover:bg-white/15 font-semibold'
-                      : isProductsActive || productsOpen
-                      ? 'bg-white text-[#1565C0] font-bold shadow-[0_2px_10px_-2px_rgba(21,101,192,0.22)] ring-1 ring-[#CBE4FC]/80'
-                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-white/80 font-semibold'
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] transition-all ${
+                    isProductsActive || productsOpen
+                      ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
+                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
                   }`}
                 >
                   <span>Products</span>
@@ -458,14 +428,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-4 py-1.5 rounded-full text-[13px] transition-all ${
-                      isOverDarkHero
-                        ? isActive
-                          ? 'bg-white text-[#1565C0] font-bold shadow-xs'
-                          : 'text-white/95 hover:bg-white/15 font-semibold'
-                        : isActive
-                        ? 'bg-white text-[#1565C0] font-bold shadow-[0_2px_10px_-2px_rgba(21,101,192,0.22)] ring-1 ring-[#CBE4FC]/80'
-                        : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-white/80 font-semibold'
+                    className={`px-4 py-2 rounded-full text-[13px] transition-all ${
+                      isActive
+                        ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
+                        : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
                     }`}
                   >
                     {link.label}
@@ -484,14 +450,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   onClick={() => setPoliciesOpen((v) => !v)}
                   aria-expanded={policiesOpen}
                   aria-haspopup="menu"
-                  className={`inline-flex items-center gap-1 px-4 py-1.5 rounded-full text-[13px] transition-all ${
-                    isOverDarkHero
-                      ? isPolicyActive || policiesOpen
-                        ? 'bg-white text-[#1565C0] font-bold shadow-xs'
-                        : 'text-white/95 hover:bg-white/15 font-semibold'
-                      : isPolicyActive || policiesOpen
-                      ? 'bg-white text-[#1565C0] font-bold shadow-[0_2px_10px_-2px_rgba(21,101,192,0.22)] ring-1 ring-[#CBE4FC]/80'
-                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-white/80 font-semibold'
+                  className={`inline-flex items-center gap-1 px-4 py-2 rounded-full text-[13px] transition-all ${
+                    isPolicyActive || policiesOpen
+                      ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
+                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
                   }`}
                 >
                   <span>Policies</span>
