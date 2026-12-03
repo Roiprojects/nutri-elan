@@ -3,38 +3,36 @@ import Head from 'next/head';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { HeroSection } from '../components/home/HeroSection';
-import { ProductShowcase } from '../components/home/ProductShowcase';
 import { StorySection } from '../components/home/StorySection';
 import { IngredientSection } from '../components/home/IngredientSection';
+import { ProductShowcase } from '../components/home/ProductShowcase';
 import { TestimonialsSection } from '../components/home/TestimonialsSection';
 
 export default function HomePage() {
   return (
     <>
       <Head>
-        <title>Nutri Elan | Healthy Beginnings, Happy Growing Little Ones</title>
+        <title>Nutri Elan | Wholesome Millet &amp; Ragi Snacks for Growing Kids</title>
         <meta
           name="description"
           content="Wholesome millet nutri bars, sprouted ragi porridge mix, and crunchy ragi bhel crafted by two mothers in Bengaluru. Zero maida, 100% natural, FSSAI certified."
         />
       </Head>
 
-      <Header transparentOnTop />
+      <Header />
 
-      <main id="main-content" className="relative w-full bg-white text-[#0F223D]">
-        {/* 1. Full-Bleed 100vh Edge-to-Edge Cinema Hero + Brand Film Modal */}
+      <main id="main-content" className="relative w-full bg-[#F4FAFF] text-[#0E2A47]">
+        {/* A — ATTENTION: Light-Blue Split Hero Hook + Framed Brand Film */}
         <HeroSection />
 
-        {/* 2. Full-Bleed Color-World Interactive 4-Pack Showcase (Zero Repetition!) */}
-        <ProductShowcase />
-
-        {/* 3. Serene Pastel Sky-Ice Two-Mothers Story & Craft Motion Spread */}
+        {/* I — INTEREST: Problem -> Two Mothers' Solution + Clean Label Proof */}
         <StorySection />
-
-        {/* 4. Deep Royal Navy Actual Back-of-Pack Label & Clean Ingredients Proof */}
         <IngredientSection />
 
-        {/* 5. Minimal Editorial Parent Reviews, 4 Trust Pillars & Royal Cobalt Closing CTA */}
+        {/* D — DESIRE: Interactive Sensory 4-Pack Studio Showcase */}
+        <ProductShowcase />
+
+        {/* D + A — DESIRE (Parent Proof) & ACTION (Irresistible Dual-Offer Closing Box) */}
         <TestimonialsSection />
       </main>
 

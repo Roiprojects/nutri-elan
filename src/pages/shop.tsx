@@ -109,72 +109,55 @@ export default function ShopPage() {
 
       <Header />
 
-      <main id="main-content" className="bg-white min-h-screen">
-        {/* 1. Compact Signature Royal Cobalt Page Header */}
-        <section className="relative pt-32 sm:pt-36 pb-14 sm:pb-16 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+      <main id="main-content" className="bg-[#F4FAFF] min-h-screen">
+        {/* 1. Luminous Sky-Blue Page Header */}
+        <section className="relative pt-32 sm:pt-36 pb-14 sm:pb-16 bg-gradient-to-br from-[#D8ECFD] via-[#E8F4FE] to-[#F4FAFF] text-[#0E2A47] overflow-hidden border-b border-[#B9DCFA]">
           <div
-            className="absolute -top-24 right-0 w-[440px] h-[440px] rounded-full pointer-events-none opacity-25 blur-3xl"
-            style={{ background: 'radial-gradient(circle, #A3D1C2 0%, transparent 70%)' }}
+            className="absolute -top-24 right-0 w-[440px] h-[440px] rounded-full pointer-events-none opacity-70 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #B6DCFC 0%, transparent 70%)' }}
           />
           <div
-            className="absolute bottom-0 left-10 w-[340px] h-[340px] rounded-full pointer-events-none opacity-20 blur-3xl"
-            style={{ background: 'radial-gradient(circle, #FEF4DF 0%, transparent 70%)' }}
+            className="absolute bottom-0 left-10 w-[340px] h-[340px] rounded-full pointer-events-none opacity-65 blur-3xl"
+            style={{ background: 'radial-gradient(circle, #FFFFFF 0%, transparent 70%)' }}
           />
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
             <nav
               aria-label="Breadcrumb"
-              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C5E1F8] mb-4"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#2B4C6F] mb-4"
             >
-              <Link href="/" className="hover:text-white transition-colors">
+              <Link href="/" className="hover:text-[#1565C0] transition-colors">
                 Home
               </Link>
               <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-              <span className="text-white font-bold">Products</span>
+              <span className="text-[#1565C0] font-bold">Products</span>
             </nav>
 
-            <h1 className="editorial-display text-4xl sm:text-5xl lg:text-6xl text-white">
+            <h1 className="editorial-display text-4xl sm:text-5xl lg:text-6xl text-[#0E2A47]">
               The Nutri Elan{' '}
-              <span className="italic font-normal text-[#FEF4DF]">Collection</span>
+              <span className="italic font-normal text-[#1565C0]">Collection</span>
             </h1>
 
-            <p className="mt-3.5 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-3.5 text-sm sm:text-base text-[#2B4C6F] max-w-2xl mx-auto leading-relaxed">
               Four honest, zero-maida recipes crafted by two mothers in Bengaluru. Hover any pack
               to watch its studio film, or inspect the verified FSSAI nutrition label.
             </p>
 
-            {/* Subtle Offer & Free Shipping Strip */}
+            {/* Clean Light-Blue Offer & Free Shipping Strip */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-mono">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#FEF4DF]">
-                <Tag className="w-3.5 h-3.5 text-[#FEF4DF]" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#9CCBF7] text-[#1565C0] font-bold shadow-2xs">
+                <Tag className="w-3.5 h-3.5" />
                 <span>Code DASARA10: 10% OFF ₹399+</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#E3F1FC]">
-                <Truck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#9CCBF7] text-[#0E2A47] font-semibold shadow-2xs">
+                <Truck className="w-3.5 h-3.5 text-[#1565C0]" />
                 <span>Free Shipping Above ₹499</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[#E3F1FC]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#9CCBF7] text-[#0E2A47] font-semibold shadow-2xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2E9E52]" />
                 <span>100% Natural · FSSAI Certified</span>
               </span>
             </div>
-          </div>
-
-          <div
-            className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 1440 48"
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="none"
-              className="w-full h-8 sm:h-11 block"
-            >
-              <path
-                d="M0,18 C320,56 700,0 1080,28 C1260,40 1360,18 1440,22 L1440,48 L0,48 Z"
-                fill="#FFFFFF"
-              />
-            </svg>
           </div>
         </section>
 
@@ -399,7 +382,7 @@ export default function ShopPage() {
             )}
 
             {/* 3. Signature 1-Click "Try All 4 Packs" Family Taster Bundle Spotlight */}
-            <div className="mt-6 rounded-[2.25rem] overflow-hidden bg-gradient-to-br from-[#F2F8FD] via-[#FFFFFF] to-[#FEF4DF]/75 border border-[#0C458F]/15 shadow-[0_24px_65px_-28px_rgba(12,69,143,0.2)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="mt-6 rounded-[2.25rem] overflow-hidden bg-gradient-to-br from-[#D8ECFD] via-[#EAF5FE] to-[#F5FAFF] border border-[#9CCBF7] shadow-[0_24px_65px_-28px_rgba(21,101,192,0.2)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
                 <span className="inline-flex items-center gap-1.5 self-start px-3.5 py-1 rounded-full bg-[#E3F1FC] text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#0C458F]">
                   <Sparkles className="w-3.5 h-3.5 text-[#E59A2E]" />

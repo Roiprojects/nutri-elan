@@ -57,8 +57,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
         onMouseLeave={() => setIsHovered(false)}
         className="group relative flex flex-col"
       >
-        {/* Pure Unobstructed Gallery Visual Stage — Controls Appear Quietly on Hover */}
-        <div className="relative rounded-[1.75rem] aspect-square bg-gradient-to-b from-[#F4F9FE] via-[#FAFBFD] to-[#FEF6E6] overflow-hidden ring-1 ring-[#0C458F]/10 group-hover:ring-[#D9B46A]/60 transition-all duration-500 group-hover:shadow-[0_28px_65px_-22px_rgba(6,24,54,0.24)]">
+        {/* Pure Unobstructed Gallery Visual Stage — Soft Sky-Blue Hover Ring */}
+        <div className="relative rounded-[1.75rem] aspect-square bg-gradient-to-b from-[#EBF5FE] via-[#F7FBFF] to-[#E3F2FD] overflow-hidden ring-1 ring-[#B9DCFA] group-hover:ring-[#3B95EC] transition-all duration-500 group-hover:shadow-[0_26px_60px_-20px_rgba(21,101,192,0.24)]">
           {/* Discreet Heart Icon (Visible on Hover or When Saved) */}
           <motion.button
             type="button"
@@ -202,7 +202,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
 
           <div className="pt-2 flex-shrink-0">
             {inBagQty > 0 ? (
-              <div className="inline-flex items-center rounded-full bg-[#061836] text-white p-0.5 shadow-sm">
+              <div className="inline-flex items-center rounded-full bg-[#1565C0] text-white p-0.5 shadow-sm">
                 <button
                   type="button"
                   onClick={() => updateQuantity(product.id, inBagQty - 1)}
@@ -226,9 +226,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                 type="button"
                 onClick={() => addToCart(product, 1)}
                 aria-label={`Add ${product.name} to bag`}
-                className="btn-shimmer inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#061836] hover:bg-[#0C458F] text-white text-xs font-bold shadow-xs transition-all active:scale-95"
+                className="btn-shimmer inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white text-xs font-bold shadow-xs transition-all active:scale-95"
               >
-                <Plus className="w-3.5 h-3.5 text-[#FEF4DF]" />
+                <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
               </button>
             )}

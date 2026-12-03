@@ -172,7 +172,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         Skip to main content
       </a>
 
-      {/* Quiet Luxury Announcement Hairline (Fades Away Gracefully on Scroll) */}
+      {/* Airy Powder Sky-Blue Announcement Hairline (Fades Gracefully on Scroll) */}
       <div
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
           isScrolled
@@ -180,24 +180,18 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
             : 'opacity-100 translate-y-0'
         }`}
       >
-        <div
-          className={`w-full py-1.5 px-4 text-center text-[10px] sm:text-[11px] font-mono tracking-[0.18em] uppercase border-b ${
-            isOverDarkHero
-              ? 'bg-[#05142E]/80 backdrop-blur-md text-[#FEF4DF]/90 border-white/10'
-              : 'bg-[#061836] text-[#FEF4DF] border-[#0C458F]/20'
-          }`}
-        >
+        <div className="w-full py-1.5 px-4 text-center text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase border-b bg-[#D8ECFD] text-[#0E2A47] border-[#9CCBF7]/60">
           <span className="hidden sm:inline">
             Small-Batch Bengaluru · Free Pan-India Shipping ₹499+ · Code{' '}
-            <strong className="text-white font-bold">DASARA10</strong> for 10% OFF ₹399+
+            <strong className="text-[#1565C0] font-extrabold">DASARA10</strong> for 10% OFF ₹399+
           </span>
           <span className="sm:hidden">
-            Free Ship ₹499+ · Code <strong className="text-white font-bold">DASARA10</strong> (10% OFF)
+            Free Ship ₹499+ · Code <strong className="text-[#1565C0] font-extrabold">DASARA10</strong> (10% OFF)
           </span>
         </div>
       </div>
 
-      {/* Architectural Luxury Header — Transparent Over Hero, Floating Frosted Glass Capsule on Scroll */}
+      {/* Architectural Light-Blue Frosted Header — Clean Bar at Top, Floating Sky-Glass Capsule on Scroll */}
       <header
         className={`fixed inset-x-0 z-40 transition-all duration-500 ease-out ${
           isScrolled ? 'top-2.5 sm:top-3.5 px-3 sm:px-6' : 'top-7 sm:top-8 px-0'
@@ -206,10 +200,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
         <div
           className={`mx-auto flex items-center justify-between gap-4 transition-all duration-500 ease-out relative overflow-visible ${
             isScrolled
-              ? 'max-w-6xl rounded-full bg-white/90 backdrop-blur-2xl border border-[#0C458F]/15 shadow-[0_18px_50px_-14px_rgba(6,24,54,0.18)] px-5 sm:px-7 py-2.5'
+              ? 'max-w-6xl rounded-full bg-[#F7FBFF]/95 backdrop-blur-2xl border border-[#7BB8F5]/35 shadow-[0_16px_45px_-14px_rgba(21,101,192,0.18)] px-5 sm:px-7 py-2.5'
               : isOverDarkHero
               ? 'max-w-7xl px-4 sm:px-6 lg:px-8 py-4 bg-transparent'
-              : 'max-w-full bg-white/95 backdrop-blur-xl border-b border-[#0C458F]/10 px-4 sm:px-6 lg:px-10 py-3.5'
+              : 'max-w-full bg-[#F5FAFF]/90 backdrop-blur-xl border-b border-[#B9DCFA]/70 px-4 sm:px-6 lg:px-10 py-3.5'
           }`}
         >
           {/* Left: Authentic Nutri Elan Wordmark */}
@@ -374,8 +368,8 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
               aria-label={`Open shopping bag, ${totalItems} items`}
               className={`inline-flex items-center gap-2 pl-4 pr-2.5 py-2 rounded-full text-xs font-bold transition-colors shadow-xs ${
                 isOverDarkHero
-                  ? 'bg-white text-[#0C458F] hover:bg-[#FEF4DF]'
-                  : 'bg-[#0C458F] text-white hover:bg-[#083269]'
+                  ? 'bg-white text-[#1565C0] hover:bg-[#DCEEFB]'
+                  : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
               }`}
             >
               <ShoppingBag className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -406,10 +400,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
           </div>
         </div>
 
-        {/* Ultra-Fine Champagne-Cobalt Viewport Reading Progress Line */}
+        {/* Ultra-Fine Sky-Blue Viewport Reading Progress Line */}
         {isScrolled && (
           <div
-            className="fixed top-0 left-0 z-50 h-[2px] bg-gradient-to-r from-[#0C458F] via-[#D9B46A] to-[#2E9E52] transition-[width] duration-100 ease-out pointer-events-none"
+            className="fixed top-0 left-0 z-50 h-[2px] bg-gradient-to-r from-[#5CA8F6] via-[#1565C0] to-[#2E9E52] transition-[width] duration-100 ease-out pointer-events-none"
             style={{ width: `${Math.round(scrollProgress * 100)}%` }}
             aria-hidden="true"
           />

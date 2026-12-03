@@ -131,46 +131,28 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
       <Header />
 
       <main id="main-content" className="bg-transparent min-h-screen">
-        {/* Compact Royal Cobalt Breadcrumb Header Strip */}
-        <section className="relative pt-32 sm:pt-36 pb-10 bg-gradient-to-br from-[#0C458F] via-[#104DA0] to-[#0A2652] bg-navy-mesh text-white overflow-hidden">
+        {/* Compact Light-Blue Breadcrumb Header Strip */}
+        <section className="relative pt-32 sm:pt-36 pb-8 bg-gradient-to-r from-[#DCEEFB] via-[#EAF5FE] to-[#F3F9FF] text-[#0E2A47] border-b border-[#B9DCFA] overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-wrap items-center justify-between gap-4">
             <nav
               aria-label="Breadcrumb"
-              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#C5E1F8]"
+              className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#2B4C6F]"
             >
-              <Link href="/" className="hover:text-white transition-colors">
+              <Link href="/" className="hover:text-[#1565C0] transition-colors">
                 Home
               </Link>
               <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-              <Link href="/shop" className="hover:text-white transition-colors">
+              <Link href="/shop" className="hover:text-[#1565C0] transition-colors">
                 Products
               </Link>
               <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-              <span className="text-white font-bold">{product.name}</span>
+              <span className="text-[#1565C0] font-bold">{product.name}</span>
             </nav>
 
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#FEF4DF]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#A3D1C2]" />
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-[#9CCBF7] text-[11px] font-mono font-semibold text-[#1565C0] shadow-2xs">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#2E9E52]" />
               FSSAI Lic: {product.fssaiNumber}
             </span>
-          </div>
-
-          <div
-            className="absolute bottom-0 inset-x-0 overflow-hidden leading-[0]"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 1440 36"
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="none"
-              className="w-full h-6 sm:h-8 block"
-            >
-              <path
-                d="M0,14 C360,40 760,0 1120,22 C1280,32 1380,14 1440,18 L1440,36 L0,36 Z"
-                fill="#FFFFFF"
-                fillOpacity="0.96"
-              />
-            </svg>
           </div>
         </section>
 
