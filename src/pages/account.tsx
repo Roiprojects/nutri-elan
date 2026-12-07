@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
+import { OrderReviewCard } from '../components/reviews/OrderReviewCard';
 import { useAuth } from '../context/AuthContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
@@ -18,6 +19,7 @@ import {
   Mail,
   Sparkles,
   Tag,
+  Star,
 } from 'lucide-react';
 
 export default function AccountPage() {
@@ -25,6 +27,7 @@ export default function AccountPage() {
   const { user, isAuthenticated, isAuthReady, orders, logout } = useAuth();
   const { count: wishlistCount } = useWishlist();
   const { totalItems, setIsCartOpen } = useCart();
+  const [reviewingOrderId, setReviewingOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthReady && !isAuthenticated) {
@@ -160,45 +163,70 @@ export default function AccountPage() {
                   </Link>
                 </div>
               ) : (
-                <div className="space-y-3.5">
-                  {orders.map((ord) => (
-                    <div
-                      key={ord.id}
-                      className="p-5 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-extrabold text-[#1565C0]">
-                            {ord.id}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECF9F2] text-[#1E6B47] border border-[#BBE5CE]">
-                            {ord.status}
-                          </span>
-                          {ord.occasion && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#557494] border border-[#DCEEFB]">
-                              {ord.occasion}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs font-bold text-[#0E2A47]">{ord.itemsSummary}</p>
-                        <p className="text-[11px] text-[#557494] font-mono">
-                          {ord.date} · {ord.city} · {ord.paymentMethod}
-                        </p>
-                      </div>
+                <div className="space-y-4">
+                  {orders.map((ord) => {
+                    const isReviewOpen = reviewingOrderId === ord.id;
+                    return (
+                      <div
+                        key={ord.id}
+                        className="p-5 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] space-y-4"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs font-extrabold text-[#1565C0]">
+                                {ord.id}
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECF9F2] text-[#1E6B47] border border-[#BBE5CE]">
+                                {ord.status}
+                              </span>
+                              {ord.occasion && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#557494] border border-[#DCEEFB]">
+                                  {ord.occasion}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs font-bold text-[#0E2A47]">{ord.itemsSummary}</p>
+                            <p className="text-[11px] text-[#557494] font-mono">
+                              {ord.date} · {ord.city} · {ord.paymentMethod}
+                            </p>
+                          </div>
 
-                      <div className="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-2">
-                        <span className="font-mono text-lg font-extrabold text-[#0E2A47]">
-                          ₹{ord.total}
-                        </span>
-                        <Link
-                          href="/shop"
-                          className="text-xs font-bold text-[#1565C0] hover:underline"
-                        >
-                          Reorder →
-                        </Link>
+                          <div className="sm:text-right flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2">
+                            <span className="font-mono text-lg font-extrabold text-[#0E2A47]">
+                              ₹{ord.total}
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReviewingOrderId(isReviewOpen ? null : ord.id)
+                                }
+                                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FEF4DF] hover:bg-[#FDE7BA] text-[#9A6310] text-[11px] font-bold transition-colors"
+                              >
+                                <Star className="w-3 h-3 fill-current" />
+                                <span>{isReviewOpen ? 'Close Review' : 'Rate & Review'}</span>
+                              </button>
+                              <Link
+                                href="/shop"
+                                className="text-xs font-bold text-[#1565C0] hover:underline"
+                              >
+                                Reorder →
+                              </Link>
+                            </div>
+                          </div>
+                        </div>
+
+                        {isReviewOpen && (
+                          <OrderReviewCard
+                            orderId={ord.id}
+                            reviewerName={user.name}
+                            compact
+                          />
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -214,7 +242,7 @@ export default function AccountPage() {
                   10% OFF with <span className="italic font-normal text-[#FEF4DF]">DASARA10</span>
                 </h3>
                 <p className="text-xs text-[#E3F2FD] leading-relaxed">
-                  Valid on all orders above ₹399, plus free Pan-India delivery on ₹499+.
+                  Valid on all orders above ₹399 — freshly dispatched in 3–4 days via Shiprocket.
                 </p>
                 <Link
                   href="/shop"

@@ -30,7 +30,7 @@ export const TrustPillars: React.FC = () => {
     {
       numeral: 'IV.',
       title: 'Fresh from Bengaluru',
-      desc: 'Small-batch crafted in FSSAI-licensed kitchens and dispatched nationwide within 24–48 hours.',
+      desc: 'Small-batch crafted in FSSAI-licensed kitchens and dispatched nationwide within 3–4 days.',
     },
   ];
 

@@ -82,7 +82,7 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
     { qty: 1, label: 'Single Pack', badge: null },
     { qty: 3, label: 'Pack of 3', badge: 'Tiffin Week' },
     { qty: 6, label: 'Pack of 6', badge: 'Popular' },
-    { qty: 10, label: 'Pack of 10', badge: 'Free Ship' },
+    { qty: 10, label: 'Pack of 10', badge: 'Family Value' },
   ];
 
   const productJsonLd = {
@@ -222,10 +222,10 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                 <div className="text-left sm:text-right space-y-0.5">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#176440]">
                     <Truck className="w-3.5 h-3.5" />
-                    Free Shipping Above ₹499
+                    Shiprocket PIN-Code Delivery
                   </span>
                   <span className="block text-[11px] font-mono text-[#4A5B72]">
-                    Fresh Bengaluru Dispatch
+                    Dispatched in 3–4 Days · Bengaluru
                   </span>
                 </div>
               </div>
@@ -297,17 +297,13 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0C458F]">
                       Select Pack Quantity
                     </span>
-                    {lineTotal >= 499 ? (
+                    {lineTotal >= 399 ? (
                       <span className="text-[11px] font-bold text-[#176440]">
-                        Unlocks FREE Shipping + 10% OFF (DASARA10)
-                      </span>
-                    ) : lineTotal >= 399 ? (
-                      <span className="text-[11px] font-bold text-[#0C458F]">
-                        Qualifies for 10% OFF with code DASARA10
+                        Unlocks 10% OFF with code DASARA10
                       </span>
                     ) : (
                       <span className="text-[11px] text-[#4A5B72]">
-                        Add ₹{499 - lineTotal} more for FREE shipping
+                        Add ₹{399 - lineTotal} more for 10% OFF (DASARA10)
                       </span>
                     )}
                   </div>
@@ -354,64 +350,81 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <div className="flex items-center justify-center border border-[#0C458F]/20 rounded-full bg-white px-2 py-1.5 shadow-xs">
+                  <div className="flex items-center justify-between sm:justify-center gap-3">
+                    <div className="flex items-center justify-center border border-[#0C458F]/20 rounded-full bg-white px-2 py-1.5 shadow-xs flex-1 sm:flex-initial">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        aria-label="Decrease quantity"
+                        className="w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#0C458F] hover:bg-[#E3F1FC] transition-colors"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-12 sm:w-10 text-center font-mono font-extrabold text-[#0F223D] text-sm">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => q + 1)}
+                        aria-label="Increase quantity"
+                        className="w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[#0C458F] hover:bg-[#E3F1FC] transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      aria-label="Decrease quantity"
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-[#0C458F] hover:bg-[#E3F1FC] transition-colors"
+                      onClick={() => toggleWishlist(product.id)}
+                      aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+                      className={`sm:hidden w-12 h-12 flex-shrink-0 rounded-full border flex items-center justify-center transition-all ${
+                        saved
+                          ? 'bg-[#FFF0F0] border-[#E5484D]/35 text-[#E5484D]'
+                          : 'bg-white border-[#0C458F]/20 text-[#4A5B72] hover:text-[#E5484D] hover:border-[#E5484D]/35'
+                      }`}
                     >
-                      <Minus className="w-4 h-4" />
+                      <Heart className={`w-5 h-5 ${saved ? 'fill-current' : ''}`} />
                     </button>
-                    <span className="w-10 text-center font-mono font-extrabold text-[#0F223D] text-sm">
-                      {quantity}
-                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:flex sm:flex-1 items-center gap-2.5 sm:gap-3">
                     <button
                       type="button"
-                      onClick={() => setQuantity((q) => q + 1)}
-                      aria-label="Increase quantity"
-                      className="w-9 h-9 rounded-full flex items-center justify-center text-[#0C458F] hover:bg-[#E3F1FC] transition-colors"
+                      onClick={handleAddToBag}
+                      className={`btn-shimmer flex-1 py-3.5 sm:py-4 px-4 sm:px-7 text-xs sm:text-sm font-bold rounded-full shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
+                        addedPulse
+                          ? 'bg-[#2E9E52] text-white'
+                          : 'bg-[#0C458F] hover:bg-[#083269] text-white'
+                      }`}
                     >
-                      <Plus className="w-4 h-4" />
+                      {addedPulse ? (
+                        <>
+                          <Check className="w-4 h-4 stroke-[2.5]" />
+                          <span>Added!</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-4 h-4" />
+                          <span>Add · ₹{product.mrp * quantity}</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleBuyNow}
+                      className="py-3.5 sm:py-4 px-4 sm:px-6 rounded-full bg-[#FEF4DF] hover:bg-[#FDE7BA] text-[#0F223D] border border-[#E59A2E]/40 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Zap className="w-4 h-4 text-[#E59A2E]" />
+                      <span>Buy Now</span>
                     </button>
                   </div>
 
                   <button
                     type="button"
-                    onClick={handleAddToBag}
-                    className={`btn-shimmer flex-1 py-4 px-7 text-sm font-bold rounded-full shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] ${
-                      addedPulse
-                        ? 'bg-[#2E9E52] text-white'
-                        : 'bg-[#0C458F] hover:bg-[#083269] text-white'
-                    }`}
-                  >
-                    {addedPulse ? (
-                      <>
-                        <Check className="w-4 h-4 stroke-[2.5]" />
-                        <span>Added to Bag!</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-4 h-4" />
-                        <span>Add to Bag · ₹{product.mrp * quantity}</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleBuyNow}
-                    className="py-4 px-6 rounded-full bg-[#FEF4DF] hover:bg-[#FDE7BA] text-[#0F223D] border border-[#E59A2E]/40 text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
-                  >
-                    <Zap className="w-4 h-4 text-[#E59A2E]" />
-                    <span>Buy Now</span>
-                  </button>
-
-                  <button
-                    type="button"
                     onClick={() => toggleWishlist(product.id)}
                     aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-                    className={`w-14 h-14 flex-shrink-0 rounded-full border flex items-center justify-center transition-all ${
+                    className={`hidden sm:flex w-14 h-14 flex-shrink-0 rounded-full border items-center justify-center transition-all ${
                       saved
                         ? 'bg-[#FFF0F0] border-[#E5484D]/35 text-[#E5484D]'
                         : 'bg-white border-[#0C458F]/20 text-[#4A5B72] hover:text-[#E5484D] hover:border-[#E5484D]/35'
@@ -425,7 +438,7 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-[#4A5B72]">
                   <div className="flex items-center gap-2">
                     <Truck className="w-4 h-4 text-[#0C458F]" />
-                    <span>Dispatches within 24–48 hrs from Bengaluru</span>
+                    <span>Dispatched within 3–4 days from Bengaluru</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <RotateCcw className="w-4 h-4 text-[#2E9E52]" />
@@ -634,7 +647,7 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                     <p className="pt-1 font-semibold text-[#0F223D]">
                       Customer Care:{' '}
                       <span className="font-mono text-[#0C458F]">
-                        +91 99723 87879 / {product.customerCare}
+                        {product.customerCare}
                       </span>
                     </p>
                   </div>
@@ -673,11 +686,11 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-            className="fixed bottom-20 lg:bottom-4 inset-x-0 z-30 px-4 pointer-events-none flex justify-center"
+            className="fixed bottom-[72px] lg:bottom-4 inset-x-0 z-30 px-3 sm:px-4 pointer-events-none flex justify-center"
           >
-            <div className="pointer-events-auto w-full max-w-3xl rounded-full bg-white/95 backdrop-blur-xl border border-[#0C458F]/20 shadow-[0_22px_55px_rgba(12,69,143,0.28)] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="relative w-11 h-11 rounded-full overflow-hidden bg-[#F2F8FD] border border-[#0C458F]/10 flex-shrink-0">
+            <div className="pointer-events-auto w-full max-w-3xl rounded-full bg-white/95 backdrop-blur-xl border border-[#0C458F]/20 shadow-[0_22px_55px_rgba(12,69,143,0.28)] px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 sm:gap-4">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-[#F2F8FD] border border-[#0C458F]/10 flex-shrink-0">
                   <Image
                     src={product.primaryImage}
                     alt={product.name}
@@ -696,27 +709,37 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleAddToBag}
-                className={`btn-shimmer flex-shrink-0 px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors ${
-                  addedPulse
-                    ? 'bg-[#2E9E52] text-white'
-                    : 'bg-[#0C458F] hover:bg-[#083269] text-white'
-                }`}
-              >
-                {addedPulse ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Added</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Add · ₹{product.mrp * quantity}</span>
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="hidden sm:inline-flex px-4 py-2.5 rounded-full bg-[#FEF4DF] hover:bg-[#FDE7BA] text-[#0F223D] border border-[#E59A2E]/40 text-xs font-bold items-center gap-1 transition-colors"
+                >
+                  <Zap className="w-3.5 h-3.5 text-[#E59A2E]" />
+                  <span>Buy Now</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddToBag}
+                  className={`btn-shimmer px-4 sm:px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors ${
+                    addedPulse
+                      ? 'bg-[#2E9E52] text-white'
+                      : 'bg-[#0C458F] hover:bg-[#083269] text-white'
+                  }`}
+                >
+                  {addedPulse ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Added</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span>Add · ₹{product.mrp * quantity}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </motion.div>
         )}

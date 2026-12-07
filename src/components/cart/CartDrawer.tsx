@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
-import { useCart, FREE_SHIPPING_THRESHOLD } from '../../context/CartContext';
+import { useCart, COUPON_MIN_SUBTOTAL } from '../../context/CartContext';
 import { PRODUCTS } from '../../data/products';
 import {
   X,
@@ -30,6 +30,7 @@ export const CartDrawer: React.FC = () => {
     totalItems,
     appliedCoupon,
     discountAmount,
+    shippingQuote,
     shippingCost,
     grandTotal,
     applyCoupon,
@@ -41,8 +42,8 @@ export const CartDrawer: React.FC = () => {
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const remainingForOffer = Math.max(0, COUPON_MIN_SUBTOTAL - subtotal);
+  const progressPct = Math.min(100, (subtotal / COUPON_MIN_SUBTOTAL) * 100);
 
   const inCartIds = new Set(items.map((i) => i.product.id));
   const suggestions = PRODUCTS.filter((p) => !inCartIds.has(p.id));
@@ -109,27 +110,27 @@ export const CartDrawer: React.FC = () => {
                 </button>
               </div>
 
-              {/* Animated Free Shipping Progress Bar */}
+              {/* Animated 10% OFF Offer Progress Bar */}
               {items.length > 0 && (
                 <div
                   className={`px-6 py-3.5 border-b border-[#0C458F]/10 space-y-2 transition-colors ${
-                    remainingForFree === 0 ? 'bg-[#E6F6F0]' : 'bg-[#E3F1FC]/60'
+                    remainingForOffer === 0 ? 'bg-[#E6F6F0]' : 'bg-[#E3F1FC]/60'
                   }`}
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#0F223D]">
-                    {remainingForFree === 0 ? (
+                    {remainingForOffer === 0 ? (
                       <>
                         <CheckCircle2 className="w-4 h-4 text-[#2E9E52] flex-shrink-0" />
                         <span className="text-[#176440] font-bold">
-                          FREE Pan-India Shipping Unlocked!
+                          10% OFF Unlocked! Use code DASARA10
                         </span>
                       </>
                     ) : (
                       <>
                         <Truck className="w-4 h-4 text-[#0C458F] flex-shrink-0" />
                         <span>
-                          Add <strong className="font-mono text-[#0C458F]">₹{remainingForFree}</strong>{' '}
-                          more for <strong>Free Shipping</strong>
+                          Add <strong className="font-mono text-[#0C458F]">₹{remainingForOffer}</strong>{' '}
+                          more for <strong>10% OFF (DASARA10)</strong>
                         </span>
                       </>
                     )}
@@ -466,21 +467,26 @@ export const CartDrawer: React.FC = () => {
                       </div>
                     )}
                     <div className="flex justify-between text-xs text-[#4A5B72]">
-                      <span>Shipping</span>
-                      <span
-                        className={`font-semibold ${
-                          shippingCost === 0 ? 'text-[#2E9E52]' : 'text-[#0C458F]'
-                        }`}
-                      >
-                        {shippingCost === 0 ? 'FREE' : `₹${shippingCost} (Free above ₹499)`}
+                      <span>Shiprocket Delivery</span>
+                      <span className="font-semibold text-[#0C458F]">
+                        {shippingCost !== null && shippingQuote
+                          ? `₹${shippingCost} (PIN ${shippingQuote.pincode})`
+                          : 'Calculated by PIN code'}
                       </span>
                     </div>
                   </div>
 
                   <div className="pt-3 border-t border-[#0C458F]/15 flex justify-between items-baseline">
-                    <span className="font-sans text-base font-bold text-[#0F223D]">
-                      Estimated Total
-                    </span>
+                    <div>
+                      <span className="font-sans text-base font-bold text-[#0F223D] block">
+                        {shippingCost !== null ? 'Estimated Total' : 'Items Total'}
+                      </span>
+                      {shippingCost === null && (
+                        <span className="text-[10px] text-[#557494]">
+                          + Shiprocket PIN delivery at checkout
+                        </span>
+                      )}
+                    </div>
                     <span className="font-mono text-2xl font-extrabold text-[#0C458F]">
                       ₹{grandTotal}
                     </span>

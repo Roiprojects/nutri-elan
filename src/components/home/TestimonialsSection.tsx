@@ -16,33 +16,6 @@ import {
 import { PRODUCTS } from '../../data/products';
 import { useCart } from '../../context/CartContext';
 
-const FOOD_GALLERY_TILES = [
-  {
-    src: '/gallery/food-1.webp',
-    alt: 'Wholesome millet, seed, and berry nutrition bars',
-  },
-  {
-    src: '/gallery/food-2.webp',
-    alt: 'Nourishing breakfast bowls with oats, fresh berries, citrus, and milk',
-  },
-  {
-    src: '/gallery/food-3.webp',
-    alt: 'Rich cocoa, almond, and crunchy ancient millet energy squares',
-  },
-  {
-    src: '/gallery/food-4.webp',
-    alt: 'Sprouted finger millet ragi grains and wholesome preparations',
-  },
-  {
-    src: '/gallery/food-5.webp',
-    alt: 'Handcrafted millet and nut snack bars arranged fresh',
-  },
-  {
-    src: '/gallery/food-6.webp',
-    alt: 'Traditional crunchy ragi murukku served in a woven basket',
-  },
-];
-
 export const TestimonialsSection: React.FC = () => {
   const { addBundle, applyCoupon } = useCart();
   const [actionAdded, setActionAdded] = useState<'single' | 'family' | null>(null);
@@ -114,7 +87,7 @@ export const TestimonialsSection: React.FC = () => {
   ];
 
   return (
-    <section className="pt-20 sm:pt-28 pb-0 bg-gradient-to-b from-[#FFFBF3] via-[#FFFDF8] to-[#FFFFFF] relative overflow-hidden border-t border-[#F4E6C8]/70">
+    <section className="pt-20 sm:pt-28 pb-16 sm:pb-24 bg-gradient-to-b from-[#FFFBF3] via-[#FFFDF8] to-[#FFFFFF] relative overflow-hidden border-t border-[#F4E6C8]/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* AIDA STAGE 3 (DESIRE — SOCIAL PROOF) */}
         <motion.div
@@ -211,8 +184,8 @@ export const TestimonialsSection: React.FC = () => {
             </h3>
 
             <p className="text-sm sm:text-[15px] text-[#E3F2FD] leading-relaxed">
-              Taste all four zero-maida recipes in one tap — freshly packed in Bengaluru and
-              delivered across India in 3–5 business days.
+              Taste our ready-to-eat millet snacks and sprouted ragi health mix in one tap —
+              freshly packed in Bengaluru and dispatched within 3–4 days via Shiprocket.
             </p>
 
             <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-1 max-w-sm">
@@ -265,8 +238,8 @@ export const TestimonialsSection: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium text-[#E3F2FD] pt-1">
-              <span>✓ Free Ship ₹499+</span>
-              <span>✓ 24–48h Dispatch</span>
+              <span>✓ Shiprocket PIN Delivery</span>
+              <span>✓ Dispatched in 3–4 Days</span>
               <Link href="/shop" className="text-[#FEF4DF] underline underline-offset-4 hover:text-white font-bold">
                 Custom box →
               </Link>
@@ -285,8 +258,8 @@ export const TestimonialsSection: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Exact 4 Nutri Elan Trust Promise Cards Above Full-Bleed Food Gallery */}
-        <div className="pt-2 pb-12 sm:pb-16">
+        {/* Exact 4 Nutri Elan Trust Promise Cards */}
+        <div className="pt-2">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {trustPromises.map((item) => {
               const Icon = item.icon;
@@ -307,30 +280,6 @@ export const TestimonialsSection: React.FC = () => {
             })}
           </div>
         </div>
-      </div>
-
-      {/* Full-Bleed Edge-to-Edge 6-Photo Appetizing Food Strip Right Above the Footer */}
-      <div className="w-full grid grid-cols-3 md:grid-cols-6 gap-0 border-t border-[#DCEEFB]">
-        {FOOD_GALLERY_TILES.map((tile) => (
-          <Link
-            key={tile.src}
-            href="/shop"
-            aria-label={`Explore Nutri Elan snacks — ${tile.alt}`}
-            className="group relative aspect-[4/3] w-full overflow-hidden bg-[#F5F9FD] block"
-          >
-            <Image
-              src={tile.src}
-              alt={tile.alt}
-              fill
-              sizes="(max-width: 768px) 33vw, 17vw"
-              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#0E2A47]/0 group-hover:bg-[#0E2A47]/10 transition-colors duration-300"
-            />
-          </Link>
-        ))}
       </div>
     </section>
   );

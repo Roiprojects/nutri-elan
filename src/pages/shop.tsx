@@ -100,10 +100,10 @@ export default function ShopPage() {
   return (
     <>
       <Head>
-        <title>Products | Nutri Elan — Wholesome Millet &amp; Ragi Snacks</title>
+        <title>Products | Nutri Elan Foods — Millet Snacks &amp; Health Drink Mixes</title>
         <meta
           name="description"
-          content="Shop all 4 Nutri Elan zero-maida millet nutri bars, sprouted ragi porridge mix, and crispy ragi bhel — or grab the 1-click Family Taster Bundle."
+          content="Shop Nutri Elan Foods zero-maida millet nutri bars, sprouted ragi health drink & porridge mix, and crispy ragi bhel — click any pack for full ingredients & nutrition."
         />
       </Head>
 
@@ -151,7 +151,7 @@ export default function ShopPage() {
               </span>
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#9CCBF7] text-[#0E2A47] font-semibold shadow-2xs">
                 <Truck className="w-3.5 h-3.5 text-[#1565C0]" />
-                <span>Free Shipping Above ₹499</span>
+                <span>Shiprocket PIN Delivery · 3–4 Days Dispatch</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#9CCBF7] text-[#0E2A47] font-semibold shadow-2xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#2E9E52]" />

@@ -3,9 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --font-serif: 'Fraunces', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Poppins', 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Poppins', 'DM Sans', system-ui, sans-serif;
+  --font-sans: 'DM Sans', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'DM Sans', 'Poppins', system-ui, sans-serif;
 }
 
 /* Lenis smooth scrolling rules */
@@ -46,15 +47,24 @@ body {
 }
 
 .font-serif {
-  font-family: var(--font-serif);
-  font-variation-settings: 'SOFT' 35, 'WONK' 0, 'opsz' 96;
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .editorial-display {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  font-variation-settings: 'SOFT' 30, 'WONK' 0, 'opsz' 120;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.editorial-display .italic,
+.font-serif.italic {
+  font-style: normal;
+  font-weight: 700;
 }
 
 .glass-sky {

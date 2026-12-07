@@ -356,7 +356,7 @@ export default function PrivacyPolicyPage() {
                     At Nutri Elan, we value your privacy and are committed to protecting your
                     personal information.{' '}
                     <strong className="font-bold text-[#0F223D]">
-                      Nutri Elan Foods Private Limited
+                      Nutri Elan Foods
                     </strong>{' '}
                     handles customer information responsibly in line with the Information
                     Technology Act, 2000 and applicable Indian data protection standards.
@@ -442,7 +442,7 @@ export default function PrivacyPolicyPage() {
                         Privacy &amp; Grievance Contact
                       </span>
                       <h3 className="font-sans text-lg sm:text-xl font-extrabold text-white">
-                        Nutri Elan Foods Private Limited
+                        Nutri Elan Foods
                       </h3>
                       <p className="text-xs sm:text-sm text-[#DCEBFA] leading-relaxed max-w-2xl">
                         #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050 · Email:{' '}

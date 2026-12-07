@@ -38,7 +38,7 @@ const ALL_FAQS: FaqItem[] = [
     group: 'nutrition',
     q: 'What makes Nutri Elan snacks healthy?',
     a: 'Every Nutri Elan recipe starts with nutrient-dense ancient grains — finger millet (ragi), little millet, jowar, and rolled oats — paired with dates, almonds, cashews, pumpkin seeds, pure ghee, honey, and iron-rich jaggery. They deliver natural fiber, calcium, and sustained energy without artificial preservatives or refined junk.',
-    link: { href: '/ingredients', label: 'Inspect Full Ingredient Labels' },
+    link: { href: '/shop', label: 'View Products & Ingredient Labels' },
   },
   {
     id: 'faq-2',
@@ -90,14 +90,14 @@ const ALL_FAQS: FaqItem[] = [
     id: 'faq-9',
     group: 'orders',
     q: 'How can I place an order?',
-    a: 'Browse our Products page, add your favorite packs to your bag, and complete checkout right on our website. Orders dispatch from Bengaluru within 24–48 business hours, with FREE Pan-India shipping on orders of ₹499 and above (flat ₹50 below ₹499).',
+    a: 'Browse our Products page, add your favorite packs to your bag, and complete checkout right on our website. Orders are freshly packed and dispatched from Bengaluru within 3–4 days, with delivery charges calculated automatically at checkout via Shiprocket based on your PIN code.',
     link: { href: '/shipping', label: 'View Shipping & Refund Policy' },
   },
   {
     id: 'faq-10',
     group: 'orders',
     q: 'How can I contact Nutri Elan?',
-    a: 'Call or WhatsApp our Bengaluru desk at +91 99723 87879 (alt: +91 96069 66558), email nutrielanfoods@gmail.com, or write to us anytime on the Contact Us page (Mon – Sat, 9:30 AM to 6:30 PM IST).',
+    a: 'Call or WhatsApp our Bengaluru desk at +91 99723 87879, email nutrielanfoods@gmail.com, or write to us anytime on the Contact Us page (Mon – Sat, 9:30 AM to 6:30 PM IST).',
     link: { href: '/contact', label: 'Go to Contact Us' },
   },
 ];

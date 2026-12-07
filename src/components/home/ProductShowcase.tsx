@@ -533,7 +533,7 @@ export const ProductShowcase: React.FC = () => {
                       href={`/products/${product.slug}`}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1565C0] hover:text-[#0E2A47] transition-colors group"
                     >
-                      <span>Inspect full nutrition table</span>
+                      <span>View full ingredients &amp; nutrition</span>
                       <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </Link>
 

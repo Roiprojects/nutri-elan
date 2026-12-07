@@ -49,9 +49,9 @@ export const Footer: React.FC = () => {
               <Logo variant="auto" size="md" />
             </Link>
             <p className="editorial-display text-2xl sm:text-3xl text-[#0E2A47] leading-[1.2]">
-              Wholesome ancient-grain snacks crafted with{' '}
+              Wholesome snacks &amp; health drink mixes crafted with{' '}
               <span className="italic font-normal text-[#1565C0]">zero shortcuts</span> for growing
-              little ones.
+              families.
             </p>
           </div>
 
@@ -69,12 +69,13 @@ export const Footer: React.FC = () => {
               Our Philosophy
             </h3>
             <p className="text-sm text-[#244261] leading-[1.8] max-w-sm font-medium">
-              Founded by two mothers in Bengaluru, Nutri Elan pairs sprouted ragi, whole millets,
-              roasted nuts, and sun-ripened dates into honest everyday snacks families trust.
+              Founded by two mothers in Bengaluru, Nutri Elan Foods crafts sprouted ragi, whole
+              millets, roasted nuts, and natural sweeteners into ready-to-eat snacks and
+              powder-based health drink mixes families trust every day.
             </p>
             <p className="inline-block px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-[#CBE4FC] font-mono text-[11px] text-[#1565C0]">
-              Code <strong className="font-extrabold">DASARA10</strong> · 10% OFF ₹399+ · Free Ship
-              ₹499+
+              Code <strong className="font-extrabold">DASARA10</strong> · 10% OFF ₹399+ · Shiprocket
+              PIN Delivery
             </p>
           </div>
 
@@ -118,11 +119,6 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/ingredients" className="hover:text-[#1565C0] transition-colors">
-                  Ingredient Lab
-                </Link>
-              </li>
-              <li>
                 <Link href="/#brand-film" className="hover:text-[#1565C0] transition-colors">
                   Brand Film
                 </Link>
@@ -156,12 +152,9 @@ export const Footer: React.FC = () => {
                     >
                       +91 99723 87879
                     </a>
-                    <a
-                      href="tel:+919606966558"
-                      className="block text-xs text-[#355475] hover:text-[#1565C0] transition-colors"
-                    >
-                      +91 96069 66558
-                    </a>
+                    <span className="block text-[11px] text-[#355475]">
+                      Call or WhatsApp · Mon – Sat
+                    </span>
                   </div>
                 </li>
                 <li className="flex items-center gap-2.5">
@@ -188,7 +181,7 @@ export const Footer: React.FC = () => {
         <div className="pt-7 space-y-4 text-xs text-[#244261] font-medium">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-              <span>© {year} Nutri Elan Foods Pvt. Ltd. All Rights Reserved.</span>
+              <span>© {year} Nutri Elan Foods. All Rights Reserved.</span>
               <span className="hidden sm:inline opacity-40">·</span>
               <span className="font-mono text-[11px] font-bold text-[#1565C0]">
                 FSSAI Lic: 11224999000111 &amp; 11225334001585

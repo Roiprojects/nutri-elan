@@ -23,27 +23,29 @@ export const StorySection: React.FC = () => {
               </p>
             </div>
 
-            <h2 className="editorial-display text-4xl sm:text-5xl text-[#0E2A47] leading-[1.04]">
-              End the daily{' '}
-              <span className="italic font-normal text-[#1565C0]">tiffin-box compromise.</span>
+            <h2 className="editorial-display text-4xl sm:text-5xl text-[#0E2A47] leading-[1.06]">
+              Honest everyday nutrition —{' '}
+              <span className="italic font-normal text-[#1565C0]">snacks &amp; health drink mixes.</span>
             </h2>
 
             <p className="text-base sm:text-lg text-[#2B4C6F] leading-[1.78]">
-              Most packaged kids&apos; snacks force an unfair trade-off — tasty crunch loaded with
-              maida and refined sugar, or bland &ldquo;health food&rdquo; that comes right back
-              home untouched. Two Bengaluru mothers built Nutri Elan to solve both.
+              Most store-bought kids&apos; snacks and health drinks force an unfair trade-off —
+              loaded with maida, maltodextrin, and refined sugar, or bland &ldquo;health food&rdquo;
+              kids refuse to touch. Two Bengaluru mothers built Nutri Elan Foods to craft both
+              wholesome ready-to-eat snacks and nourishing powder-based health drink mixes families
+              genuinely love.
             </p>
 
             {/* Clean Problem vs Nutri Elan Standard Contrast */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               <div className="rounded-2xl bg-white/75 border border-[#E5DFD2] p-4 space-y-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#5B7694] block">
-                  Typical Store Snacks
+                  Typical Store Options
                 </span>
                 <ul className="space-y-1.5 text-xs text-[#4A6583]">
                   <li className="flex items-center gap-2">
                     <XCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />
-                    <span>Refined maida &amp; palm oil</span>
+                    <span>Refined maida, palm oil &amp; fillers</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <XCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />
@@ -59,11 +61,11 @@ export const StorySection: React.FC = () => {
                 <ul className="space-y-1.5 text-xs text-[#0E2A47] font-medium">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9E52] flex-shrink-0" />
-                    <span>Whole millets, sprouted ragi &amp; oats</span>
+                    <span>Whole millets, sprouted ragi &amp; grain mixes</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9E52] flex-shrink-0" />
-                    <span>Sweetened with dates, honey &amp; jaggery</span>
+                    <span>Clean snacks &amp; powder health drink mixes</span>
                   </li>
                 </ul>
               </div>
@@ -78,15 +80,15 @@ export const StorySection: React.FC = () => {
                 </span>
               </div>
               <div className="border-l border-[#1565C0]/15 pl-5">
-                <span className="font-mono text-2xl font-bold text-[#1565C0] block">24–48h</span>
+                <span className="font-mono text-2xl font-bold text-[#1565C0] block">3–4 Days</span>
                 <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#2B4C6F] mt-1 block">
                   Fresh Dispatch
                 </span>
               </div>
               <div className="border-l border-[#1565C0]/15 pl-5">
-                <span className="font-mono text-2xl font-bold text-[#2E9E52] block">04</span>
+                <span className="font-mono text-2xl font-bold text-[#2E9E52] block">100%</span>
                 <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#2B4C6F] mt-1 block">
-                  Honest Recipes
+                  Clean Labels
                 </span>
               </div>
             </div>

@@ -18,8 +18,8 @@ export const PRODUCTS: Product[] = [
     manufacturer:
       'SEMIS FOODS PRIVATE LIMITED, Sy No 112, No. 25, S Bingipura, Jigani Hobli, Begur-Koppa Road, Anekal Taluk, Bengaluru, Karnataka - 560105',
     marketingBy:
-      'NUTRI ELAN FOODS PRIVATE LIMITED, #3/23, 6th A cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
-    customerCare: '+91-96069 66558',
+      'NUTRI ELAN FOODS, #3/23, 6th A cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
+    customerCare: '+91 99723 87879',
     ingredients: [
       'dates',
       'cocoa extract liquid',
@@ -105,8 +105,8 @@ export const PRODUCTS: Product[] = [
     manufacturer:
       'SEMIS FOODS PRIVATE LIMITED, Sy No 112, No. 25, S Bingipura, Jigani Hobli, Begur-Koppa Road, Anekal Taluk, Bengaluru, Karnataka - 560105',
     marketingBy:
-      'NUTRI ELAN FOODS PRIVATE LIMITED, #3/23, 6th A cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
-    customerCare: '+91-96069 66558',
+      'NUTRI ELAN FOODS, #3/23, 6th A cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
+    customerCare: '+91 99723 87879',
     ingredients: [
       'dates',
       'dates syrup',
@@ -191,7 +191,7 @@ export const PRODUCTS: Product[] = [
       'NUTRI ELAN FOODS, #133, 3rd cross, 2nd stage, Kumaraswamy Layout, Bangalore - 560078',
     marketingBy:
       'NUTRI ELAN FOODS, #133, 3rd cross, 2nd stage, Kumaraswamy Layout, Bangalore - 560078',
-    customerCare: '+91-99723 87879',
+    customerCare: '+91 99723 87879',
     ingredients: [
       'ragi',
       'rice',
@@ -281,8 +281,8 @@ export const PRODUCTS: Product[] = [
     manufacturer:
       'SEMIS FOODS PRIVATE LIMITED, Sy No 112, No. 25, S Bingipura, Jigani Hobli, Begur-Koppa Road, Anekal Taluk, Bengaluru, Karnataka - 560105',
     marketingBy:
-      'NUTRI ELAN FOODS PRIVATE LIMITED, #3/23, 6th A cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
-    customerCare: '+91-96069 66558',
+      'NUTRI ELAN FOODS, #3/23, 6th A cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
+    customerCare: '+91 99723 87879',
     ingredients: [
       'ragi murmura',
       'peanuts',

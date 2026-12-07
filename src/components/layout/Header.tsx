@@ -63,8 +63,8 @@ const POLICY_LINKS = [
 ];
 
 const QUICK_PAGES = [
+  { label: 'Shop All Products & Labels', href: '/shop', tag: 'Shop' },
   { label: 'About Us — Two Mothers Story', href: '/story', tag: 'Story' },
-  { label: 'Ingredient & Nutrition Lab', href: '/ingredients', tag: 'Nutrition' },
   { label: 'Contact Bengaluru Desk', href: '/contact', tag: 'Care' },
   { label: 'Return & Refund Policy', href: '/shipping', tag: 'Policy' },
   { label: 'Frequently Asked Questions', href: '/faqs', tag: 'Help' },
@@ -146,7 +146,6 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   }, []);
 
   const secondaryNavLinks = [
-    { label: 'Ingredients', href: '/ingredients' },
     { label: 'About Us', href: '/story' },
     { label: 'Contact', href: '/contact' },
   ];
@@ -266,7 +265,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
             <span className="hidden sm:inline-flex items-center gap-1.5 text-white">
               <Truck className="w-3.5 h-3.5 text-[#FEF4DF]" />
               <span>
-                Free Pan-India Shipping <strong className="font-bold">₹499+</strong>
+                Shiprocket Pan-India Delivery · <strong className="font-bold">Dispatched in 3–4 Days</strong>
               </span>
             </span>
 
@@ -372,7 +371,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                     >
                       <div className="flex items-center justify-between px-2.5 pt-1 pb-2.5 border-b border-[#EBF4FC]">
                         <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#1565C0]">
-                          All 4 Signature Snacks
+                          Snacks &amp; Health Mixes
                         </span>
                         <span className="text-[10px] font-mono font-semibold text-[#557494]">
                           Zero Maida · FSSAI Certified

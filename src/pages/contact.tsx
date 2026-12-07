@@ -181,12 +181,9 @@ export default function ContactPage() {
                   >
                     +91 99723 87879
                   </a>
-                  <a
-                    href="tel:+919606966558"
-                    className="block text-xs font-medium text-[#4A5B72] hover:text-[#0C458F] transition-colors"
-                  >
-                    Alt: +91 96069 66558
-                  </a>
+                  <p className="text-xs font-medium text-[#4A5B72]">
+                    Official Customer Support Desk
+                  </p>
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-[#0C458F]/10 w-full flex flex-col items-center gap-2">
@@ -265,7 +262,7 @@ export default function ContactPage() {
                     Bengaluru Studio
                   </span>
                   <p className="text-base font-extrabold text-[#0F223D]">
-                    Nutri Elan, Healthy Millet &amp; Ragi Snacks
+                    Nutri Elan Foods
                   </p>
                   <p className="text-xs text-[#4A5B72] leading-relaxed max-w-xs mx-auto">
                     #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050
@@ -374,7 +371,7 @@ export default function ContactPage() {
                       <span>100% Honest Labels · 0% Maida</span>
                     </span>
                     <span className="font-mono text-[#0C458F] font-semibold">
-                      Nutri Elan Foods Pvt. Ltd.
+                      Nutri Elan Foods
                     </span>
                   </div>
                 </div>
@@ -683,13 +680,13 @@ export default function ContactPage() {
                     Shipping &amp; Returns
                   </h3>
                   <p className="mt-1 text-xs text-[#4A5B72] leading-relaxed">
-                    Pan-India delivery timelines, free shipping above ₹499, and order support.
+                    Dispatched in 3–4 days with Shiprocket PIN-code delivery &amp; 48-hr support.
                   </p>
                 </div>
               </Link>
 
               <Link
-                href="/ingredients"
+                href="/shop"
                 className="group bg-white rounded-2xl border border-[#0C458F]/15 hover:border-[#0C458F]/40 p-6 flex items-start gap-4 shadow-xs hover:shadow-md transition-all"
               >
                 <div className="w-11 h-11 rounded-xl bg-[#FEF4DF] text-[#0F223D] flex items-center justify-center flex-shrink-0 group-hover:bg-[#0C458F] group-hover:text-white transition-colors">
@@ -697,10 +694,10 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-sans font-extrabold text-sm text-[#0F223D] group-hover:text-[#0C458F] transition-colors">
-                    Full Ingredient Labels
+                    Explore All Products
                   </h3>
                   <p className="mt-1 text-xs text-[#4A5B72] leading-relaxed">
-                    Inspect every pack&apos;s verbatim ingredients, allergens, and macros.
+                    Click any pack to view full verbatim ingredients, allergens, and macros.
                   </p>
                 </div>
               </Link>

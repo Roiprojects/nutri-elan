@@ -103,7 +103,7 @@ const REFUND_SECTIONS: RefundSection[] = [
     statement:
       'For return or refund assistance, please contact our customer support team with your order information.',
     detail:
-      'Reach us at +91 99723 87879 / +91 96069 66558 or email nutrielanfoods@gmail.com (Mon – Sat, 9:30 AM to 6:30 PM IST).',
+      'Reach us at +91 99723 87879 or email nutrielanfoods@gmail.com (Mon – Sat, 9:30 AM to 6:30 PM IST).',
     icon: Headphones,
     link: { href: '/contact', label: 'Open Contact Us Form' },
   },
@@ -176,7 +176,7 @@ export default function ShippingAndRefundPolicyPage() {
               </span>
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#E3F1FC]">
                 <Truck className="w-3.5 h-3.5 text-[#FEF4DF]" />
-                Free Delivery Above ₹499
+                Dispatched in 3–4 Days · Shiprocket
               </span>
             </div>
           </div>
@@ -464,8 +464,8 @@ export default function ShippingAndRefundPolicyPage() {
                   </div>
 
                   <p className="text-xs sm:text-sm text-[#4A5B72] leading-relaxed">
-                    Orders are dispatched fresh from our Bengaluru hub within 24–48 business hours
-                    (Mon – Sat, excluding public holidays).
+                    Orders are freshly packed and dispatched from our Bengaluru hub within 3–4 days
+                    (Mon – Sat, excluding public holidays) via Shiprocket partner couriers.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -491,10 +491,11 @@ export default function ShippingAndRefundPolicyPage() {
                     </div>
                     <div className="rounded-xl bg-[#E6F6F0] border border-[#A3D1C2]/60 p-4">
                       <span className="text-xs font-extrabold text-[#176440] block">
-                        Shipping Fee
+                        Shiprocket PIN-Code Delivery Fee
                       </span>
                       <span className="text-xs text-[#0F223D]">
-                        <strong>FREE</strong> on orders ₹499+ (Flat ₹50 below ₹499)
+                        Calculated automatically at checkout based on your delivery PIN code &amp;
+                        order weight.
                       </span>
                     </div>
                   </div>

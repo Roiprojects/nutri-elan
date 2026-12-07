@@ -123,9 +123,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        serif: ['Fraunces', 'Georgia', 'serif'],
-        sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        serif: ['Poppins', 'DM Sans', 'system-ui', 'sans-serif'],
+        sans: ['DM Sans', 'Poppins', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['DM Sans', 'Poppins', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         '4xl': '2rem',

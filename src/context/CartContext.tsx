@@ -1,6 +1,12 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { Product } from '../types/product';
-import { CartItem, CartContextType, CartToastItem, AppliedCoupon } from '../types/cart';
+import {
+  CartItem,
+  CartContextType,
+  CartToastItem,
+  AppliedCoupon,
+  ShippingQuote,
+} from '../types/cart';
 import { PRODUCTS } from '../data/products';
 import { useAuth } from './AuthContext';
 import { MAX_PACK_QTY } from '../utils/validation';
@@ -9,6 +15,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_PREFIX = 'nutrielan_cart_v2_';
 const COUPON_STORAGE_KEY = 'nutrielan_coupon_v1';
+const PIN_STORAGE_KEY = 'nutrielan_shiprocket_pin_v1';
 
 const VALID_COUPONS: Record<string, AppliedCoupon> = {
   DASARA10: {
@@ -31,8 +38,14 @@ const VALID_COUPONS: Record<string, AppliedCoupon> = {
   },
 };
 
-export const FREE_SHIPPING_THRESHOLD = 499;
-export const FLAT_SHIPPING_FEE = 50;
+export const COUPON_MIN_SUBTOTAL = 399;
+
+function parsePackWeightGrams(netQty: string): number {
+  const match = netQty.match(/(\d+(?:\.\d+)?)\s*(kg|g)/i);
+  if (!match) return 50;
+  const val = parseFloat(match[1]);
+  return match[2].toLowerCase() === 'kg' ? val * 1000 : val;
+}
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated, isAuthReady, requireLoginForCart, consumePendingCartAction } =
@@ -42,6 +55,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCartHydrated, setIsCartHydrated] = useState(false);
   const [activeToast, setActiveToast] = useState<CartToastItem | null>(null);
+  const [shippingQuote, setShippingQuote] = useState<ShippingQuote | null>(null);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const userCartKey = user ? `${CART_STORAGE_PREFIX}${user.email.toLowerCase()}` : null;
@@ -91,7 +107,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       loadedItems = [];
     }
 
-    // Automatically fulfill any pending add-to-cart action saved right before login!
+    // Automatically fulfill any pending add-to-cart action saved right before login
     const pending = consumePendingCartAction();
     if (pending) {
       if (pending.type === 'single' && pending.productId) {
@@ -101,7 +117,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (existingIdx >= 0) {
             loadedItems[existingIdx] = {
               ...loadedItems[existingIdx],
-              quantity: loadedItems[existingIdx].quantity + pending.quantity,
+              quantity: Math.min(MAX_PACK_QTY, loadedItems[existingIdx].quantity + pending.quantity),
             };
           } else {
             loadedItems = [...loadedItems, { product: prod, quantity: pending.quantity }];
@@ -119,7 +135,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (idx >= 0) {
             loadedItems[idx] = {
               ...loadedItems[idx],
-              quantity: loadedItems[idx].quantity + pending.quantity,
+              quantity: Math.min(MAX_PACK_QTY, loadedItems[idx].quantity + pending.quantity),
             };
           } else {
             loadedItems = [...loadedItems, { product: prod, quantity: pending.quantity }];
@@ -171,6 +187,103 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
+  }, []);
+
+  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0);
+
+  // Total parcel weight in kg (item net weights + protective outer box allowance, min 0.25kg)
+  const rawNetGrams = items.reduce(
+    (sum, item) => sum + parsePackWeightGrams(item.product.netQty) * item.quantity,
+    0
+  );
+  const parcelWeightKg =
+    items.length === 0 ? 0.5 : Math.max(0.25, Math.round(((rawNetGrams + 85) / 1000) * 100) / 100);
+
+  const calculateShippingByPincode = useCallback(
+    async (rawPincode: string, cod = false): Promise<ShippingQuote | null> => {
+      const cleanPin = rawPincode.replace(/\D/g, '').slice(0, 6);
+      if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+        setShippingQuote(null);
+        setShippingError('Enter a valid 6-digit Indian PIN code (e.g. 560050).');
+        return null;
+      }
+
+      setShippingLoading(true);
+      setShippingError(null);
+      try {
+        const res = await fetch('/api/shiprocket/rates', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pincode: cleanPin,
+            weightKg: parcelWeightKg,
+            cod,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.serviceable) {
+          setShippingQuote(null);
+          setShippingError(data.error || 'Could not calculate delivery for this PIN code.');
+          return null;
+        }
+        const quote: ShippingQuote = {
+          pincode: data.pincode,
+          charge: data.charge,
+          courierName: data.courierName,
+          etd: data.etd,
+          zoneLabel: data.zoneLabel,
+          weightKg: data.weightKg,
+          cod: Boolean(data.cod),
+          serviceable: true,
+          source: data.source,
+        };
+        setShippingQuote(quote);
+        try {
+          sessionStorage.setItem(PIN_STORAGE_KEY, cleanPin);
+        } catch {
+          // ignore
+        }
+        return quote;
+      } catch {
+        setShippingError('Network issue checking Shiprocket rates. Please try again.');
+        return null;
+      } finally {
+        setShippingLoading(false);
+      }
+    },
+    [parcelWeightKg]
+  );
+
+  // Auto-restore previously checked PIN once cart has items
+  useEffect(() => {
+    if (!isCartHydrated || items.length === 0 || shippingQuote) return;
+    try {
+      const savedPin = sessionStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin && /^[1-9][0-9]{5}$/.test(savedPin)) {
+        calculateShippingByPincode(savedPin, false);
+      }
+    } catch {
+      // ignore
+    }
+  }, [isCartHydrated, items.length, shippingQuote, calculateShippingByPincode]);
+
+  // Re-quote automatically when cart parcel weight changes significantly for an active PIN
+  useEffect(() => {
+    if (!shippingQuote || items.length === 0) return;
+    if (Math.abs(shippingQuote.weightKg - parcelWeightKg) >= 0.15) {
+      calculateShippingByPincode(shippingQuote.pincode, shippingQuote.cod);
+    }
+  }, [parcelWeightKg, items.length, shippingQuote, calculateShippingByPincode]);
+
+  const clearShippingQuote = useCallback(() => {
+    setShippingQuote(null);
+    setShippingError(null);
+    try {
+      sessionStorage.removeItem(PIN_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   }, []);
 
   const addToCart = (
@@ -242,7 +355,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       for (const product of products) {
         const idx = next.findIndex((i) => i.product.id === product.id);
         if (idx >= 0) {
-          next[idx] = { ...next[idx], quantity: next[idx].quantity + qtyPerItem };
+          next[idx] = {
+            ...next[idx],
+            quantity: Math.min(MAX_PACK_QTY, next[idx].quantity + qtyPerItem),
+          };
         } else {
           next.push({ product, quantity: qtyPerItem });
         }
@@ -286,17 +402,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAppliedCoupon(null);
   };
 
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0);
-
   const isCouponEligible =
     appliedCoupon !== null && subtotal >= appliedCoupon.minSubtotal;
   const discountAmount = isCouponEligible
     ? Math.round((subtotal * appliedCoupon.percentOff) / 100)
     : 0;
-  const shippingCost =
-    subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_FEE;
-  const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost);
+  const shippingCost = items.length === 0 ? 0 : shippingQuote ? shippingQuote.charge : null;
+  const grandTotal = Math.max(0, subtotal - discountAmount + (shippingCost ?? 0));
 
   const applyCoupon = (rawCode: string): { ok: boolean; message: string } => {
     const code = rawCode.trim().toUpperCase();
@@ -336,10 +448,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearCart,
         totalItems,
         subtotal,
+        parcelWeightKg,
         appliedCoupon,
         discountAmount,
+        shippingQuote,
+        shippingLoading,
+        shippingError,
         shippingCost,
         grandTotal,
+        calculateShippingByPincode,
+        clearShippingQuote,
         applyCoupon,
         removeCoupon,
         isCartOpen,

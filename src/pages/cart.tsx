@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
-import { useCart, FREE_SHIPPING_THRESHOLD } from '../context/CartContext';
+import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
 import { PRODUCTS } from '../data/products';
 import {
   MAX_PACK_QTY,
@@ -32,9 +32,10 @@ import {
   AlertCircle,
   MessageSquareHeart,
   Check,
+  MapPin,
 } from 'lucide-react';
 
-const COUPON_THRESHOLD = 399;
+const COUPON_THRESHOLD = COUPON_MIN_SUBTOTAL;
 
 export default function CartPage() {
   const router = useRouter();
@@ -49,17 +50,29 @@ export default function CartPage() {
     totalItems,
     appliedCoupon,
     discountAmount,
+    parcelWeightKg,
+    shippingQuote,
+    shippingLoading,
+    shippingError,
     shippingCost,
     grandTotal,
+    calculateShippingByPincode,
     applyCoupon,
     removeCoupon,
   } = useCart();
 
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pinInput, setPinInput] = useState('');
   const [qtyNotice, setQtyNotice] = useState<string | null>(null);
   const [checkoutGuardMsg, setCheckoutGuardMsg] = useState<string | null>(null);
   const [giftNote, setGiftNote] = useState('');
+
+  useEffect(() => {
+    if (shippingQuote?.pincode && !pinInput) {
+      setPinInput(shippingQuote.pincode);
+    }
+  }, [shippingQuote, pinInput]);
 
   useEffect(() => {
     try {
@@ -86,9 +99,8 @@ export default function CartPage() {
   const firstName = user?.name.trim().split(/\s+/)[0] || '';
   const giftNoteValidation = validateGiftNote(giftNote);
 
-  const remainingForFreeShip = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const remainingForCoupon = Math.max(0, COUPON_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const progressPct = Math.min(100, Math.round((subtotal / COUPON_THRESHOLD) * 100));
 
   const inBagIds = new Set(items.map((i) => i.product.id));
   const recommended = PRODUCTS.filter((p) => !inBagIds.has(p.id));
@@ -106,16 +118,13 @@ export default function CartPage() {
         ? `Ready whenever you are, ${firstName}! Tap a 4-pack starter box below or hand-pick your family's favorite zero-maida recipes.`
         : 'Welcome! Sign in to start packing your family snack box — we save your selections securely and unlock 10% OFF on ₹399+.';
     }
-    if (remainingForFreeShip === 0 && discountAmount > 0) {
-      return `Wonderful choices${firstName ? `, ${firstName}` : ''}! You've unlocked BOTH Free Pan-India Delivery and ₹${discountAmount} OFF with ${appliedCoupon?.code}.`;
-    }
-    if (remainingForFreeShip === 0) {
-      return `Awesome — Free Pan-India Delivery is unlocked! Tap DASARA10 below to also take 10% OFF right away.`;
+    if (discountAmount > 0 && shippingQuote) {
+      return `Wonderful choices${firstName ? `, ${firstName}` : ''}! You're saving ₹${discountAmount} with ${appliedCoupon?.code}, and Shiprocket delivery to ${shippingQuote.pincode} is ₹${shippingQuote.charge}.`;
     }
     if (remainingForCoupon === 0) {
-      return `You've qualified for 10% OFF with DASARA10! Add just ₹${remainingForFreeShip} more to unlock Free Pan-India Delivery too.`;
+      return `Awesome${firstName ? `, ${firstName}` : ''}! You've qualified for 10% OFF with DASARA10 — enter your 6-digit PIN code on the right to calculate exact Shiprocket delivery charges.`;
     }
-    return `Great start${firstName ? `, ${firstName}` : ''}! Add ₹${remainingForCoupon} more to unlock 10% OFF (DASARA10), or ₹${remainingForFreeShip} more for Free Delivery.`;
+    return `Great start${firstName ? `, ${firstName}` : ''}! Add ₹${remainingForCoupon} more to unlock 10% OFF (DASARA10). Enter your PIN code anytime to see live Shiprocket delivery charges.`;
   })();
 
   const handleQtyChange = (productId: string, productName: string, nextQty: number) => {
@@ -222,7 +231,7 @@ export default function CartPage() {
           </div>
         </section>
 
-        <section className="pb-20 sm:pb-28">
+        <section className="pb-28 sm:pb-28">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             {/* Conversational Kitchen Concierge Strip */}
             <div className="rounded-[2rem] bg-white border border-[#CBE4FC] p-5 sm:p-6 shadow-[0_18px_46px_-26px_rgba(21,101,192,0.22)] space-y-4">
@@ -257,7 +266,7 @@ export default function CartPage() {
                 )}
               </div>
 
-              {/* Dual Live Milestone Progress Bar (10% OFF @ ₹399 + FREE Delivery @ ₹499) */}
+              {/* Live 10% OFF Reward + Shiprocket Dispatch Bar */}
               {items.length > 0 && (
                 <div className="pt-1 space-y-2">
                   <div className="relative h-2 w-full rounded-full bg-[#E6F2FC] overflow-hidden">
@@ -281,17 +290,9 @@ export default function CartPage() {
                       )}
                       <span>₹399 · 10% OFF (DASARA10)</span>
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1 font-bold ${
-                        remainingForFreeShip === 0 ? 'text-[#1E6B47]' : 'text-[#557494]'
-                      }`}
-                    >
-                      {remainingForFreeShip === 0 ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9E52]" />
-                      ) : (
-                        <Truck className="w-3.5 h-3.5 text-[#1565C0]" />
-                      )}
-                      <span>₹499 · FREE Pan-India Delivery</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-[#1565C0]">
+                      <Truck className="w-3.5 h-3.5 text-[#1565C0]" />
+                      <span>Shiprocket PIN Delivery · 3–4 Days Dispatch</span>
                     </span>
                   </div>
                 </div>
@@ -690,6 +691,68 @@ export default function CartPage() {
                     )}
                   </div>
 
+                  {/* Shiprocket Live PIN-Code Delivery Calculator */}
+                  <div className="rounded-2xl bg-[#F4FAFF] border border-[#CBE4FC] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#1565C0]">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>Shiprocket PIN Delivery</span>
+                      </span>
+                      <span className="text-[10px] font-mono text-[#557494]">
+                        Parcel ~{parcelWeightKg.toFixed(2)} kg
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={pinInput}
+                        onChange={(e) => {
+                          const clean = e.target.value.replace(/\D/g, '').slice(0, 6);
+                          setPinInput(clean);
+                          if (clean.length === 6) {
+                            calculateShippingByPincode(clean, false);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            calculateShippingByPincode(pinInput, false);
+                          }
+                        }}
+                        placeholder="6-digit PIN (e.g. 560050)"
+                        aria-label="Delivery PIN code"
+                        className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-white border border-[#CBE4FC] text-xs font-mono font-bold text-[#0E2A47] placeholder:font-sans placeholder:font-normal placeholder:text-[#8CA3BA] focus:outline-none focus:border-[#1565C0]"
+                      />
+                      <button
+                        type="button"
+                        disabled={shippingLoading}
+                        onClick={() => calculateShippingByPincode(pinInput, false)}
+                        className="px-4 py-2.5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-bold transition-colors flex-shrink-0"
+                      >
+                        {shippingLoading ? 'Checking...' : 'Check'}
+                      </button>
+                    </div>
+
+                    {shippingError && (
+                      <p className="text-[11px] font-semibold text-[#C2410C]">{shippingError}</p>
+                    )}
+
+                    {shippingQuote && (
+                      <div className="rounded-xl bg-white border border-[#BBE5CE] px-3 py-2 text-[11px] space-y-0.5">
+                        <div className="flex items-center justify-between font-bold text-[#1E6B47]">
+                          <span>
+                            {shippingQuote.courierName}
+                          </span>
+                          <span className="font-mono text-[#1565C0]">₹{shippingQuote.charge}</span>
+                        </div>
+                        <p className="text-[#4A647E]">{shippingQuote.etd}</p>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Line-by-Line Totals */}
                   <div className="space-y-3 text-sm text-[#2B4C6F]">
                     <div className="flex justify-between">
@@ -702,13 +765,20 @@ export default function CartPage() {
                         <span className="font-mono">−₹{discountAmount}</span>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <span>Pan-India Delivery</span>
-                      <span className="font-mono font-bold">
-                        {shippingCost === 0 ? (
-                          <span className="text-[#2E9E52]">FREE</span>
+                    <div className="flex justify-between items-center gap-2">
+                      <span>Shiprocket Delivery</span>
+                      <span className="font-mono font-bold text-right">
+                        {shippingCost !== null && shippingQuote ? (
+                          <span className="text-[#1565C0]">
+                            ₹{shippingCost}{' '}
+                            <span className="text-[10px] font-normal text-[#557494]">
+                              ({shippingQuote.pincode})
+                            </span>
+                          </span>
                         ) : (
-                          <span className="text-[#1565C0]">₹{shippingCost}</span>
+                          <span className="text-xs font-sans text-[#557494]">
+                            Enter PIN above
+                          </span>
                         )}
                       </span>
                     </div>
@@ -721,9 +791,16 @@ export default function CartPage() {
                   </div>
 
                   <div className="pt-4 border-t border-[#EFF6FC] flex justify-between items-baseline">
-                    <span className="font-sans text-base font-extrabold text-[#0E2A47]">
-                      Grand Total
-                    </span>
+                    <div>
+                      <span className="font-sans text-base font-extrabold text-[#0E2A47] block">
+                        {shippingCost !== null ? 'Grand Total' : 'Items Total'}
+                      </span>
+                      {shippingCost === null && (
+                        <span className="text-[10px] text-[#557494]">
+                          + Shiprocket PIN delivery at checkout
+                        </span>
+                      )}
+                    </div>
                     <span className="font-mono text-2xl font-extrabold text-[#1565C0]">
                       ₹{grandTotal}
                     </span>

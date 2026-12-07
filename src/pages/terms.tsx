@@ -44,7 +44,7 @@ const CLAUSES: Clause[] = [
     detail:
       'All net weights, ingredient lists, and nutritional values published on our website reflect actual laboratory-tested declarations printed on Nutri Elan packaging.',
     icon: Package,
-    link: { href: '/ingredients', label: 'Inspect Full Ingredient Labels' },
+    link: { href: '/shop', label: 'Browse Products & Pack Labels' },
   },
   {
     id: 'clause-2',
@@ -61,7 +61,7 @@ const CLAUSES: Clause[] = [
     title: 'Shipping & Delivery',
     statement: 'Delivery timelines may vary depending on location and external factors.',
     detail:
-      'We dispatch fresh batches from Bengaluru across India via trusted courier partners. Free shipping applies on eligible orders above ₹499.',
+      'We dispatch fresh batches from Bengaluru within 3–4 days across India via Shiprocket courier partners. Delivery charges are automatically calculated at checkout based on your delivery PIN code.',
     icon: Truck,
     link: { href: '/shipping', label: 'View Shipping & Delivery Policy' },
   },
@@ -83,7 +83,7 @@ const CLAUSES: Clause[] = [
     detail:
       'Nutri Elan snacks are crafted in facilities that handle tree nuts (almonds, cashews, walnuts), peanuts, and dairy (pure ghee). Always review allergen notes on the pack before serving.',
     icon: AlertCircle,
-    link: { href: '/ingredients', label: 'Check Allergen Information' },
+    link: { href: '/shop', label: 'Check Allergen Notes on Product Pages' },
   },
   {
     id: 'clause-6',
@@ -101,7 +101,7 @@ const CLAUSES: Clause[] = [
     statement:
       'All website content, images, logos, and designs belong to Nutri Elan and cannot be copied without permission.',
     detail:
-      'This includes product photography, packaging artwork, brand films, copywriting, and trademarks owned by Nutri Elan Foods Private Limited.',
+      'This includes product photography, packaging artwork, brand films, copywriting, and trademarks owned by Nutri Elan Foods.',
     icon: Copyright,
   },
   {
@@ -131,7 +131,7 @@ const CLAUSES: Clause[] = [
     statement:
       'For questions regarding these Terms & Conditions, please contact our support team.',
     detail:
-      'Reach Nutri Elan Foods Private Limited at +91 99723 87879 or email nutrielanfoods@gmail.com (Mon – Sat, 9:30 AM to 6:30 PM IST).',
+      'Reach Nutri Elan Foods at +91 99723 87879 or email nutrielanfoods@gmail.com (Mon – Sat, 9:30 AM to 6:30 PM IST).',
     icon: Headphones,
     link: { href: '/contact', label: 'Go to Contact Us' },
   },
@@ -193,7 +193,7 @@ export default function TermsPage() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#E3F1FC]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#A3D1C2]" />
-                Nutri Elan Foods Pvt. Ltd.
+                Nutri Elan Foods
               </span>
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-mono text-[#E3F1FC]">
                 <FileText className="w-3.5 h-3.5 text-[#FEF4DF]" />
@@ -332,7 +332,7 @@ export default function TermsPage() {
                     and conditions. These terms govern purchases and use of Nutri Elan food
                     products marketed by{' '}
                     <strong className="font-bold text-[#0F223D]">
-                      Nutri Elan Foods Private Limited
+                      Nutri Elan Foods
                     </strong>
                     , Bengaluru.
                   </p>

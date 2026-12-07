@@ -69,9 +69,9 @@ export default function StoryPage() {
   };
 
   const whyNutriElan = [
-    'That is exactly where the idea of Nutri Elan was born.',
-    'We started Nutri Elan with a simple mission — to create snacks that children love and parents can trust with confidence. Our products are thoughtfully made using nutritious ingredients like millets and ragi, which are naturally rich in fiber, calcium, iron, and essential nutrients important for growing children.',
-    'We strongly believe that healthy eating should never feel like a compromise. A snack can be both delicious and nourishing at the same time.',
+    'That is exactly where the idea of Nutri Elan Foods was born.',
+    'We started Nutri Elan Foods with a simple mission — to create wholesome everyday foods that children love and parents can trust with confidence. From crunchy ready-to-eat millet snacks to nourishing powder-based health drink mixes and porridges, our recipes bring together ancient grains like sprouted ragi, millets, roasted lentils, nuts, and natural sweeteners.',
+    'We strongly believe that nourishing your family should never feel like a compromise. Whether poured into a warm morning cup, stirred into porridge, or packed into a school tiffin box, everyday nutrition can be both delicious and genuinely wholesome.',
   ];
 
   const reflections = [
@@ -100,10 +100,10 @@ export default function StoryPage() {
   return (
     <>
       <Head>
-        <title>About Us | Nutri Elan — Nourishing with Love</title>
+        <title>About Us | Nutri Elan Foods — Nourishing with Love</title>
         <meta
           name="description"
-          content="Founded by two mothers in Bengaluru, Nutri Elan creates honest millet and ragi snacks that children love and parents can trust with confidence."
+          content="Founded by two mothers in Bengaluru, Nutri Elan Foods crafts wholesome millet snacks and powder-based health drink mixes that families love and parents trust."
         />
       </Head>
 
@@ -138,8 +138,9 @@ export default function StoryPage() {
             </h1>
 
             <p className="mt-4 text-sm sm:text-base text-[#DCEBFA] max-w-2xl mx-auto leading-relaxed">
-              Founded by two mothers on a simple mission — creating wholesome millet &amp; ragi
-              snacks that children genuinely love and parents trust with complete confidence.
+              Founded by two mothers on a simple mission — crafting wholesome millet snacks and
+              nourishing powder-based health drink mixes that children love and families trust every
+              day.
             </p>
           </div>
 
@@ -183,23 +184,23 @@ export default function StoryPage() {
 
                 <div className="space-y-4 text-sm sm:text-[15px] text-[#2D415B] leading-[1.8]">
                   <p className="font-semibold text-[#0F223D] text-base">
-                    At Nutri Elan, we are not just business owners — we are two mothers who truly
+                    At Nutri Elan Foods, we are not just founders — we are two mothers who truly
                     understand the everyday challenges parents face when it comes to their
-                    children&apos;s eating habits.
+                    children&apos;s daily nutrition and eating habits.
                   </p>
 
                   <p>
                     As mothers ourselves, we know how difficult it is to constantly say
-                    &ldquo;no&rdquo; to unhealthy junk foods that are easily available everywhere.
-                    Children are naturally attracted to colorful, tasty snacks loaded with
-                    preservatives, artificial flavors, and excess sugar, while parents silently
-                    worry about nutrition, immunity, and healthy growth.
+                    &ldquo;no&rdquo; to overly processed snacks and sugary commercial health drinks
+                    found everywhere. Children are naturally drawn to tasty treats and flavored
+                    drinks often loaded with preservatives, refined sugar, and artificial flavors,
+                    while parents quietly worry about real nutrition, immunity, and steady growth.
                   </p>
 
                   <p>
-                    Convincing children to eat healthy snacks, finding nutritious alternatives that
-                    kids actually enjoy, balancing taste with health, and avoiding overly processed
-                    foods in daily snacking habits — every parent knows this daily balance.
+                    Finding clean, natural alternatives — from crunchy ready-to-eat snacks to
+                    wholesome powder-based health drink mixes and porridges — that kids actually
+                    enjoy every day is a balance every household knows well.
                   </p>
                 </div>
 
@@ -255,8 +256,8 @@ export default function StoryPage() {
                     </div>
                     <div className="absolute bottom-5 left-6 right-6 text-white">
                       <p className="font-serif italic text-xl sm:text-2xl leading-snug text-[#FEF4DF]">
-                        &ldquo;Four honest recipes we proudly pack into our own children&apos;s
-                        tiffin boxes every morning.&rdquo;
+                        &ldquo;Honest snacks &amp; nourishing health mixes we proudly serve our own
+                        families every morning.&rdquo;
                       </p>
                     </div>
                   </div>
@@ -366,8 +367,9 @@ export default function StoryPage() {
                 </div>
 
                 <p className="text-sm sm:text-base text-[#2D415B] leading-relaxed font-medium bg-white/80 rounded-2xl p-5 border border-[#0C458F]/10">
-                  At Nutri Elan, we are taking a small but meaningful step toward helping families
-                  build healthier snacking habits for the next generation.
+                  At Nutri Elan Foods, we are taking a small but meaningful step toward helping
+                  families build healthier everyday eating and drinking habits for the next
+                  generation.
                 </p>
               </motion.div>
             </div>
@@ -397,8 +399,9 @@ export default function StoryPage() {
                   Our Mission
                 </h2>
                 <p className="text-sm sm:text-base text-[#2D415B] leading-[1.8] max-w-md mx-auto">
-                  To create thoughtfully made snacks that bring together clean ingredients,
-                  exceptional flavour, and everyday ease for modern households.
+                  To craft thoughtfully made snacks and powder-based health drink mixes that bring
+                  together clean ancient ingredients, honest nutrition, and everyday ease for modern
+                  households.
                 </p>
               </motion.div>
 
@@ -421,8 +424,9 @@ export default function StoryPage() {
                   Our Vision
                 </h2>
                 <p className="text-sm sm:text-base text-[#2D415B] leading-[1.8] max-w-md mx-auto">
-                  To become a leading premium snack brand that redefines everyday ready-to-eat
-                  choices for modern families through trust, taste, and thoughtful innovation.
+                  To become a trusted everyday nutrition brand that redefines wholesome snacks and
+                  natural health drink mixes for modern families through honesty, taste, and
+                  thoughtful innovation.
                 </p>
               </motion.div>
             </div>
@@ -434,7 +438,7 @@ export default function StoryPage() {
                   Handcrafted in Bengaluru
                 </span>
                 <h3 className="font-sans text-2xl sm:text-3xl font-extrabold text-white">
-                  Experience snacks both kids and parents love.
+                  Experience honest nutrition both kids and parents love.
                 </h3>
               </div>
               <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
@@ -446,10 +450,10 @@ export default function StoryPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/ingredients"
+                  href="/contact"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/30 text-white text-xs sm:text-sm font-bold hover:bg-white/15 transition-colors"
                 >
-                  <span>Inspect Ingredients</span>
+                  <span>Contact Us</span>
                 </Link>
               </div>
             </div>

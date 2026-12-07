@@ -160,7 +160,7 @@ export default function LoginPage() {
 
       <main
         id="main-content"
-        className="relative min-h-screen pt-32 sm:pt-36 pb-20 sm:pb-28 bg-gradient-to-br from-[#DCF0FE] via-[#F2F9FF] to-[#FFFDF7] overflow-hidden"
+        className="relative min-h-screen pt-28 sm:pt-36 pb-28 sm:pb-28 bg-gradient-to-br from-[#DCF0FE] via-[#F2F9FF] to-[#FFFDF7] overflow-hidden"
       >
         {/* Subtle Ambient Sky & Warm Golden Glow Orbs */}
         <div
@@ -181,8 +181,8 @@ export default function LoginPage() {
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
             className="rounded-[2.5rem] bg-white border border-[#CBE4FC] shadow-[0_36px_90px_-30px_rgba(21,101,192,0.26)] overflow-hidden grid grid-cols-1 lg:grid-cols-12"
           >
-            {/* LEFT 5 COLS — LUMINOUS SKY-CERULEAN BRAND SHOWCASE PANEL */}
-            <div className="lg:col-span-5 relative bg-gradient-to-br from-[#1662C4] via-[#247BE0] to-[#3B95F0] text-white p-8 sm:p-10 flex flex-col justify-between gap-8 overflow-hidden">
+            {/* LEFT 5 COLS (Desktop) / BOTTOM (Mobile) — LUMINOUS SKY-CERULEAN BRAND SHOWCASE PANEL */}
+            <div className="order-2 lg:order-1 lg:col-span-5 relative bg-gradient-to-br from-[#1662C4] via-[#247BE0] to-[#3B95F0] text-white p-7 sm:p-10 flex flex-col justify-between gap-7 overflow-hidden">
               <div
                 aria-hidden="true"
                 className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none"
@@ -218,8 +218,8 @@ export default function LoginPage() {
                     )}
                   </h1>
                   <p className="text-xs sm:text-sm text-[#E3F2FD] leading-relaxed">
-                    Crafted in small batches by two mothers in Bengaluru using whole millets,
-                    sprouted ragi, roasted nuts &amp; sun-ripened dates.
+                    Wholesome millet snacks &amp; nourishing sprouted ragi health drink mixes crafted
+                    in Bengaluru by two mothers — 0% maida, 100% honest ingredients.
                   </p>
                 </div>
 
@@ -259,8 +259,8 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* RIGHT 7 COLS — ELEGANT INTERACTIVE SIGN IN / CREATE ACCOUNT STUDIO */}
-            <div className="lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-6">
+            {/* RIGHT 7 COLS (Desktop) / TOP FIRST (Mobile) — ELEGANT INTERACTIVE SIGN IN / CREATE ACCOUNT STUDIO */}
+            <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5 sm:space-y-6">
               {/* Context Banner When Redirected From Clicking Add to Bag */}
               {pendingCartAction && (
                 <motion.div
@@ -545,6 +545,7 @@ export default function LoginPage() {
                           <Phone className="w-4 h-4 text-[#557494] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             type="tel"
+                            inputMode="tel"
                             autoComplete="tel"
                             value={signupForm.phone}
                             onBlur={() => setSignupTouched((t) => ({ ...t, phone: true }))}

@@ -6,7 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
-import { useCart, FREE_SHIPPING_THRESHOLD } from '../context/CartContext';
+import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
+import { OrderReviewCard } from '../components/reviews/OrderReviewCard';
 import { PRODUCTS } from '../data/products';
 import {
   GIFT_NOTE_STORAGE_KEY,
@@ -49,17 +50,18 @@ interface QuickCity {
   label: string;
   city: string;
   state: string;
+  samplePin: string;
   eta: string;
   fast?: boolean;
 }
 
 const QUICK_CITIES: QuickCity[] = [
-  { label: 'Bengaluru', city: 'Bengaluru', state: 'Karnataka', eta: '1–2 days Express', fast: true },
-  { label: 'Mumbai', city: 'Mumbai', state: 'Maharashtra', eta: '3–4 business days' },
-  { label: 'Hyderabad', city: 'Hyderabad', state: 'Telangana', eta: '2–3 business days' },
-  { label: 'Chennai', city: 'Chennai', state: 'Tamil Nadu', eta: '2–3 business days' },
-  { label: 'Delhi NCR', city: 'New Delhi', state: 'Delhi', eta: '3–5 business days' },
-  { label: 'Pune', city: 'Pune', state: 'Maharashtra', eta: '3–4 business days' },
+  { label: 'Bengaluru', city: 'Bengaluru', state: 'Karnataka', samplePin: '560050', eta: 'Dispatched in 3–4 days · 1–2 days transit', fast: true },
+  { label: 'Mumbai', city: 'Mumbai', state: 'Maharashtra', samplePin: '400001', eta: 'Dispatched in 3–4 days · 3–4 days transit' },
+  { label: 'Hyderabad', city: 'Hyderabad', state: 'Telangana', samplePin: '500001', eta: 'Dispatched in 3–4 days · 2–3 days transit' },
+  { label: 'Chennai', city: 'Chennai', state: 'Tamil Nadu', samplePin: '600001', eta: 'Dispatched in 3–4 days · 2–3 days transit' },
+  { label: 'Delhi NCR', city: 'New Delhi', state: 'Delhi', samplePin: '110001', eta: 'Dispatched in 3–4 days · 4–5 days transit' },
+  { label: 'Pune', city: 'Pune', state: 'Maharashtra', samplePin: '411001', eta: 'Dispatched in 3–4 days · 3–4 days transit' },
 ];
 
 const PIN_PREFIX_MAP: Record<string, { city: string; state: string }> = {
@@ -96,8 +98,13 @@ export default function CheckoutPage() {
     totalItems,
     appliedCoupon,
     discountAmount,
+    parcelWeightKg,
+    shippingQuote,
+    shippingLoading,
+    shippingError,
     shippingCost,
     grandTotal,
+    calculateShippingByPincode,
     applyCoupon,
     removeCoupon,
     clearCart,
@@ -154,6 +161,34 @@ export default function CheckoutPage() {
     }));
   }, [user]);
 
+  // Pre-fill PIN from earlier Cart Shiprocket check if present
+  useEffect(() => {
+    if (shippingQuote?.pincode && !shippingDetails.pincode) {
+      const prefix = shippingQuote.pincode.slice(0, 3);
+      const match = PIN_PREFIX_MAP[prefix];
+      setShippingDetails((prev) => ({
+        ...prev,
+        pincode: shippingQuote.pincode,
+        ...(match && !prev.city ? { city: match.city, state: match.state } : {}),
+      }));
+    }
+  }, [shippingQuote, shippingDetails.pincode]);
+
+  // Automatically calculate live Shiprocket rate whenever valid 6-digit PIN or paymentMethod (COD) changes
+  useEffect(() => {
+    const clean = shippingDetails.pincode.replace(/\D/g, '');
+    if (clean.length === 6 && /^[1-9][0-9]{5}$/.test(clean) && items.length > 0) {
+      const isCod = paymentMethod === 'cod';
+      if (
+        !shippingQuote ||
+        shippingQuote.pincode !== clean ||
+        shippingQuote.cod !== isCod
+      ) {
+        calculateShippingByPincode(clean, isCod);
+      }
+    }
+  }, [shippingDetails.pincode, paymentMethod, items.length, shippingQuote, calculateShippingByPincode]);
+
   const firstName = shippingDetails.fullName.trim().split(/\s+/)[0] || '';
   const fieldV = {
     fullName: validateFullName(shippingDetails.fullName),
@@ -184,12 +219,14 @@ export default function CheckoutPage() {
     shippingDetails.city.toLowerCase().includes('bangalore') ||
     shippingDetails.pincode.startsWith('560');
 
-  const deliveryEta = isBengaluru
-    ? 'Express 1–2 business days (Bengaluru)'
-    : '3–5 business days across India';
+  const deliveryEta = shippingQuote
+    ? shippingQuote.etd
+    : isBengaluru
+    ? 'Dispatched in 3–4 days · 1–2 days Bengaluru transit'
+    : 'Dispatched in 3–4 days · Pan-India via Shiprocket';
 
-  const freeShipRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const freeShipProgress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+  const offerRemaining = Math.max(0, COUPON_MIN_SUBTOTAL - subtotal);
+  const offerProgress = Math.min(100, Math.round((subtotal / COUPON_MIN_SUBTOTAL) * 100));
   const couponUnlockRemaining =
     appliedCoupon && subtotal < appliedCoupon.minSubtotal
       ? appliedCoupon.minSubtotal - subtotal
@@ -228,6 +265,7 @@ export default function CheckoutPage() {
       ...prev,
       city: qc.city,
       state: qc.state,
+      pincode: prev.pincode.length === 6 ? prev.pincode : qc.samplePin,
     }));
     setStepError(null);
   };
@@ -327,7 +365,7 @@ export default function CheckoutPage() {
 
   if (orderPlaced) {
     const waUrl = `https://wa.me/919972387879?text=${encodeURIComponent(
-      `Hi Nutri Elan! I just placed order ${orderId} for ₹${confirmedTotal}${
+      `Hi Nutri Elan Foods! I just placed order ${orderId} for ₹${confirmedTotal}${
         confirmedCoupon ? ` (Coupon: ${confirmedCoupon})` : ''
       } via ${paymentSummaryLabel}. Name: ${shippingDetails.fullName}, Occasion: ${occasion}, Address: ${shippingDetails.address}, ${shippingDetails.city} - ${shippingDetails.pincode}.`
     )}`;
@@ -340,14 +378,14 @@ export default function CheckoutPage() {
         <Header />
         <main
           id="main-content"
-          className="pt-36 pb-24 bg-gradient-to-b from-[#EBF5FE] via-[#F7FBFF] to-[#FFFFFF] min-h-screen"
+          className="pt-32 sm:pt-36 pb-28 sm:pb-24 bg-gradient-to-b from-[#EBF5FE] via-[#F7FBFF] to-[#FFFFFF] min-h-screen"
         >
-          <div className="max-w-xl mx-auto px-4 sm:px-6">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 18, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.5 }}
-              className="text-center space-y-6 bg-white p-8 sm:p-12 rounded-[2.25rem] border border-[#CBE4FC] shadow-[0_28px_70px_-28px_rgba(21,101,192,0.25)]"
+              className="text-center space-y-6 bg-white p-6 sm:p-10 rounded-[2.25rem] border border-[#CBE4FC] shadow-[0_28px_70px_-28px_rgba(21,101,192,0.25)]"
             >
               <div className="w-16 h-16 rounded-full bg-[#E6F6F0] border border-[#BBE5CE] text-[#2E9E52] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-9 h-9" />
@@ -355,7 +393,7 @@ export default function CheckoutPage() {
 
               <div className="space-y-2">
                 <span className="inline-block px-3 py-1 rounded-full bg-[#EBF5FE] text-[#1565C0] font-mono text-[10px] font-bold uppercase tracking-[0.2em]">
-                  Freshly Queued in Bengaluru
+                  Dispatched Within 3–4 Days · Bengaluru
                 </span>
                 <h1 className="editorial-display text-3xl sm:text-4xl text-[#0E2A47]">
                   Thank you,{' '}
@@ -364,13 +402,13 @@ export default function CheckoutPage() {
                   </span>
                 </h1>
                 <p className="text-sm text-[#4A647E] leading-relaxed">
-                  Your Nutri Elan box for <strong className="text-[#0E2A47]">{occasion}</strong> is
-                  confirmed and scheduled for fresh kitchen dispatch.
+                  Your Nutri Elan Foods box for <strong className="text-[#0E2A47]">{occasion}</strong> is
+                  confirmed and scheduled for fresh dispatch via Shiprocket within 3–4 days.
                 </p>
               </div>
 
               <div className="p-5 bg-[#FFFDF7] rounded-2xl border border-[#EFE2C6] text-left space-y-2 text-xs">
-                <div className="flex items-center justify-between pb-2 border-b border-[#EFE2C6]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE2C6]">
                   <span className="font-mono font-extrabold text-[#1565C0] text-sm">
                     {orderId}
                   </span>
@@ -408,6 +446,14 @@ export default function CheckoutPage() {
                   <span>Continue Shopping</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
+              </div>
+
+              {/* Post-Order Rate Us & Honest Review Widget */}
+              <div className="pt-4 border-t border-[#EBF4FC]">
+                <OrderReviewCard
+                  orderId={orderId}
+                  reviewerName={shippingDetails.fullName || 'Verified Parent'}
+                />
               </div>
             </motion.div>
           </div>
@@ -506,8 +552,27 @@ export default function CheckoutPage() {
         </section>
 
         {/* Main 2-Column Conversational Concierge + Sticky Snack Box Summary */}
-        <section className="pb-20 sm:pb-28">
+        <section className="pb-28 sm:pb-28">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Mobile Compact Live Order Strip (Always Visible Above the Form on Phones) */}
+            {items.length > 0 && (
+              <div className="lg:hidden mb-5 rounded-2xl bg-white border border-[#CBE4FC] px-4 py-3.5 shadow-xs flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#1565C0] block">
+                    Your Box · {totalItems} {totalItems === 1 ? 'Pack' : 'Packs'}
+                  </span>
+                  <span className="text-xs text-[#4A647E] truncate block">
+                    {shippingQuote
+                      ? `Shiprocket PIN ${shippingQuote.pincode}: ₹${shippingQuote.charge}`
+                      : 'Delivery calculated on Step 2 PIN'}
+                  </span>
+                </div>
+                <span className="font-mono text-xl font-extrabold text-[#1565C0] flex-shrink-0">
+                  ₹{grandTotal}
+                </span>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* LEFT 7 COLS: CONVERSATIONAL CHECKOUT CONCIERGE */}
               <div ref={conciergeRef} className="lg:col-span-7 space-y-5">
@@ -649,6 +714,7 @@ export default function CheckoutPage() {
                                 </span>
                                 <input
                                   type="tel"
+                                  inputMode="tel"
                                   value={shippingDetails.phone}
                                   onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
                                   onChange={(e) => {
@@ -746,14 +812,14 @@ export default function CheckoutPage() {
                             </p>
                           )}
 
-                          <div className="pt-2 flex items-center justify-between gap-4">
+                          <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                             <span className="text-[11px] text-[#6D859E] hidden sm:inline">
                               Press <kbd className="px-1.5 py-0.5 rounded bg-[#F2F8FE] border border-[#CBE4FC] font-mono text-[10px]">Enter</kbd> to continue
                             </span>
                             <button
                               type="button"
                               onClick={() => goToStep(2)}
-                              className="btn-shimmer ml-auto inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs sm:text-sm font-bold shadow-[0_14px_30px_-10px_rgba(21,101,192,0.5)] transition-all active:scale-[0.98]"
+                              className="btn-shimmer w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs sm:text-sm font-bold shadow-[0_14px_30px_-10px_rgba(21,101,192,0.5)] transition-all active:scale-[0.98]"
                             >
                               <span>Next: Where to Deliver</span>
                               <ArrowRight className="w-4 h-4" />
@@ -982,11 +1048,39 @@ export default function CheckoutPage() {
                             </div>
                           </div>
 
-                          {/* Instant Live Delivery ETA Strip */}
-                          {shippingDetails.city && (
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ECF9F2] border border-[#BBE5CE] text-xs font-semibold text-[#1E6B47]">
-                              <Truck className="w-3.5 h-3.5" />
-                              <span>Estimated arrival: {deliveryEta}</span>
+                          {/* Live Shiprocket PIN-Code Delivery Rate Card */}
+                          {shippingLoading ? (
+                            <div className="rounded-2xl bg-[#F4FAFF] border border-[#CBE4FC] p-4 flex items-center gap-3 text-xs text-[#1565C0] font-semibold">
+                              <span className="w-4 h-4 rounded-full border-2 border-[#1565C0] border-t-transparent animate-spin flex-shrink-0" />
+                              <span>Calculating live Shiprocket delivery charges for PIN {shippingDetails.pincode}...</span>
+                            </div>
+                          ) : shippingError ? (
+                            <div className="rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] p-4 text-xs font-semibold text-[#C2410C]">
+                              {shippingError}
+                            </div>
+                          ) : shippingQuote ? (
+                            <div className="rounded-2xl bg-[#ECF9F2] border border-[#BBE5CE] p-4 space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1E6B47]">
+                                  <Truck className="w-4 h-4 text-[#2E9E52]" />
+                                  <span>{shippingQuote.courierName}</span>
+                                </span>
+                                <span className="font-mono text-sm font-extrabold text-[#1565C0] bg-white px-3 py-0.5 rounded-full border border-[#BBE5CE]">
+                                  ₹{shippingQuote.charge}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#2B5D42]">
+                                PIN <strong className="font-mono">{shippingQuote.pincode}</strong> ·{' '}
+                                {shippingQuote.etd} · Parcel ~{parcelWeightKg.toFixed(2)} kg
+                              </p>
+                            </div>
+                          ) : (
+                            <div className="rounded-2xl bg-[#F4FAFF] border border-[#DCEEFB] px-4 py-3 text-xs text-[#4A647E] flex items-center gap-2">
+                              <Truck className="w-4 h-4 text-[#1565C0] flex-shrink-0" />
+                              <span>
+                                Enter your 6-digit PIN code above to automatically calculate
+                                Shiprocket delivery charges.
+                              </span>
                             </div>
                           )}
 
@@ -996,14 +1090,14 @@ export default function CheckoutPage() {
                             </p>
                           )}
 
-                          <div className="pt-2 flex items-center justify-between gap-3">
+                          <div className="pt-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                             <button
                               type="button"
                               onClick={() => {
                                 setStepError(null);
                                 setStep(1);
                               }}
-                              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#F2F8FE] hover:bg-[#E3F1FD] text-[#1565C0] text-xs font-bold transition-colors"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full bg-[#F2F8FE] hover:bg-[#E3F1FD] text-[#1565C0] text-xs font-bold transition-colors"
                             >
                               <ArrowLeft className="w-3.5 h-3.5" />
                               <span>Back</span>
@@ -1012,7 +1106,7 @@ export default function CheckoutPage() {
                             <button
                               type="button"
                               onClick={() => goToStep(3)}
-                              className="btn-shimmer inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs sm:text-sm font-bold shadow-[0_14px_30px_-10px_rgba(21,101,192,0.5)] transition-all active:scale-[0.98]"
+                              className="btn-shimmer w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs sm:text-sm font-bold shadow-[0_14px_30px_-10px_rgba(21,101,192,0.5)] transition-all active:scale-[0.98]"
                             >
                               <span>Next: Payment &amp; Confirm</span>
                               <ArrowRight className="w-4 h-4" />
@@ -1180,11 +1274,11 @@ export default function CheckoutPage() {
                             </div>
                           </div>
 
-                          <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                          <div className="pt-1 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
                             <button
                               type="button"
                               onClick={() => setStep(2)}
-                              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#F2F8FE] hover:bg-[#E3F1FD] text-[#1565C0] text-xs font-bold transition-colors"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full bg-[#F2F8FE] hover:bg-[#E3F1FD] text-[#1565C0] text-xs font-bold transition-colors"
                             >
                               <ArrowLeft className="w-3.5 h-3.5" />
                               <span>Back</span>
@@ -1194,7 +1288,7 @@ export default function CheckoutPage() {
                               type="button"
                               disabled={items.length === 0}
                               onClick={handlePlaceOrder}
-                              className="btn-shimmer inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_18px_38px_-12px_rgba(21,101,192,0.55)] transition-all active:scale-[0.98] disabled:opacity-45"
+                              className="btn-shimmer w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_18px_38px_-12px_rgba(21,101,192,0.55)] transition-all active:scale-[0.98] disabled:opacity-45"
                             >
                               <Lock className="w-4 h-4" />
                               <span>Confirm &amp; Place Order · ₹{grandTotal}</span>
@@ -1259,28 +1353,28 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <>
-                      {/* Free Delivery Progress Meter */}
+                      {/* 10% OFF Reward Progress Meter */}
                       <div className="rounded-2xl bg-[#F4FAFF] border border-[#DCEEFB] p-3.5 space-y-2">
                         <div className="flex items-center justify-between text-[11px] font-bold">
-                          {freeShipRemaining === 0 ? (
+                          {offerRemaining === 0 ? (
                             <span className="text-[#1E6B47] inline-flex items-center gap-1.5">
                               <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9E52]" />
-                              <span>Free Pan-India Delivery Unlocked!</span>
+                              <span>10% OFF Unlocked (Code DASARA10)</span>
                             </span>
                           ) : (
                             <span className="text-[#1E3B5A]">
-                              Add <strong className="text-[#1565C0]">₹{freeShipRemaining}</strong>{' '}
-                              more for Free Delivery
+                              Add <strong className="text-[#1565C0]">₹{offerRemaining}</strong>{' '}
+                              more for 10% OFF (DASARA10)
                             </span>
                           )}
-                          <span className="font-mono text-[#1565C0]">{freeShipProgress}%</span>
+                          <span className="font-mono text-[#1565C0]">{offerProgress}%</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[#DCEEFB] overflow-hidden">
                           <motion.div
-                            animate={{ width: `${freeShipProgress}%` }}
+                            animate={{ width: `${offerProgress}%` }}
                             transition={{ duration: 0.4 }}
                             className={`h-full rounded-full ${
-                              freeShipRemaining === 0 ? 'bg-[#2E9E52]' : 'bg-[#2B82E5]'
+                              offerRemaining === 0 ? 'bg-[#2E9E52]' : 'bg-[#2B82E5]'
                             }`}
                           />
                         </div>
@@ -1456,14 +1550,27 @@ export default function CheckoutPage() {
                             <span className="font-mono">−₹{discountAmount}</span>
                           </div>
                         )}
-                        <div className="flex justify-between text-[#4A647E]">
-                          <span>Delivery</span>
-                          <span className="font-mono font-bold text-[#2E9E52]">
-                            {shippingCost === 0 ? 'FREE' : `₹${shippingCost}`}
+                        <div className="flex justify-between items-center gap-2 text-[#4A647E]">
+                          <span>Shiprocket Delivery</span>
+                          <span className="font-mono font-bold text-[#1565C0] text-right">
+                            {shippingLoading
+                              ? 'Calculating...'
+                              : shippingCost !== null && shippingQuote
+                              ? `₹${shippingCost} (PIN ${shippingQuote.pincode})`
+                              : 'Calculated by PIN'}
                           </span>
                         </div>
                         <div className="pt-3 border-t border-[#EBF4FC] flex justify-between items-baseline font-extrabold text-sm text-[#0E2A47]">
-                          <span>Total Payable</span>
+                          <div>
+                            <span className="block">
+                              {shippingCost !== null ? 'Total Payable' : 'Items Total'}
+                            </span>
+                            {shippingCost === null && (
+                              <span className="text-[10px] font-normal text-[#557494]">
+                                + Shiprocket delivery on Step 2 PIN
+                              </span>
+                            )}
+                          </div>
                           <span className="font-mono text-2xl text-[#1565C0]">₹{grandTotal}</span>
                         </div>
                       </div>
@@ -1485,7 +1592,7 @@ export default function CheckoutPage() {
 
                       <div className="text-center text-[11px] text-[#557494] flex items-center justify-center gap-1.5">
                         <ShieldCheck className="w-4 h-4 text-[#2E9E52]" />
-                        <span>FSSAI Certified · Fresh Bengaluru Dispatch</span>
+                        <span>FSSAI Certified · Dispatched in 3–4 Days</span>
                       </div>
                     </>
                   )}
