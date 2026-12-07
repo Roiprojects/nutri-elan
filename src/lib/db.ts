@@ -10,11 +10,18 @@ import {
   StoreCoupon,
   StoreSettings,
 } from '../types/admin';
+import {
+  isPostgresConfigured,
+  getPostgresDisplayInfo,
+  getActivePool,
+  getLastPostgresError,
+  readFullDatabaseFromPg,
+  writeFullDatabaseToPg,
+} from './postgres';
 
 const KV_STORAGE_KEY = 'nutrielan:backend:db:v1';
 
 function getLocalStorePath(): string {
-  // Vercel serverless filesystem is read-only outside /tmp
   if (process.env.VERCEL === '1') {
     return '/tmp/nutri-elan-store.json';
   }
@@ -31,32 +38,55 @@ function getKvConfig(): { url: string; token: string } | null {
 }
 
 export function getStorageMode(): {
-  mode: 'cloud_kv' | 'local_file' | 'serverless_tmp';
+  mode: 'postgresql' | 'postgresql_fallback' | 'cloud_kv' | 'local_file' | 'serverless_tmp';
   label: string;
   persistentAcrossColdStarts: boolean;
+  postgres: ReturnType<typeof getPostgresDisplayInfo> & { lastError: string | null };
 } {
+  const pgInfo = { ...getPostgresDisplayInfo(), lastError: getLastPostgresError() };
+
+  if (isPostgresConfigured()) {
+    if (!pgInfo.lastError) {
+      return {
+        mode: 'postgresql',
+        label: `PostgreSQL (${pgInfo.database} @ ${pgInfo.host}:${pgInfo.port})`,
+        persistentAcrossColdStarts: true,
+        postgres: pgInfo,
+      };
+    }
+    return {
+      mode: 'postgresql_fallback',
+      label: `PostgreSQL Configured (Fallback Active — ${pgInfo.host}:${pgInfo.port} unreachable)`,
+      persistentAcrossColdStarts: false,
+      postgres: pgInfo,
+    };
+  }
+
   if (getKvConfig()) {
     return {
       mode: 'cloud_kv',
       label: 'Upstash / Vercel KV Cloud Database',
       persistentAcrossColdStarts: true,
+      postgres: pgInfo,
     };
   }
   if (process.env.VERCEL === '1') {
     return {
       mode: 'serverless_tmp',
-      label: 'Serverless Warm Store (Add KV_REST_API_URL for permanent cloud DB)',
+      label: 'Serverless Warm Store (Configure PostgreSQL env vars for permanent DB)',
       persistentAcrossColdStarts: false,
+      postgres: pgInfo,
     };
   }
   return {
     mode: 'local_file',
     label: 'Local Persistent JSON Store (data/store.json)',
     persistentAcrossColdStarts: true,
+    postgres: pgInfo,
   };
 }
 
-function buildSeedDatabase(): BackendDatabase {
+export function buildSeedDatabase(): BackendDatabase {
   const nowIso = new Date().toISOString();
 
   const products: ManagedProduct[] = PRODUCTS.map((p, idx) => ({
@@ -373,7 +403,6 @@ function buildSeedDatabase(): BackendDatabase {
   return { products, orders, reviews, inquiries, coupons, settings };
 }
 
-// Warm in-memory singleton cache (accelerates repeated serverless calls)
 const globalForDb = globalThis as unknown as { __nutriElanDb?: BackendDatabase };
 
 async function kvGet(): Promise<BackendDatabase | null> {
@@ -412,7 +441,21 @@ async function kvSet(db: BackendDatabase): Promise<void> {
 }
 
 export async function readDatabase(): Promise<BackendDatabase> {
-  // 1. Check cloud KV if configured
+  // 1. Primary Production Database: PostgreSQL
+  if (isPostgresConfigured()) {
+    try {
+      const pool = await getActivePool(false);
+      if (pool) {
+        const pgData = await readFullDatabaseFromPg(pool, buildSeedDatabase);
+        globalForDb.__nutriElanDb = pgData;
+        return pgData;
+      }
+    } catch (err) {
+      console.error('PostgreSQL read failed, falling back gracefully:', err);
+    }
+  }
+
+  // 2. Secondary Cloud Option: Upstash / Vercel KV
   const kvCfg = getKvConfig();
   if (kvCfg) {
     const remote = await kvGet();
@@ -426,12 +469,12 @@ export async function readDatabase(): Promise<BackendDatabase> {
     return seeded;
   }
 
-  // 2. Check warm memory cache first
+  // 3. Warm in-memory cache
   if (globalForDb.__nutriElanDb) {
     return globalForDb.__nutriElanDb;
   }
 
-  // 3. Read local/tmp JSON file if present
+  // 4. Local / tmp JSON fallback
   const storePath = getLocalStorePath();
   try {
     if (fs.existsSync(storePath)) {
@@ -443,7 +486,7 @@ export async function readDatabase(): Promise<BackendDatabase> {
       }
     }
   } catch {
-    // Fall through to clean seed
+    // fall through
   }
 
   const seeded = buildSeedDatabase();
@@ -454,11 +497,26 @@ export async function readDatabase(): Promise<BackendDatabase> {
 export async function writeDatabase(db: BackendDatabase): Promise<void> {
   globalForDb.__nutriElanDb = db;
 
+  // 1. Primary Production Database: PostgreSQL
+  if (isPostgresConfigured()) {
+    try {
+      const pool = await getActivePool(false);
+      if (pool) {
+        await writeFullDatabaseToPg(pool, db);
+        return;
+      }
+    } catch (err) {
+      console.error('PostgreSQL write failed, preserving warm fallback:', err);
+    }
+  }
+
+  // 2. Cloud KV fallback
   if (getKvConfig()) {
     await kvSet(db);
     return;
   }
 
+  // 3. Local / tmp JSON fallback
   const storePath = getLocalStorePath();
   try {
     const dir = path.dirname(storePath);
@@ -467,6 +525,6 @@ export async function writeDatabase(db: BackendDatabase): Promise<void> {
     }
     fs.writeFileSync(storePath, JSON.stringify(db, null, 2), 'utf8');
   } catch {
-    // Keep in-memory state if disk write fails
+    // keep warm in-memory state
   }
 }
