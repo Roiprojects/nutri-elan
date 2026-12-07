@@ -397,6 +397,60 @@ export default function AdminInventoryPage() {
         </div>
       )}
 
+      {/* Catalog Stock Health Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="relative bg-white rounded-3xl p-5 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.14)] overflow-hidden">
+          <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1565C0] to-[#4AA3F7]" />
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#557494]">
+            Active Catalog SKUs
+          </span>
+          <div className="font-mono tabular-nums text-2xl font-extrabold text-[#0E2A47] mt-1">
+            {products.length} Products
+          </div>
+          <p className="text-[11px] text-[#557494] mt-0.5">
+            {products.filter((p) => p.inStock).length} live in stock on storefront
+          </p>
+        </div>
+
+        <div className="relative bg-white rounded-3xl p-5 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.14)] overflow-hidden">
+          <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1E8E4A] to-[#4ADE80]" />
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#557494]">
+            Total Warehouse Packs
+          </span>
+          <div className="font-mono tabular-nums text-2xl font-extrabold text-[#0E2A47] mt-1">
+            {products.reduce((s, p) => s + p.stockUnits, 0).toLocaleString('en-IN')} Units
+          </div>
+          <p className="text-[11px] text-[#1E6B47] font-semibold mt-0.5">
+            Ready across Bengaluru small-batch shelves
+          </p>
+        </div>
+
+        <div className="relative bg-white rounded-3xl p-5 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.14)] overflow-hidden">
+          <span
+            className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
+              lowStockItems.length + expiringItems.length > 0
+                ? 'from-[#DC2626] to-[#F59E0B]'
+                : 'from-[#1E8E4A] to-[#4ADE80]'
+            }`}
+          />
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#557494]">
+            Stock &amp; Expiry Alerts
+          </span>
+          <div className="font-mono tabular-nums text-2xl font-extrabold text-[#0E2A47] mt-1">
+            {lowStockItems.length + expiringItems.length} Alerts
+          </div>
+          <p
+            className={`text-[11px] font-semibold mt-0.5 ${
+              lowStockItems.length + expiringItems.length > 0
+                ? 'text-[#C2410C]'
+                : 'text-[#1E6B47]'
+            }`}
+          >
+            {lowStockItems.length} low-stock · {expiringItems.length} expiry watch
+          </p>
+        </div>
+      </div>
+
       {/* Low-Stock & Batch Expiry Alert Center Banner */}
       {(lowStockItems.length > 0 || expiringItems.length > 0) && (
         <div className="rounded-3xl bg-gradient-to-r from-[#FFF7ED] via-[#FFFBEB] to-[#FFF5F5] border border-[#FDBA74] p-5 space-y-4">
@@ -492,15 +546,20 @@ export default function AdminInventoryPage() {
           const isExpiring = daysLeft !== null && daysLeft <= 30;
           const isDataImg = prod.primaryImage.startsWith('data:');
 
+          const stockBarPct = Math.min(
+            100,
+            Math.round((prod.stockUnits / Math.max(1, prod.lowStockThreshold * 3)) * 100)
+          );
+
           return (
             <div
               key={prod.id}
-              className={`bg-white rounded-3xl p-5 border shadow-sm space-y-4 ${
+              className={`bg-white rounded-3xl p-5 border shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] hover:shadow-[0_20px_42px_-18px_rgba(21,101,192,0.22)] hover:-translate-y-0.5 transition-all space-y-4 ${
                 isOut
                   ? 'border-[#FCA5A5]'
                   : isLow
                   ? 'border-[#FDBA74]'
-                  : 'border-[#DCEEFB]'
+                  : 'border-[#D9E8F7]'
               }`}
             >
               <div className="flex items-start gap-4">
@@ -564,6 +623,32 @@ export default function AdminInventoryPage() {
                       {prod.inStock ? 'Active · In Stock' : 'Paused · Out of Stock'}
                     </button>
                   </div>
+                </div>
+              </div>
+
+              {/* Visual Stock Health Gauge */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-[#557494]">Stock Capacity Level</span>
+                  <span
+                    className={`font-mono font-extrabold ${
+                      isOut ? 'text-[#B42318]' : isLow ? 'text-[#C2410C]' : 'text-[#1E6B47]'
+                    }`}
+                  >
+                    {prod.stockUnits} / {prod.lowStockThreshold * 3} target
+                  </span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-[#EDF4FC] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      isOut
+                        ? 'bg-[#DC2626]'
+                        : isLow
+                        ? 'bg-gradient-to-r from-[#EA580C] to-[#F59E0B]'
+                        : 'bg-gradient-to-r from-[#1E8E4A] to-[#4ADE80]'
+                    }`}
+                    style={{ width: `${Math.max(prod.stockUnits > 0 ? 8 : 0, stockBarPct)}%` }}
+                  />
                 </div>
               </div>
 

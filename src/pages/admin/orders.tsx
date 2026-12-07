@@ -28,13 +28,13 @@ const STATUS_OPTIONS: Array<{ value: OrderStatus | 'all'; label: string }> = [
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
-const STATUS_BADGE: Record<OrderStatus, string> = {
-  confirmed: 'bg-[#EBF5FE] text-[#1565C0]',
-  preparing: 'bg-[#FEF4DF] text-[#9A6310]',
-  packed: 'bg-[#F3E8FF] text-[#6B21A8]',
-  shipped: 'bg-[#E0F2FE] text-[#0369A1]',
-  delivered: 'bg-[#ECF9F2] text-[#1E6B47]',
-  cancelled: 'bg-[#FFF1F2] text-[#B42318]',
+const STATUS_BADGE: Record<OrderStatus, { pill: string; dot: string }> = {
+  confirmed: { pill: 'bg-[#EBF5FE] text-[#1565C0] border-[#CBE4FC]', dot: 'bg-[#1565C0]' },
+  preparing: { pill: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]', dot: 'bg-[#D97706]' },
+  packed: { pill: 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]', dot: 'bg-[#7C3AED]' },
+  shipped: { pill: 'bg-[#E0F2FE] text-[#0369A1] border-[#BAE6FD]', dot: 'bg-[#0284C7]' },
+  delivered: { pill: 'bg-[#ECF9F2] text-[#1E6B47] border-[#BBE5CE]', dot: 'bg-[#2E9E52]' },
+  cancelled: { pill: 'bg-[#FFF1F2] text-[#B42318] border-[#FECACA]', dot: 'bg-[#DC2626]' },
 };
 
 export default function AdminOrdersPage() {
@@ -245,8 +245,62 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
+      {/* Quick Live Metrics Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          {
+            label: 'Orders Shown',
+            val: String(orders.length),
+            accent: 'from-[#1565C0] to-[#4AA3F7]',
+            sub: statusFilter === 'all' ? 'All statuses' : `Filter: ${statusFilter}`,
+          },
+          {
+            label: 'Awaiting Dispatch',
+            val: String(
+              orders.filter(
+                (o) =>
+                  o.status === 'confirmed' || o.status === 'preparing' || o.status === 'packed'
+              ).length
+            ),
+            accent: 'from-[#D97706] to-[#FBBF24]',
+            sub: 'Ready for Shiprocket AWB',
+          },
+          {
+            label: 'Shipped & Delivered',
+            val: String(
+              orders.filter((o) => o.status === 'shipped' || o.status === 'delivered').length
+            ),
+            accent: 'from-[#1E8E4A] to-[#4ADE80]',
+            sub: 'Dispatched from Bengaluru',
+          },
+          {
+            label: 'Total Value',
+            val: `₹${orders
+              .filter((o) => o.status !== 'cancelled')
+              .reduce((s, o) => s + o.grandTotal, 0)
+              .toLocaleString('en-IN')}`,
+            accent: 'from-[#7C3AED] to-[#A78BFA]',
+            sub: 'Active order volume',
+          },
+        ].map((kpi) => (
+          <div
+            key={kpi.label}
+            className="relative bg-white rounded-3xl p-4 sm:p-5 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.14)] overflow-hidden"
+          >
+            <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${kpi.accent}`} />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#557494] block">
+              {kpi.label}
+            </span>
+            <span className="font-mono tabular-nums text-2xl font-extrabold text-[#0E2A47] mt-1 block">
+              {kpi.val}
+            </span>
+            <span className="text-[11px] text-[#557494] block mt-0.5">{kpi.sub}</span>
+          </div>
+        ))}
+      </div>
+
       {/* Filters & Search */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#DCEEFB] space-y-4">
+      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.14)] space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {STATUS_OPTIONS.map((opt) => {
@@ -282,10 +336,10 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white rounded-3xl border border-[#DCEEFB] shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F4FAFF] border-b border-[#DCEEFB] text-[#4A647E]">
+            <thead className="bg-[#F4F9FE] border-b border-[#DCEEFB] text-[#4A647E] text-[11px] font-mono uppercase tracking-wider">
               <tr>
                 <th className="py-3.5 px-4 font-bold">Order ID</th>
                 <th className="py-3.5 px-4 font-bold">Customer</th>
@@ -359,24 +413,38 @@ export default function AdminOrdersPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize ${
-                          STATUS_BADGE[ord.status]
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold capitalize ${
+                          STATUS_BADGE[ord.status].pill
                         }`}
                       >
-                        {ord.status}
+                        <span className={`w-1.5 h-1.5 rounded-full ${STATUS_BADGE[ord.status].dot}`} />
+                        <span>{ord.status}</span>
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openOrder(ord);
-                        }}
-                        className="px-3 py-1.5 rounded-full bg-[#EBF5FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-[11px] font-bold transition-colors"
-                      >
-                        Inspect
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          title="Print GST Invoice"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            printGstInvoice(ord, storeSettings);
+                          }}
+                          className="p-1.5 rounded-full bg-[#F4FAFF] hover:bg-[#1565C0] text-[#1565C0] hover:text-white border border-[#DCEEFB] transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openOrder(ord);
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-[#EBF5FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-[11px] font-bold transition-colors"
+                        >
+                          Inspect
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -389,34 +457,35 @@ export default function AdminOrdersPage() {
       {/* Slide-Over Order Fulfillment Drawer */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 bg-[#0A2652]/50 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-[#06142B]/60 backdrop-blur-sm flex justify-end"
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl p-6 space-y-6"
+            className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#EBF4FC]">
+            <div className="sticky top-0 z-10 bg-gradient-to-r from-[#0A254D] to-[#1565C0] text-white px-6 py-5 flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#1565C0]">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#A8D4FC]">
                   Order Fulfillment Details
                 </span>
-                <h2 className="font-mono text-2xl font-extrabold text-[#0E2A47] mt-0.5">
+                <h2 className="font-mono text-2xl font-extrabold text-white mt-0.5">
                   {selected.id}
                 </h2>
-                <p className="text-xs text-[#557494]">
+                <p className="text-xs text-[#D6EBFE]">
                   Placed {new Date(selected.createdAt).toLocaleString('en-IN')} · {selected.occasion}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-2 rounded-full bg-[#F2F8FE] text-[#1565C0]"
+                className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
                 aria-label="Close drawer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
+            <div className="p-6 space-y-6">
 
             {/* Customer & Delivery Address */}
             <div className="rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] p-4 space-y-2 text-xs">
@@ -621,6 +690,7 @@ export default function AdminOrdersPage() {
                   <span>WhatsApp Customer</span>
                 </a>
               </div>
+            </div>
             </div>
           </div>
         </div>

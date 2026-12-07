@@ -41,7 +41,8 @@ export default function AdminReviewsPage() {
     if (res.ok) {
       const data = await res.json();
       setReviews((prev) => prev.map((r) => (r.id === id ? data.review : r)));
-      showNotice('Review updated.');
+      window.dispatchEvent(new CustomEvent('nutrielan:alerts-refresh'));
+      showNotice('Review updated & synced to storefront.');
     }
   };
 
@@ -82,14 +83,17 @@ export default function AdminReviewsPage() {
       )}
 
       {/* Summary & Filter Bar */}
-      <div className="bg-white rounded-3xl p-5 border border-[#DCEEFB] flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF4DF] text-[#E59A2E] flex items-center justify-center">
+      <div className="relative bg-white rounded-3xl p-5 sm:p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden flex flex-wrap items-center justify-between gap-4">
+        <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#D97706] to-[#FBBF24]" />
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7] text-[#D97706] flex items-center justify-center">
             <Star className="w-6 h-6 fill-current" />
           </div>
           <div>
-            <span className="font-mono text-2xl font-extrabold text-[#0E2A47]">{avg} / 5.0</span>
-            <p className="text-xs text-[#557494]">{reviews.length} reviews shown</p>
+            <span className="font-mono tabular-nums text-2xl font-extrabold text-[#0E2A47]">
+              {avg} / 5.0
+            </span>
+            <p className="text-xs text-[#557494]">{reviews.length} family reviews shown</p>
           </div>
         </div>
 
@@ -121,10 +125,14 @@ export default function AdminReviewsPage() {
           reviews.map((rev) => (
             <div
               key={rev.id}
-              className="bg-white rounded-3xl p-5 sm:p-6 border border-[#DCEEFB] shadow-2xs space-y-3"
+              className="bg-white rounded-3xl p-5 sm:p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] space-y-3.5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
+                <div className="flex items-start gap-3">
+                  <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FEF4DF] to-[#FDE68A] text-[#92400E] font-mono text-xs font-extrabold flex items-center justify-center flex-shrink-0">
+                    {rev.reviewerName.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-sans text-sm font-extrabold text-[#0E2A47]">
                       {rev.reviewerName}
@@ -166,6 +174,7 @@ export default function AdminReviewsPage() {
                         year: 'numeric',
                       })}
                     </span>
+                  </div>
                   </div>
                 </div>
 
@@ -213,7 +222,7 @@ export default function AdminReviewsPage() {
                 </div>
               </div>
 
-              <p className="text-sm text-[#0E2A47] leading-relaxed bg-[#F7FBFF] rounded-2xl p-4 border border-[#E6F2FC]">
+              <p className="font-serif italic text-base text-[#0E2A47] leading-relaxed bg-[#FFFDF6] rounded-2xl p-4 border border-[#F1DDA8]">
                 &ldquo;{rev.comment}&rdquo;
               </p>
 

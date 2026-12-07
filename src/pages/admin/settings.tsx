@@ -113,12 +113,20 @@ export default function AdminSettingsPage() {
         {settings && (
           <form onSubmit={handleSave} className="lg:col-span-7 space-y-6 text-xs">
             {/* Section 1: Official Brand Profile */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-sm space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#EFF6FC] pb-3">
-                <Building2 className="w-4 h-4 text-[#1565C0]" />
-                <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
-                  Official Nutri Elan Foods Profile
-                </h2>
+            <div className="relative bg-white rounded-3xl p-6 sm:p-7 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-4">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1565C0] to-[#4AA3F7]" />
+              <div className="flex items-center gap-2.5 border-b border-[#EFF6FC] pb-3.5">
+                <span className="w-8 h-8 rounded-xl bg-[#EBF5FE] text-[#1565C0] flex items-center justify-center">
+                  <Building2 className="w-4 h-4" />
+                </span>
+                <div>
+                  <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                    Official Nutri Elan Foods Profile
+                  </h2>
+                  <p className="text-[11px] text-[#557494]">
+                    Printed on storefront footer, contact desk, and GST tax invoices
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -251,27 +259,49 @@ export default function AdminSettingsPage() {
             </div>
 
             {/* Section 2: Website Top Announcement Bar */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-sm space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-[#EFF6FC] pb-3">
-                <div className="flex items-center gap-2">
-                  <Megaphone className="w-4 h-4 text-[#1565C0]" />
-                  <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
-                    Storefront Announcement Bar
-                  </h2>
-                </div>
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={settings.announcementVisible}
-                    onChange={(e) =>
-                      setSettings({ ...settings, announcementVisible: e.target.checked })
-                    }
-                    className="w-4 h-4 accent-[#1565C0] rounded"
-                  />
-                  <span className="font-bold text-[#0E2A47]">
-                    {settings.announcementVisible ? 'Visible Live' : 'Hidden'}
+            <div className="relative bg-white rounded-3xl p-6 sm:p-7 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-4">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#D97706] to-[#FBBF24]" />
+              <div className="flex items-center justify-between gap-3 border-b border-[#EFF6FC] pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#FFFBEB] text-[#B45309] flex items-center justify-center">
+                    <Megaphone className="w-4 h-4" />
                   </span>
-                </label>
+                  <div>
+                    <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                      Storefront Announcement Bar
+                    </h2>
+                    <p className="text-[11px] text-[#557494]">
+                      Top promotional ribbon displayed across the live website
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.announcementVisible}
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      announcementVisible: !settings.announcementVisible,
+                    })
+                  }
+                  className="inline-flex items-center gap-2.5 focus:outline-none"
+                >
+                  <span className="font-bold text-[#0E2A47]">
+                    {settings.announcementVisible ? 'Live' : 'Hidden'}
+                  </span>
+                  <span
+                    className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center ${
+                      settings.announcementVisible ? 'bg-[#2E9E52]' : 'bg-[#CBD5E1]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                        settings.announcementVisible ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -321,51 +351,84 @@ export default function AdminSettingsPage() {
             </div>
 
             {/* Section 3: Checkout, Shipping & Alert Rules */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-sm space-y-4">
-              <div className="flex items-center gap-2 border-b border-[#EFF6FC] pb-3">
-                <Truck className="w-4 h-4 text-[#1565C0]" />
-                <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
-                  Checkout, Delivery & Alert Rules
-                </h2>
+            <div className="relative bg-white rounded-3xl p-6 sm:p-7 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-4">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1E8E4A] to-[#4ADE80]" />
+              <div className="flex items-center gap-2.5 border-b border-[#EFF6FC] pb-3.5">
+                <span className="w-8 h-8 rounded-xl bg-[#ECF9F2] text-[#1E6B47] flex items-center justify-center">
+                  <Truck className="w-4 h-4" />
+                </span>
+                <div>
+                  <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                    Checkout, Delivery &amp; Alert Rules
+                  </h2>
+                  <p className="text-[11px] text-[#557494]">
+                    Control Cash on Delivery, Free Shipping thresholds, and stock alerts
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={settings.codEnabled}
-                    onChange={(e) => setSettings({ ...settings, codEnabled: e.target.checked })}
-                    className="w-4 h-4 mt-0.5 accent-[#1565C0]"
-                  />
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.codEnabled}
+                  onClick={() => setSettings({ ...settings, codEnabled: !settings.codEnabled })}
+                  className="text-left flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#F7FAFE] hover:bg-[#EBF5FE] border border-[#DCEEFB] transition-colors"
+                >
                   <div>
                     <span className="block font-extrabold text-[#0E2A47]">
-                      Enable Cash on Delivery (COD)
+                      Cash on Delivery (COD)
                     </span>
                     <span className="text-[11px] text-[#557494]">
-                      Allow shoppers to select Cash on Delivery at checkout
+                      Allow shoppers to pay at doorstep
                     </span>
                   </div>
-                </label>
+                  <span
+                    className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center flex-shrink-0 ${
+                      settings.codEnabled ? 'bg-[#2E9E52]' : 'bg-[#CBD5E1]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                        settings.codEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
+                </button>
 
-                <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={settings.lowStockAlertEnabled}
-                    onChange={(e) =>
-                      setSettings({ ...settings, lowStockAlertEnabled: e.target.checked })
-                    }
-                    className="w-4 h-4 mt-0.5 accent-[#1565C0]"
-                  />
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.lowStockAlertEnabled}
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      lowStockAlertEnabled: !settings.lowStockAlertEnabled,
+                    })
+                  }
+                  className="text-left flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#F7FAFE] hover:bg-[#EBF5FE] border border-[#DCEEFB] transition-colors"
+                >
                   <div>
                     <span className="block font-extrabold text-[#0E2A47] flex items-center gap-1.5">
                       <Bell className="w-3.5 h-3.5 text-[#1565C0]" />
-                      Low-Stock & Expiry Alerts
+                      Low-Stock &amp; Expiry Alerts
                     </span>
                     <span className="text-[11px] text-[#557494]">
-                      Show alert bell badges when any pack dips below threshold
+                      Show alert bell badges for low packs
                     </span>
                   </div>
-                </label>
+                  <span
+                    className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center flex-shrink-0 ${
+                      settings.lowStockAlertEnabled ? 'bg-[#2E9E52]' : 'bg-[#CBD5E1]'
+                    }`}
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                        settings.lowStockAlertEnabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
+                </button>
 
                 <div>
                   <label className="block font-bold text-[#0E2A47] mb-1">
@@ -428,8 +491,9 @@ export default function AdminSettingsPage() {
           {/* Change Admin Password */}
           <form
             onSubmit={handleChangePassword}
-            className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-sm space-y-4 text-xs"
+            className="relative bg-white rounded-3xl p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-4 text-xs"
           >
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0A254D] to-[#1565C0]" />
             <div className="flex items-center justify-between border-b border-[#EFF6FC] pb-3">
               <div className="flex items-center gap-2">
                 <Lock className="w-4 h-4 text-[#1565C0]" />

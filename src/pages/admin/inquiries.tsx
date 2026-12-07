@@ -48,6 +48,7 @@ export default function AdminInquiriesPage() {
     if (res.ok) {
       const data = await res.json();
       setInquiries((prev) => prev.map((i) => (i.id === id ? data.inquiry : i)));
+      window.dispatchEvent(new CustomEvent('nutrielan:alerts-refresh'));
       showNotice('Inquiry updated.');
     }
   };
@@ -119,10 +120,24 @@ export default function AdminInquiriesPage() {
             return (
               <div
                 key={inq.id}
-                className="bg-white rounded-3xl p-5 sm:p-6 border border-[#DCEEFB] shadow-2xs space-y-4"
+                className={`bg-white rounded-3xl p-5 sm:p-6 border border-[#D9E8F7] border-l-4 shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] space-y-4 ${
+                  inq.status === 'new'
+                    ? 'border-l-[#D97706]'
+                    : inq.status === 'in_progress'
+                    ? 'border-l-[#1565C0]'
+                    : 'border-l-[#2E9E52]'
+                }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1">
+                  <div className="flex items-start gap-3">
+                    <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EBF5FE] to-[#D6EBFE] text-[#1565C0] font-mono text-xs font-extrabold flex items-center justify-center flex-shrink-0">
+                      {inq.name
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((w) => w[0]?.toUpperCase() || '')
+                        .join('')}
+                    </span>
+                    <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-sans text-base font-extrabold text-[#0E2A47]">
                         {inq.name}
@@ -158,6 +173,7 @@ export default function AdminInquiriesPage() {
                           minute: '2-digit',
                         })}
                       </span>
+                    </div>
                     </div>
                   </div>
 

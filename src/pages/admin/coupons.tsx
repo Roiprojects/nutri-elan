@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { StoreCoupon } from '../../types/admin';
-import { Tag, Plus, Check, Trash2, RefreshCw } from 'lucide-react';
+import { Tag, Plus, Check, Trash2, RefreshCw, Copy } from 'lucide-react';
 
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<StoreCoupon[]>([]);
@@ -114,13 +114,21 @@ export default function AdminCouponsPage() {
         {/* Create Coupon Card */}
         <form
           onSubmit={handleCreate}
-          className="lg:col-span-5 bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-2xs space-y-4 text-xs"
+          className="relative lg:col-span-5 bg-white rounded-3xl p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-4 text-xs"
         >
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-[#EBF5FE] text-[#1565C0] flex items-center justify-center">
+          <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1565C0] to-[#4AA3F7]" />
+          <div className="flex items-center gap-2.5 border-b border-[#EFF6FC] pb-3">
+            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#EBF5FE] to-[#D6EBFE] text-[#1565C0] flex items-center justify-center">
               <Plus className="w-4 h-4" />
             </span>
-            <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">Create New Coupon</h2>
+            <div>
+              <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                Create New Coupon
+              </h2>
+              <p className="text-[11px] text-[#557494]">
+                Works instantly at Cart &amp; Checkout
+              </p>
+            </div>
           </div>
 
           <div>
@@ -187,64 +195,101 @@ export default function AdminCouponsPage() {
           </button>
         </form>
 
-        {/* Active Coupons List */}
-        <div className="lg:col-span-7 space-y-3.5">
+        {/* Perforated Promo Ticket Cards */}
+        <div className="lg:col-span-7 space-y-4">
           {coupons.map((cpn) => (
             <div
               key={cpn.id}
-              className="bg-white rounded-3xl p-5 border border-[#DCEEFB] shadow-2xs flex flex-wrap items-center justify-between gap-4"
+              className={`bg-white rounded-3xl border shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] hover:shadow-[0_20px_42px_-18px_rgba(21,101,192,0.22)] transition-all overflow-hidden flex flex-col sm:flex-row ${
+                cpn.active ? 'border-[#CBE4FC]' : 'border-[#E2E8F0] opacity-75'
+              }`}
             >
-              <div className="flex items-start gap-3.5 min-w-0">
-                <div
-                  className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 ${
-                    cpn.active
-                      ? 'bg-[#ECF9F2] text-[#1E6B47]'
-                      : 'bg-slate-100 text-slate-500'
-                  }`}
-                >
-                  <Tag className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-base font-extrabold text-[#0E2A47]">
-                      {cpn.code}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EBF5FE] text-[#1565C0] font-mono text-[10px] font-bold">
-                      {cpn.percentOff}% OFF · Min ₹{cpn.minSubtotal}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        cpn.active
-                          ? 'bg-[#ECF9F2] text-[#1E6B47]'
-                          : 'bg-slate-100 text-slate-500'
-                      }`}
-                    >
-                      {cpn.active ? 'Active' : 'Paused'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#557494] mt-1">{cpn.description}</p>
-                  <span className="text-[11px] font-mono text-[#1565C0] font-semibold mt-1 block">
-                    {cpn.usageCount} redemptions
+              {/* Left Discount Ticket Stub */}
+              <div
+                className={`sm:w-36 p-5 flex flex-row sm:flex-col items-center justify-between sm:justify-center text-center border-b sm:border-b-0 sm:border-r border-dashed ${
+                  cpn.active
+                    ? 'bg-gradient-to-br from-[#0E3F8A] to-[#1D74D6] text-white border-white/30'
+                    : 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]'
+                }`}
+              >
+                <div>
+                  <span className="font-mono text-2xl sm:text-3xl font-extrabold leading-none block">
+                    {cpn.percentOff}%
+                  </span>
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] opacity-85 block mt-1">
+                    OFF
                   </span>
                 </div>
+                <span
+                  className={`sm:mt-3 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                    cpn.active ? 'bg-white/20 text-[#FEF4DF]' : 'bg-white text-[#64748B]'
+                  }`}
+                >
+                  Min ₹{cpn.minSubtotal}
+                </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleActive(cpn)}
-                  className="px-3.5 py-1.5 rounded-full bg-[#F4FAFF] hover:bg-[#E3F1FD] border border-[#CBE4FC] text-[#1565C0] text-xs font-bold"
-                >
-                  {cpn.active ? 'Pause' : 'Activate'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteCoupon(cpn)}
-                  aria-label={`Delete ${cpn.code}`}
-                  className="p-2 rounded-full text-[#8CA3BA] hover:text-[#B42318] hover:bg-[#FFF1F2]"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+              {/* Right Ticket Details & Actions */}
+              <div className="flex-1 p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-base font-extrabold text-[#0E2A47]">
+                      <Tag className="w-3.5 h-3.5 text-[#1565C0]" />
+                      {cpn.code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(cpn.code).catch(() => {});
+                        showNotice(`Copied ${cpn.code} to clipboard!`);
+                      }}
+                      title="Copy code"
+                      className="p-1 rounded-lg hover:bg-[#EBF5FE] text-[#557494] hover:text-[#1565C0] transition-colors"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        cpn.active
+                          ? 'bg-[#ECF9F2] text-[#1E6B47]'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          cpn.active ? 'bg-[#2E9E52]' : 'bg-slate-400'
+                        }`}
+                      />
+                      {cpn.active ? 'Live' : 'Paused'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#557494]">{cpn.description}</p>
+                  <span className="text-[11px] font-mono text-[#1565C0] font-bold block pt-0.5">
+                    {cpn.usageCount} {cpn.usageCount === 1 ? 'redemption' : 'redemptions'}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(cpn)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                      cpn.active
+                        ? 'bg-[#F4FAFF] hover:bg-[#FFF7ED] border-[#CBE4FC] hover:border-[#FED7AA] text-[#1565C0] hover:text-[#C2410C]'
+                        : 'bg-[#ECF9F2] hover:bg-[#2E9E52] border-[#BBE5CE] text-[#1E6B47] hover:text-white'
+                    }`}
+                  >
+                    {cpn.active ? 'Pause' : 'Activate'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteCoupon(cpn)}
+                    aria-label={`Delete ${cpn.code}`}
+                    className="p-2 rounded-full text-[#8CA3BA] hover:text-[#B42318] hover:bg-[#FFF1F2] transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

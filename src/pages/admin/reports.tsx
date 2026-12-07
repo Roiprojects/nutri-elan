@@ -207,14 +207,17 @@ export default function AdminReportsPage() {
       {s && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-sm space-y-2">
+            <div className="relative bg-white rounded-3xl p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-2">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1565C0] to-[#4AA3F7]" />
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#557494]">Gross Sales</span>
-                <span className="w-9 h-9 rounded-xl bg-[#EBF5FE] text-[#1565C0] flex items-center justify-center">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494]">
+                  Gross Sales
+                </span>
+                <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EBF5FE] to-[#D6EBFE] text-[#1565C0] flex items-center justify-center">
                   <IndianRupee className="w-4 h-4" />
                 </span>
               </div>
-              <div className="font-mono text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
+              <div className="font-mono tabular-nums text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
                 ₹{s.grossRevenue.toLocaleString('en-IN')}
               </div>
               <p className="text-[11px] text-[#557494] font-semibold">
@@ -222,29 +225,35 @@ export default function AdminReportsPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-sm space-y-2">
+            <div className="relative bg-white rounded-3xl p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-2">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1E8E4A] to-[#4ADE80]" />
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#557494]">Taxable Goods Value</span>
-                <span className="w-9 h-9 rounded-xl bg-[#ECF9F2] text-[#1E6B47] flex items-center justify-center">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494]">
+                  Taxable Goods
+                </span>
+                <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#ECF9F2] to-[#D1F2E0] text-[#1E6B47] flex items-center justify-center">
                   <Receipt className="w-4 h-4" />
                 </span>
               </div>
-              <div className="font-mono text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
+              <div className="font-mono tabular-nums text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
                 ₹{s.taxableValue.toLocaleString('en-IN')}
               </div>
-              <p className="text-[11px] text-[#1E6B47] font-semibold">
+              <p className="text-[11px] text-[#1E6B47] font-bold">
                 Net product value ex-5% GST
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-sm space-y-2">
+            <div className="relative bg-white rounded-3xl p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-2">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#D97706] to-[#FBBF24]" />
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#557494]">5% GST Collected</span>
-                <span className="w-9 h-9 rounded-xl bg-[#FEF4DF] text-[#9A6310] flex items-center justify-center">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494]">
+                  5% GST Collected
+                </span>
+                <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFFBEB] to-[#FEF3C7] text-[#B45309] flex items-center justify-center">
                   <Percent className="w-4 h-4" />
                 </span>
               </div>
-              <div className="font-mono text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
+              <div className="font-mono tabular-nums text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
                 ₹{s.gstCollected.toLocaleString('en-IN')}
               </div>
               <p className="text-[11px] font-mono text-[#557494] font-semibold">
@@ -252,14 +261,17 @@ export default function AdminReportsPage() {
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-sm space-y-2">
+            <div className="relative bg-white rounded-3xl p-6 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-2">
+              <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7C3AED] to-[#A78BFA]" />
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#557494]">Shipping &amp; Discounts</span>
-                <span className="w-9 h-9 rounded-xl bg-[#F3E8FF] text-[#6B21A8] flex items-center justify-center">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494]">
+                  Shipping &amp; Promos
+                </span>
+                <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F5F3FF] to-[#EDE9FE] text-[#6D28D9] flex items-center justify-center">
                   <Truck className="w-4 h-4" />
                 </span>
               </div>
-              <div className="font-mono text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
+              <div className="font-mono tabular-nums text-2xl sm:text-3xl font-extrabold text-[#0E2A47]">
                 ₹{s.totalShipping.toLocaleString('en-IN')}
               </div>
               <p className="text-[11px] text-[#557494] font-semibold">
@@ -415,7 +427,7 @@ export default function AdminReportsPage() {
           </div>
 
           {/* Itemized GST Sales Ledger */}
-          <div className="bg-white rounded-3xl border border-[#DCEEFB] shadow-sm overflow-hidden">
+          <div className="bg-white rounded-3xl border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden">
             <div className="px-6 py-4 border-b border-[#DCEEFB] flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
@@ -437,7 +449,7 @@ export default function AdminReportsPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F4FAFF] border-b border-[#DCEEFB] text-[#4A647E]">
+                <thead className="bg-[#F4F9FE] border-b border-[#DCEEFB] text-[#4A647E] text-[11px] font-mono uppercase tracking-wider">
                   <tr>
                     <th className="py-3 px-4 font-bold">Invoice</th>
                     <th className="py-3 px-4 font-bold">Date</th>
