@@ -7,7 +7,7 @@ import { Logo } from './Logo';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { PRODUCTS } from '../../data/products';
+import { useStorefront } from '../../context/StorefrontContext';
 import {
   Search,
   ShoppingBag,
@@ -73,6 +73,7 @@ const QUICK_PAGES = [
 export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
+  const { products: liveProducts, settings } = useStorefront();
   const { totalItems, setIsCartOpen, addToCart, applyCoupon, appliedCoupon } = useCart();
   const { count: wishlistCount } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -94,10 +95,13 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
   const userFirstName = user?.name.trim().split(/\s+/)[0] || 'Account';
   const userInitial = userFirstName.charAt(0).toUpperCase();
 
+  const promoCode = settings.announcementPromoCode || 'DASARA10';
+
   const handleApplyTopCoupon = () => {
-    applyCoupon('DASARA10');
+    if (!promoCode) return;
+    applyCoupon(promoCode);
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText('DASARA10').catch(() => {});
+      navigator.clipboard.writeText(promoCode).catch(() => {});
     }
     setCouponCopied(true);
     setTimeout(() => setCouponCopied(false), 2600);
@@ -202,23 +206,23 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
 
   const trimmed = searchQuery.trim().toLowerCase();
   const searchResults = trimmed
-    ? PRODUCTS.filter(
-        (p) =>
-          p.name.toLowerCase().includes(trimmed) ||
-          p.category.toLowerCase().includes(trimmed) ||
-          p.rawIngredientsText.toLowerCase().includes(trimmed) ||
-          p.shortDescription.toLowerCase().includes(trimmed)
-      )
+    ? liveProducts.filter(
+      (p) =>
+        p.name.toLowerCase().includes(trimmed) ||
+        p.category.toLowerCase().includes(trimmed) ||
+        p.rawIngredientsText.toLowerCase().includes(trimmed) ||
+        p.shortDescription.toLowerCase().includes(trimmed)
+    )
     : [];
 
   const matchedPages = trimmed
     ? QUICK_PAGES.filter(
-        (pg) =>
-          pg.label.toLowerCase().includes(trimmed) || pg.tag.toLowerCase().includes(trimmed)
-      )
+      (pg) =>
+        pg.label.toLowerCase().includes(trimmed) || pg.tag.toLowerCase().includes(trimmed)
+    )
     : [];
 
-  const handleQuickAdd = (e: React.MouseEvent, prod: (typeof PRODUCTS)[number]) => {
+  const handleQuickAdd = (e: React.MouseEvent, prod: (typeof liveProducts)[number]) => {
     e.stopPropagation();
     const ok = addToCart(prod, 1);
     if (!ok) {
@@ -239,87 +243,74 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
       </a>
 
       {/* Polished Sky-Cerulean Announcement Ribbon with 1-Click Coupon Pill (Fades on Scroll) */}
-      <div
-        className={`fixed top-0 inset-x-0 z-40 h-9 transition-all duration-500 ${
-          isScrolled
-            ? 'opacity-0 -translate-y-full pointer-events-none'
-            : 'opacity-100 translate-y-0'
-        }`}
-      >
-        <div className="relative w-full h-full bg-gradient-to-r from-[#1662C4] via-[#247BE0] to-[#3894F0] text-white overflow-hidden">
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(ellipse 55% 100% at 50% 0%, rgba(255,255,255,0.18), transparent 70%)',
-            }}
-          />
-          <div className="relative z-10 max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-center gap-3 sm:gap-5 text-[11px] sm:text-xs font-medium tracking-wide">
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#E8F4FE]">
-              <Sparkles className="w-3.5 h-3.5 text-[#FEF4DF]" />
-              <span>Small-Batch Bengaluru</span>
-            </span>
-
-            <span className="hidden lg:inline-block h-3 w-[1px] bg-white/25" aria-hidden="true" />
-
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-white">
-              <Truck className="w-3.5 h-3.5 text-[#FEF4DF]" />
-              <span>
-                Shiprocket Pan-India Delivery · <strong className="font-bold">Dispatched in 3–4 Days</strong>
+      {settings.announcementVisible && (
+        <div
+          className={`fixed top-0 inset-x-0 z-40 h-9 transition-all duration-500 ${
+            isScrolled
+              ? 'opacity-0 -translate-y-full pointer-events-none'
+              : 'opacity-100 translate-y-0'
+          }`}
+        >
+          <div className="relative w-full h-full bg-gradient-to-r from-[#1662C4] via-[#247BE0] to-[#3894F0] text-white overflow-hidden">
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 55% 100% at 50% 0%, rgba(255,255,255,0.18), transparent 70%)',
+              }}
+            />
+            <div className="relative z-10 max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-center gap-3 sm:gap-5 text-[11px] sm:text-xs font-medium tracking-wide">
+              <span className="inline-flex items-center gap-1.5 text-[#E8F4FE] truncate">
+                <Sparkles className="w-3.5 h-3.5 text-[#FEF4DF] flex-shrink-0 hidden sm:inline" />
+                <Truck className="w-3.5 h-3.5 text-[#FEF4DF] flex-shrink-0 sm:hidden" />
+                <span className="truncate">{settings.announcementText}</span>
               </span>
-            </span>
 
-            <span className="hidden sm:inline-block h-3 w-[1px] bg-white/25" aria-hidden="true" />
-
-            <div className="inline-flex items-center gap-2">
-              <span className="text-[#E8F4FE]">
-                <span className="hidden sm:inline">10% OFF ₹399+ with</span>
-                <span className="sm:hidden">10% OFF ₹399+ ·</span>
-              </span>
-              <button
-                type="button"
-                onClick={handleApplyTopCoupon}
-                title="Click to copy & apply DASARA10 to your bag"
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10.5px] sm:text-[11px] font-extrabold tracking-wider transition-all shadow-2xs active:scale-95 ${
-                  couponCopied || appliedCoupon?.code === 'DASARA10'
-                    ? 'bg-[#2E9E52] text-white'
-                    : 'bg-[#FEF4DF] hover:bg-white text-[#0E2A47]'
-                }`}
-              >
-                {couponCopied ? (
-                  <>
-                    <Check className="w-3 h-3 stroke-[2.6]" />
-                    <span>DASARA10 Applied</span>
-                  </>
-                ) : appliedCoupon?.code === 'DASARA10' ? (
-                  <>
-                    <Check className="w-3 h-3 stroke-[2.6]" />
-                    <span>DASARA10 Active</span>
-                  </>
-                ) : (
-                  <>
-                    <span>DASARA10</span>
-                    <Copy className="w-2.5 h-2.5 opacity-65" />
-                  </>
-                )}
-              </button>
+              {promoCode && (
+                <button
+                  type="button"
+                  onClick={handleApplyTopCoupon}
+                  title={`Click to copy & apply ${promoCode} to your bag`}
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[10.5px] sm:text-[11px] font-extrabold tracking-wider transition-all shadow-sm active:scale-95 flex-shrink-0 ${
+                    couponCopied || appliedCoupon?.code === promoCode
+                      ? 'bg-[#2E9E52] text-white'
+                      : 'bg-[#FEF4DF] hover:bg-white text-[#0E2A47]'
+                  }`}
+                >
+                  {couponCopied ? (
+                    <>
+                      <Check className="w-3 h-3 stroke-[2.6]" />
+                      <span>{promoCode} Applied</span>
+                    </>
+                  ) : appliedCoupon?.code === promoCode ? (
+                    <>
+                      <Check className="w-3 h-3 stroke-[2.6]" />
+                      <span>{promoCode} Active</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{promoCode}</span>
+                      <Copy className="w-2.5 h-2.5 opacity-65" />
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Always-Floating Sculpted Glass Capsule Header — Never a Boxy Rectangular Bar */}
       <header
         className={`fixed inset-x-0 z-40 px-3 sm:px-6 transition-all duration-500 ease-out ${
-          isScrolled ? 'top-2.5 sm:top-3.5' : 'top-[46px]'
+          isScrolled || !settings.announcementVisible ? 'top-2.5 sm:top-3.5' : 'top-[46px]'
         }`}
       >
         <div
-          className={`mx-auto rounded-full transition-all duration-500 ease-out relative overflow-visible ${
-            isScrolled
-              ? 'max-w-6xl bg-white/95 backdrop-blur-2xl border border-[#C6E2FC] shadow-[0_18px_48px_-14px_rgba(14,42,71,0.20),0_2px_10px_-2px_rgba(21,101,192,0.08)] px-4 sm:px-6 py-2'
-              : 'max-w-7xl bg-white/90 backdrop-blur-2xl border border-white/90 ring-1 ring-[#CBE4FC]/80 shadow-[0_18px_46px_-16px_rgba(14,42,71,0.18),0_2px_8px_-2px_rgba(21,101,192,0.08)] px-4 sm:px-6 py-2.5'
-          }`}
+          className={`mx-auto rounded-full transition-all duration-500 ease-out relative overflow-visible ${isScrolled
+            ? 'max-w-6xl bg-white/95 backdrop-blur-2xl border border-[#C6E2FC] shadow-[0_18px_48px_-14px_rgba(14,42,71,0.20),0_2px_10px_-2px_rgba(21,101,192,0.08)] px-4 sm:px-6 py-2'
+            : 'max-w-7xl bg-white/90 backdrop-blur-2xl border border-white/90 ring-1 ring-[#CBE4FC]/80 shadow-[0_18px_46px_-16px_rgba(14,42,71,0.18),0_2px_8px_-2px_rgba(21,101,192,0.08)] px-4 sm:px-6 py-2.5'
+            }`}
         >
           <div className="w-full flex items-center justify-between gap-3 sm:gap-4">
             {/* Left: Crisp Nutri Elan Wordmark */}
@@ -350,17 +341,15 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 <Link
                   href="/shop"
                   onClick={() => setProductsOpen(false)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] transition-all ${
-                    isProductsActive || productsOpen
-                      ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
-                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] transition-all ${isProductsActive || productsOpen
+                    ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
+                    : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
+                    }`}
                 >
                   <span>Products</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 opacity-75 transition-transform duration-200 ${
-                      productsOpen ? 'rotate-180' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 opacity-75 transition-transform duration-200 ${productsOpen ? 'rotate-180' : ''
+                      }`}
                   />
                 </Link>
 
@@ -384,7 +373,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 py-2.5">
-                        {PRODUCTS.map((prod) => (
+                        {liveProducts.map((prod) => (
                           <Link
                             key={prod.id}
                             href={`/products/${prod.slug}`}
@@ -396,6 +385,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                                 src={prod.primaryImage}
                                 alt={prod.name}
                                 fill
+                                unoptimized={prod.primaryImage.startsWith('data:')}
                                 sizes="48px"
                                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                               />
@@ -432,11 +422,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-4 py-2 rounded-full text-[13px] transition-all ${
-                      isActive
-                        ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
-                        : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
-                    }`}
+                    className={`px-4 py-2 rounded-full text-[13px] transition-all ${isActive
+                      ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
+                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
+                      }`}
                   >
                     {link.label}
                   </Link>
@@ -454,17 +443,15 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   onClick={() => setPoliciesOpen((v) => !v)}
                   aria-expanded={policiesOpen}
                   aria-haspopup="menu"
-                  className={`inline-flex items-center gap-1 px-4 py-2 rounded-full text-[13px] transition-all ${
-                    isPolicyActive || policiesOpen
-                      ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
-                      : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
-                  }`}
+                  className={`inline-flex items-center gap-1 px-4 py-2 rounded-full text-[13px] transition-all ${isPolicyActive || policiesOpen
+                    ? 'bg-[#EBF5FE] text-[#1565C0] font-bold ring-1 ring-[#CBE4FC]/80'
+                    : 'text-[#1E3B5A] hover:text-[#1565C0] hover:bg-[#F2F8FE] font-semibold'
+                    }`}
                 >
                   <span>Policies</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 opacity-75 transition-transform duration-200 ${
-                      policiesOpen ? 'rotate-180' : ''
-                    }`}
+                    className={`w-3.5 h-3.5 opacity-75 transition-transform duration-200 ${policiesOpen ? 'rotate-180' : ''
+                      }`}
                   />
                 </button>
 
@@ -486,18 +473,16 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                             key={item.href}
                             href={item.href}
                             onClick={() => setPoliciesOpen(false)}
-                            className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group ${
-                              active
-                                ? 'bg-[#E3F1FC] text-[#1565C0]'
-                                : 'hover:bg-[#F5F9FD] text-[#0E2A47]'
-                            }`}
+                            className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group ${active
+                              ? 'bg-[#E3F1FC] text-[#1565C0]'
+                              : 'hover:bg-[#F5F9FD] text-[#0E2A47]'
+                              }`}
                           >
                             <span
-                              className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
-                                active
-                                  ? 'bg-[#1565C0] text-white'
-                                  : 'bg-[#EEF6FC] text-[#1565C0] group-hover:bg-[#1565C0] group-hover:text-white'
-                              }`}
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${active
+                                ? 'bg-[#1565C0] text-white'
+                                : 'bg-[#EEF6FC] text-[#1565C0] group-hover:bg-[#1565C0] group-hover:text-white'
+                                }`}
                             >
                               <Icon className="w-4 h-4" />
                             </span>
@@ -524,11 +509,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Search products and ingredients (Ctrl+K)"
-                className={`inline-flex items-center justify-center gap-2 h-9 rounded-full transition-all ${
-                  isOverDarkHero
-                    ? 'w-9 xl:w-auto xl:px-3.5 text-white bg-white/10 hover:bg-white/20 border border-white/20'
-                    : 'w-9 xl:w-auto xl:px-3.5 bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#2B4C6F] hover:text-[#1565C0]'
-                }`}
+                className={`inline-flex items-center justify-center gap-2 h-9 rounded-full transition-all ${isOverDarkHero
+                  ? 'w-9 xl:w-auto xl:px-3.5 text-white bg-white/10 hover:bg-white/20 border border-white/20'
+                  : 'w-9 xl:w-auto xl:px-3.5 bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#2B4C6F] hover:text-[#1565C0]'
+                  }`}
               >
                 <Search className="w-4 h-4 stroke-[2.1] flex-shrink-0" />
                 <span className="hidden xl:inline text-xs font-semibold">Search</span>
@@ -537,16 +521,14 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
               <Link
                 href="/wishlist"
                 aria-label={`Open wishlist, ${wishlistCount} saved items`}
-                className={`relative hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-all ${
-                  isOverDarkHero
-                    ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
-                    : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#2B4C6F] hover:text-[#1565C0]'
-                }`}
+                className={`relative hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-all ${isOverDarkHero
+                  ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
+                  : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#2B4C6F] hover:text-[#1565C0]'
+                  }`}
               >
                 <Heart
-                  className={`w-4 h-4 stroke-[2.1] ${
-                    wishlistCount > 0 ? 'fill-[#E5484D] text-[#E5484D]' : ''
-                  }`}
+                  className={`w-4 h-4 stroke-[2.1] ${wishlistCount > 0 ? 'fill-[#E5484D] text-[#E5484D]' : ''
+                    }`}
                 />
                 {wishlistCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#E5484D] text-white font-mono text-[10px] font-bold flex items-center justify-center shadow-xs">
@@ -567,20 +549,18 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                     onClick={() => setAccountOpen((v) => !v)}
                     aria-expanded={accountOpen}
                     aria-haspopup="menu"
-                    className={`inline-flex items-center gap-2 pl-1.5 pr-3 h-9 rounded-full text-xs font-bold transition-all ${
-                      isOverDarkHero
-                        ? 'bg-white/15 hover:bg-white/25 border border-white/25 text-white'
-                        : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#0E2A47]'
-                    }`}
+                    className={`inline-flex items-center gap-2 pl-1.5 pr-3 h-9 rounded-full text-xs font-bold transition-all ${isOverDarkHero
+                      ? 'bg-white/15 hover:bg-white/25 border border-white/25 text-white'
+                      : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#0E2A47]'
+                      }`}
                   >
                     <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#1662C4] to-[#3894F0] text-white font-mono text-[11px] font-extrabold flex items-center justify-center">
                       {userInitial}
                     </span>
                     <span className="max-w-[78px] truncate">{userFirstName}</span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${
-                        accountOpen ? 'rotate-180' : ''
-                      }`}
+                      className={`w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''
+                        }`}
                     />
                   </button>
 
@@ -633,11 +613,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
               ) : (
                 <Link
                   href="/login"
-                  className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-bold transition-all ${
-                    isOverDarkHero
-                      ? 'bg-white/15 hover:bg-white/25 border border-white/25 text-white'
-                      : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#CBE4FC] text-[#1565C0]'
-                  }`}
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-xs font-bold transition-all ${isOverDarkHero
+                    ? 'bg-white/15 hover:bg-white/25 border border-white/25 text-white'
+                    : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#CBE4FC] text-[#1565C0]'
+                    }`}
                 >
                   <User className="w-3.5 h-3.5 stroke-[2.2]" />
                   <span>Sign In</span>
@@ -650,22 +629,20 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 transition={{ duration: 0.35 }}
                 onClick={() => setIsCartOpen(true)}
                 aria-label={`Open shopping bag, ${totalItems} items`}
-                className={`inline-flex items-center gap-1.5 sm:gap-2 pl-3 sm:pl-4 pr-1.5 sm:pr-2 h-9 rounded-full text-xs font-bold transition-all ${
-                  isOverDarkHero
-                    ? 'bg-white text-[#1565C0] hover:bg-[#DCEEFB] shadow-sm'
-                    : 'bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white shadow-[0_8px_22px_-6px_rgba(21,101,192,0.5)]'
-                }`}
+                className={`inline-flex items-center gap-1.5 sm:gap-2 pl-3 sm:pl-4 pr-1.5 sm:pr-2 h-9 rounded-full text-xs font-bold transition-all ${isOverDarkHero
+                  ? 'bg-white text-[#1565C0] hover:bg-[#DCEEFB] shadow-sm'
+                  : 'bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white shadow-[0_8px_22px_-6px_rgba(21,101,192,0.5)]'
+                  }`}
               >
                 <ShoppingBag className="w-3.5 h-3.5 stroke-[2.2]" />
                 <span className="hidden sm:inline">Bag</span>
                 <span
-                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full font-mono text-[11px] font-extrabold transition-colors ${
-                    isOverDarkHero
-                      ? 'bg-[#1565C0] text-white'
-                      : totalItems > 0
+                  className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full font-mono text-[11px] font-extrabold transition-colors ${isOverDarkHero
+                    ? 'bg-[#1565C0] text-white'
+                    : totalItems > 0
                       ? 'bg-[#FEF4DF] text-[#0E2A47]'
                       : 'bg-white text-[#1565C0]'
-                  }`}
+                    }`}
                 >
                   {totalItems}
                 </span>
@@ -675,11 +652,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className={`lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
-                  isOverDarkHero
-                    ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
-                    : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#0E2A47]'
-                }`}
+                className={`lg:hidden w-9 h-9 rounded-full flex items-center justify-center transition-colors ${isOverDarkHero
+                  ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
+                  : 'bg-[#F2F8FE] hover:bg-[#E4F2FE] border border-[#D4E9FC] text-[#0E2A47]'
+                  }`}
               >
                 <Menu className="w-4 h-4 stroke-[2.2]" />
               </button>
@@ -746,10 +722,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   <>
                     <div>
                       <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#4A647E] block mb-3">
-                        All 4 Signature Packs
+                        All {liveProducts.length} Signature Packs
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {PRODUCTS.map((p) => {
+                        {liveProducts.map((p) => {
                           const isAdded = quickAddedId === p.id;
                           return (
                             <div
@@ -774,6 +750,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                                     src={p.primaryImage}
                                     alt={p.name}
                                     fill
+                                    unoptimized={p.primaryImage.startsWith('data:')}
                                     sizes="48px"
                                     className="object-cover"
                                   />
@@ -791,11 +768,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                                 type="button"
                                 onClick={(e) => handleQuickAdd(e, p)}
                                 aria-label={`Quick add ${p.name}`}
-                                className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
-                                  isAdded
-                                    ? 'bg-[#2E9E52] text-white'
-                                    : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
-                                }`}
+                                className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${isAdded
+                                  ? 'bg-[#2E9E52] text-white'
+                                  : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
+                                  }`}
                               >
                                 {isAdded ? (
                                   <Check className="w-3.5 h-3.5" />
@@ -874,11 +850,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                             <button
                               type="button"
                               onClick={(e) => handleQuickAdd(e, prod)}
-                              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${
-                                isAdded
-                                  ? 'bg-[#2E9E52] text-white'
-                                  : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
-                              }`}
+                              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors ${isAdded
+                                ? 'bg-[#2E9E52] text-white'
+                                : 'bg-[#1565C0] text-white hover:bg-[#0C458F]'
+                                }`}
                             >
                               {isAdded ? 'Added' : '+ Add'}
                             </button>
@@ -1000,11 +975,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                   <Link
                     href="/shop"
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
-                      isProductsActive
-                        ? 'bg-[#1565C0] text-white'
-                        : 'text-[#0E2A47] hover:bg-[#EEF6FC]'
-                    }`}
+                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors ${isProductsActive
+                      ? 'bg-[#1565C0] text-white'
+                      : 'text-[#0E2A47] hover:bg-[#EEF6FC]'
+                      }`}
                   >
                     <span>Products</span>
                     <ArrowRight className="w-4 h-4 opacity-60" />
@@ -1017,11 +991,10 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                         key={link.href}
                         href={link.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
-                          isActive
-                            ? 'bg-[#1565C0] text-white'
-                            : 'text-[#0E2A47] hover:bg-[#EEF6FC]'
-                        }`}
+                        className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-colors ${isActive
+                          ? 'bg-[#1565C0] text-white'
+                          : 'text-[#0E2A47] hover:bg-[#EEF6FC]'
+                          }`}
                       >
                         <span>{link.label}</span>
                         <ArrowRight className="w-4 h-4 opacity-60" />

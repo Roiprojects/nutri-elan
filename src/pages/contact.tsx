@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
+import { useStorefront } from '../context/StorefrontContext';
 import { PRODUCTS } from '../data/products';
 import {
   validateFullName,
@@ -37,6 +38,7 @@ const INQUIRY_TOPICS = [
 ] as const;
 
 export default function ContactPage() {
+  const { settings } = useStorefront();
   const [submitted, setSubmitted] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -77,12 +79,15 @@ export default function ContactPage() {
     setSubmitted(true);
   };
 
-  const whatsappPrefillUrl = `https://wa.me/919972387879?text=${encodeURIComponent(
-    `Hi Nutri Elan! My name is ${formData.name || 'a parent'} (${formData.subject}). ${formData.message}`
+  const waDigits = (settings.whatsappNumber || '919972387879').replace(/\D/g, '');
+  const telHref = settings.supportPhone.replace(/[^\d+]/g, '');
+
+  const whatsappPrefillUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+    `Hi ${settings.companyName}! My name is ${formData.name || 'a parent'} (${formData.subject}). ${formData.message}`
   )}`;
 
-  const mailtoPrefillUrl = `mailto:nutrielanfoods@gmail.com?subject=${encodeURIComponent(
-    `[Nutri Elan Website] ${formData.subject} — ${formData.name}`
+  const mailtoPrefillUrl = `mailto:${settings.supportEmail}?subject=${encodeURIComponent(
+    `[${settings.companyName} Website] ${formData.subject} — ${formData.name}`
   )}&body=${encodeURIComponent(
     `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone || 'Not provided'}\n\nMessage:\n${formData.message}`
   )}`;
@@ -181,10 +186,10 @@ export default function ContactPage() {
                     Call or WhatsApp
                   </span>
                   <a
-                    href="tel:+919972387879"
+                    href={`tel:${telHref}`}
                     className="block text-lg font-extrabold text-[#0F223D] hover:text-[#0C458F] transition-colors"
                   >
-                    +91 99723 87879
+                    {settings.supportPhone}
                   </a>
                   <p className="text-xs font-medium text-[#4A5B72]">
                     Official Customer Support Desk
@@ -194,10 +199,10 @@ export default function ContactPage() {
                 <div className="mt-5 pt-4 border-t border-[#0C458F]/10 w-full flex flex-col items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-[#4A5B72]">
                     <Clock className="w-3.5 h-3.5 text-[#0C458F]" />
-                    Mon – Sat · 9:30 AM – 6:30 PM IST
+                    {settings.businessHours || 'Mon – Sat · 9:30 AM – 6:30 PM IST'}
                   </span>
                   <a
-                    href="https://wa.me/919972387879"
+                    href={`https://wa.me/${waDigits}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E6F6F0] text-[#176440] text-[11px] font-bold hover:bg-[#2E9E52] hover:text-white transition-colors"
@@ -225,10 +230,10 @@ export default function ContactPage() {
                     Email Our Desk
                   </span>
                   <a
-                    href="mailto:nutrielanfoods@gmail.com"
+                    href={`mailto:${settings.supportEmail}`}
                     className="block text-base sm:text-lg font-extrabold text-[#0F223D] hover:text-[#0C458F] transition-colors break-all"
                   >
-                    nutrielanfoods@gmail.com
+                    {settings.supportEmail}
                   </a>
                   <p className="text-xs text-[#4A5B72]">
                     Orders, Nutrition &amp; Retail Partnerships
@@ -241,7 +246,7 @@ export default function ContactPage() {
                     Typical reply within 24 hours
                   </span>
                   <a
-                    href="mailto:nutrielanfoods@gmail.com"
+                    href={`mailto:${settings.supportEmail}`}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E3F1FC] text-[#0C458F] text-[11px] font-bold hover:bg-[#0C458F] hover:text-white transition-colors"
                   >
                     <span>Write an Email</span>
@@ -267,17 +272,17 @@ export default function ContactPage() {
                     Bengaluru Studio
                   </span>
                   <p className="text-base font-extrabold text-[#0F223D]">
-                    Nutri Elan Foods
+                    {settings.companyName}
                   </p>
                   <p className="text-xs text-[#4A5B72] leading-relaxed max-w-xs mx-auto">
-                    #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050
+                    {settings.streetAddress}
                   </p>
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-[#0C458F]/10 w-full flex flex-col items-center gap-1.5">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEF4DF] text-[#0F223D] text-[10px] font-mono font-bold">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#2E9E52]" />
-                    FSSAI: 11225334001585 · 11224999000111
+                    FSSAI: {settings.fssaiManufacturing} · {settings.fssaiMarketing}
                   </span>
                 </div>
               </motion.div>

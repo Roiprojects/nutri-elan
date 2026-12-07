@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
-import { GetStaticPaths, GetStaticProps } from 'next';
+import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -10,6 +10,7 @@ import { Footer } from '../../components/layout/Footer';
 import { ProductGallery } from '../../components/products/ProductGallery';
 import { ProductCard } from '../../components/products/ProductCard';
 import { PRODUCTS, getProductBySlug } from '../../data/products';
+import { readDatabase } from '../../lib/db';
 import { Product } from '../../types/product';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -750,22 +751,26 @@ export default function ProductDetailPage({ product, relatedProducts }: ProductP
   );
 }
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  const paths = PRODUCTS.map((p) => ({
-    params: { slug: p.slug },
-  }));
-  return { paths, fallback: false };
-};
+export const getServerSideProps: GetServerSideProps = async ({ params }) => {
+  const slug = String(params?.slug || '');
+  let allProducts: Product[] = PRODUCTS;
+  try {
+    const db = await readDatabase();
+    if (Array.isArray(db.products) && db.products.length > 0) {
+      allProducts = db.products;
+    }
+  } catch {
+    // Fall back to static catalog if storage read fails
+  }
 
-export const getStaticProps: GetStaticProps = async ({ params }) => {
-  const slug = params?.slug as string;
-  const product = getProductBySlug(slug);
+  const product =
+    allProducts.find((p) => p.slug === slug) || getProductBySlug(slug);
 
   if (!product) {
     return { notFound: true };
   }
 
-  const relatedProducts = PRODUCTS.filter((p) => p.slug !== slug).slice(0, 3);
+  const relatedProducts = allProducts.filter((p) => p.slug !== slug).slice(0, 3);
 
   return {
     props: {

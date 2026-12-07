@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { AdminLayout } from '../../components/admin/AdminLayout';
@@ -11,6 +11,10 @@ import {
   X,
   RefreshCw,
   Trash2,
+  Upload,
+  CalendarClock,
+  Send,
+  ImageIcon,
 } from 'lucide-react';
 
 const CATEGORY_PRESETS = [
@@ -20,12 +24,31 @@ const CATEGORY_PRESETS = [
   'Crunchy Snacks',
 ];
 
+function getDaysUntil(dateStr?: string): number | null {
+  if (!dateStr) return null;
+  const ms = new Date(`${dateStr}T23:59:59Z`).getTime();
+  if (Number.isNaN(ms)) return null;
+  return Math.ceil((ms - Date.now()) / (1000 * 60 * 60 * 24));
+}
+
+function defaultExpirySixMonths(): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() + 6);
+  return d.toISOString().slice(0, 10);
+}
+
+interface EditProductDraft extends ManagedProduct {
+  backImage: string;
+  preparationText: string;
+}
+
 export default function AdminInventoryPage() {
   const router = useRouter();
   const [products, setProducts] = useState<ManagedProduct[]>([]);
+  const [whatsappNumber, setWhatsappNumber] = useState('919972387879');
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
-  const [editing, setEditing] = useState<ManagedProduct | null>(null);
+  const [editing, setEditing] = useState<EditProductDraft | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
   const [newForm, setNewForm] = useState({
@@ -34,14 +57,27 @@ export default function AdminInventoryPage() {
     netQty: '200 g',
     mrp: '195',
     stockUnits: '120',
+    lowStockThreshold: '35',
     batchNo: `NE-${new Date().toISOString().slice(2, 7).replace('-', '')}-05`,
+    mfdDate: new Date().toISOString().slice(0, 10),
+    expiryDate: defaultExpirySixMonths(),
     shortDescription: '',
     rawIngredientsText: '',
+    preparationText:
+      'Mix 2 tbsp (25g) in 200 ml warm milk or water.\nStir gently until smooth and lump-free.\nServe warm or chilled as a nourishing daily health drink.',
+    primaryImage: '/products/studio/nutri-ragi-mix-hero.webp',
+    backImage: '',
+    energyKcal: '375',
+    proteinG: '11.5',
+    dietaryFibreG: '7.4',
+    carbsG: '68.0',
   });
+
+  const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/admin/products');
@@ -52,11 +88,23 @@ export default function AdminInventoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchProducts();
-  }, []);
+    fetch('/api/admin/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.settings?.whatsappNumber) setWhatsappNumber(d.settings.whatsappNumber);
+      })
+      .catch(() => {});
+  }, [fetchProducts]);
+
+  useEffect(() => {
+    const onExternalUpdate = () => fetchProducts();
+    window.addEventListener('nutrielan:inventory-updated', onExternalUpdate);
+    return () => window.removeEventListener('nutrielan:inventory-updated', onExternalUpdate);
+  }, [fetchProducts]);
 
   useEffect(() => {
     if (router.query.new === '1') {
@@ -64,9 +112,95 @@ export default function AdminInventoryPage() {
     }
   }, [router.query.new]);
 
+  const notifyBellRefresh = () => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nutrielan:alerts-refresh'));
+    }
+  };
+
   const showNotice = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3500);
+  };
+
+  const lowStockItems = useMemo(
+    () => products.filter((p) => p.stockUnits <= p.lowStockThreshold),
+    [products]
+  );
+
+  const expiringItems = useMemo(
+    () =>
+      products.filter((p) => {
+        const days = getDaysUntil(p.expiryDate);
+        return days !== null && days <= 30;
+      }),
+    [products]
+  );
+
+  const whatsappRestockUrl = useMemo(() => {
+    const lines = [
+      '🔔 *Nutri Elan Foods — Kitchen Restock & Batch Alert*',
+      '',
+      ...lowStockItems.map(
+        (p) =>
+          `• ${p.name} (${p.netQty}) — ${
+            p.stockUnits <= 0
+              ? 'OUT OF STOCK'
+              : `${p.stockUnits} packs left (Min ${p.lowStockThreshold})`
+          } · Batch ${p.batchNo}`
+      ),
+      ...expiringItems.map((p) => {
+        const d = getDaysUntil(p.expiryDate);
+        return `• Expiry Watch: ${p.name} (${p.batchNo}) — ${
+          d !== null && d <= 0 ? `Expired (${p.expiryDate})` : `Expires in ${d}d (${p.expiryDate})`
+        }`;
+      }),
+      '',
+      'Please schedule a fresh Bengaluru kitchen production batch.',
+    ];
+    const phone = whatsappNumber.replace(/\D/g, '') || '919972387879';
+    return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }, [lowStockItems, expiringItems, whatsappNumber]);
+
+  const uploadProductImage = async (
+    file: File,
+    slotKey: string,
+    onSuccess: (dataUrl: string) => void
+  ) => {
+    if (!file.type.startsWith('image/')) {
+      setModalError('Please choose a JPG, PNG, or WebP product image.');
+      return;
+    }
+    if (file.size > 6 * 1024 * 1024) {
+      setModalError('Image must be smaller than 6 MB.');
+      return;
+    }
+    setUploadingSlot(slotKey);
+    setModalError(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.readAsDataURL(file);
+      });
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl, maxWidth: 720 }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setModalError(data.error || 'Image optimization failed.');
+        return;
+      }
+      onSuccess(data.url);
+    } catch {
+      setModalError('Could not upload image. Please try another photo.');
+    } finally {
+      setUploadingSlot(null);
+    }
   };
 
   const handleQuickStock = async (id: string, stockDelta: number) => {
@@ -78,7 +212,8 @@ export default function AdminInventoryPage() {
     if (res.ok) {
       const data = await res.json();
       setProducts((prev) => prev.map((p) => (p.id === id ? data.product : p)));
-      showNotice(`Stock updated for ${data.product.name}: ${data.product.stockUnits} units.`);
+      notifyBellRefresh();
+      showNotice(`Stock updated for ${data.product.name}: ${data.product.stockUnits} packs.`);
     }
   };
 
@@ -91,10 +226,20 @@ export default function AdminInventoryPage() {
     if (res.ok) {
       const data = await res.json();
       setProducts((prev) => prev.map((p) => (p.id === prod.id ? data.product : p)));
+      notifyBellRefresh();
       showNotice(
         `${data.product.name} marked ${data.product.inStock ? 'In Stock' : 'Out of Stock'}.`
       );
     }
+  };
+
+  const openEditModal = (prod: ManagedProduct) => {
+    setModalError(null);
+    setEditing({
+      ...prod,
+      backImage: prod.galleryImages?.[1] || '',
+      preparationText: (prod.preparation || []).join('\n'),
+    });
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
@@ -114,8 +259,19 @@ export default function AdminInventoryPage() {
           stockUnits: Number(editing.stockUnits),
           lowStockThreshold: Number(editing.lowStockThreshold),
           batchNo: editing.batchNo,
+          mfdDate: editing.mfdDate || '',
+          expiryDate: editing.expiryDate || '',
           shortDescription: editing.shortDescription,
           rawIngredientsText: editing.rawIngredientsText,
+          primaryImage: editing.primaryImage,
+          backImage: editing.backImage,
+          preparationText: editing.preparationText,
+          nutrition: {
+            energyKcal: Number(editing.nutrition.energyKcal) || 0,
+            proteinG: Number(editing.nutrition.proteinG) || 0,
+            dietaryFibreG: Number(editing.nutrition.dietaryFibreG) || 0,
+            carbsG: Number(editing.nutrition.carbsG) || 0,
+          },
         }),
       });
       const data = await res.json();
@@ -125,7 +281,8 @@ export default function AdminInventoryPage() {
       }
       setProducts((prev) => prev.map((p) => (p.id === editing.id ? data.product : p)));
       setEditing(null);
-      showNotice(`Saved changes for ${data.product.name}.`);
+      notifyBellRefresh();
+      showNotice(`Saved changes for ${data.product.name} — synced to live store!`);
     } finally {
       setSubmitting(false);
     }
@@ -145,9 +302,19 @@ export default function AdminInventoryPage() {
           netQty: newForm.netQty,
           mrp: Number(newForm.mrp),
           stockUnits: Number(newForm.stockUnits),
+          lowStockThreshold: Number(newForm.lowStockThreshold) || 35,
           batchNo: newForm.batchNo,
+          mfdDate: newForm.mfdDate,
+          expiryDate: newForm.expiryDate,
           shortDescription: newForm.shortDescription,
           rawIngredientsText: newForm.rawIngredientsText,
+          preparationText: newForm.preparationText,
+          primaryImage: newForm.primaryImage,
+          backImage: newForm.backImage,
+          energyKcal: Number(newForm.energyKcal) || 375,
+          proteinG: Number(newForm.proteinG) || 11.5,
+          dietaryFibreG: Number(newForm.dietaryFibreG) || 7.4,
+          carbsG: Number(newForm.carbsG) || 68.0,
         }),
       });
       const data = await res.json();
@@ -157,27 +324,40 @@ export default function AdminInventoryPage() {
       }
       setProducts((prev) => [...prev, data.product]);
       setShowAddModal(false);
+      notifyBellRefresh();
       setNewForm({
         name: '',
         category: 'Health Drink Mix',
         netQty: '200 g',
         mrp: '195',
         stockUnits: '120',
+        lowStockThreshold: '35',
         batchNo: `NE-${new Date().toISOString().slice(2, 7).replace('-', '')}-0${products.length + 2}`,
+        mfdDate: new Date().toISOString().slice(0, 10),
+        expiryDate: defaultExpirySixMonths(),
         shortDescription: '',
         rawIngredientsText: '',
+        preparationText:
+          'Mix 2 tbsp (25g) in 200 ml warm milk or water.\nStir gently until smooth and lump-free.\nServe warm or chilled as a nourishing daily health drink.',
+        primaryImage: '/products/studio/nutri-ragi-mix-hero.webp',
+        backImage: '',
+        energyKcal: '375',
+        proteinG: '11.5',
+        dietaryFibreG: '7.4',
+        carbsG: '68.0',
       });
-      showNotice(`Added "${data.product.name}" to your Nutri Elan Foods catalog!`);
+      showNotice(`Added "${data.product.name}" to your live Nutri Elan Foods catalog!`);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDeleteProduct = async (prod: ManagedProduct) => {
-    if (!window.confirm(`Remove "${prod.name}" from the backend catalog?`)) return;
+    if (!window.confirm(`Remove "${prod.name}" from the catalog?`)) return;
     const res = await fetch(`/api/admin/products/${prod.id}`, { method: 'DELETE' });
     if (res.ok) {
       setProducts((prev) => prev.filter((p) => p.id !== prod.id));
+      notifyBellRefresh();
       showNotice(`Removed "${prod.name}".`);
     }
   };
@@ -185,7 +365,7 @@ export default function AdminInventoryPage() {
   return (
     <AdminLayout
       title="Products, Stock & Batches"
-      subtitle="Manage live pricing, batch numbers, warehouse counts, and add new powder health drink mixes"
+      subtitle="Upload pack photos, monitor low-stock & expiry alerts, and add new powder health drink mixes"
       actions={
         <>
           <button
@@ -202,7 +382,7 @@ export default function AdminInventoryPage() {
               setModalError(null);
               setShowAddModal(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white text-xs font-bold shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white text-xs font-bold shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Product / Health Mix</span>
@@ -217,14 +397,111 @@ export default function AdminInventoryPage() {
         </div>
       )}
 
+      {/* Low-Stock & Batch Expiry Alert Center Banner */}
+      {(lowStockItems.length > 0 || expiringItems.length > 0) && (
+        <div className="rounded-3xl bg-gradient-to-r from-[#FFF7ED] via-[#FFFBEB] to-[#FFF5F5] border border-[#FDBA74] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-2xl bg-[#DC2626] text-white flex items-center justify-center flex-shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </span>
+              <div>
+                <h2 className="font-sans text-sm sm:text-base font-extrabold text-[#7C2D12]">
+                  Kitchen Attention Needed:{' '}
+                  {lowStockItems.length > 0 && `${lowStockItems.length} Low-Stock SKU`}
+                  {lowStockItems.length > 0 && expiringItems.length > 0 && ' · '}
+                  {expiringItems.length > 0 && `${expiringItems.length} Batch Expiry Watch`}
+                </h2>
+                <p className="text-xs text-[#9A3412] mt-0.5">
+                  Restock in one click or send the restock list straight to your Bengaluru kitchen
+                  team on WhatsApp.
+                </p>
+              </div>
+            </div>
+
+            <a
+              href={whatsappRestockUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold shadow-sm transition-colors"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>WhatsApp Kitchen Restock</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {lowStockItems.map((p) => (
+              <div
+                key={`low-${p.id}`}
+                className="bg-white/95 rounded-2xl px-3.5 py-2.5 border border-[#FED7AA] flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-extrabold text-[#0E2A47] truncate">{p.name}</p>
+                  <p className="text-[11px] font-mono text-[#B42318] font-bold">
+                    {p.stockUnits <= 0
+                      ? 'OUT OF STOCK'
+                      : `${p.stockUnits} packs left (Min ${p.lowStockThreshold})`}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleQuickStock(p.id, 50)}
+                  className="px-3 py-1.5 rounded-xl bg-[#2E9E52] hover:bg-[#1E7E3D] text-white text-[11px] font-extrabold flex-shrink-0"
+                >
+                  +50 Restock
+                </button>
+              </div>
+            ))}
+
+            {expiringItems.map((p) => {
+              const d = getDaysUntil(p.expiryDate);
+              return (
+                <div
+                  key={`exp-${p.id}`}
+                  className="bg-white/95 rounded-2xl px-3.5 py-2.5 border border-[#FECACA] flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-[#0E2A47] truncate">{p.name}</p>
+                    <p className="text-[11px] font-mono text-[#C2410C] font-bold">
+                      {d !== null && d <= 0
+                        ? `Expired ${p.expiryDate}`
+                        : `Best Before in ${d}d (${p.expiryDate})`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(p)}
+                    className="px-3 py-1.5 rounded-xl bg-[#EBF5FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-[11px] font-bold flex-shrink-0 transition-colors"
+                  >
+                    New Batch
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Product Grid / Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {products.map((prod) => {
           const isLow = prod.stockUnits <= prod.lowStockThreshold;
+          const isOut = prod.stockUnits <= 0;
+          const daysLeft = getDaysUntil(prod.expiryDate);
+          const isExpiring = daysLeft !== null && daysLeft <= 30;
+          const isDataImg = prod.primaryImage.startsWith('data:');
+
           return (
             <div
               key={prod.id}
-              className="bg-white rounded-3xl p-5 border border-[#DCEEFB] shadow-2xs space-y-4"
+              className={`bg-white rounded-3xl p-5 border shadow-sm space-y-4 ${
+                isOut
+                  ? 'border-[#FCA5A5]'
+                  : isLow
+                  ? 'border-[#FDBA74]'
+                  : 'border-[#DCEEFB]'
+              }`}
             >
               <div className="flex items-start gap-4">
                 <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-[#F4FAFF] border border-[#DCEEFB] flex-shrink-0">
@@ -232,6 +509,7 @@ export default function AdminInventoryPage() {
                     src={prod.primaryImage}
                     alt={prod.name}
                     fill
+                    unoptimized={isDataImg}
                     sizes="80px"
                     className="object-cover"
                   />
@@ -251,10 +529,29 @@ export default function AdminInventoryPage() {
                     </span>
                   </div>
                   <p className="text-xs text-[#557494] line-clamp-2">{prod.shortDescription}</p>
-                  <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] font-mono">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px] font-mono">
                     <span className="px-2 py-0.5 rounded-md bg-[#F4FAFF] text-[#4A647E] border border-[#DCEEFB]">
                       Batch {prod.batchNo}
                     </span>
+                    {prod.expiryDate && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border font-bold ${
+                          daysLeft !== null && daysLeft <= 0
+                            ? 'bg-[#FFF1F2] text-[#B42318] border-[#FECACA]'
+                            : isExpiring
+                            ? 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]'
+                            : 'bg-[#F8FAFC] text-[#4A647E] border-[#E2E8F0]'
+                        }`}
+                      >
+                        <CalendarClock className="w-3 h-3" />
+                        <span>
+                          Exp {prod.expiryDate}
+                          {daysLeft !== null && daysLeft <= 30 && daysLeft > 0
+                            ? ` (${daysLeft}d)`
+                            : ''}
+                        </span>
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleToggleInStock(prod)}
@@ -275,13 +572,18 @@ export default function AdminInventoryPage() {
                 <div className="flex items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-extrabold ${
-                      isLow
+                      isOut
+                        ? 'bg-[#FFF1F2] text-[#B42318] border border-[#FECACA]'
+                        : isLow
                         ? 'bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]'
                         : 'bg-[#ECF9F2] text-[#1E6B47] border border-[#BBE5CE]'
                     }`}
                   >
                     {isLow && <AlertTriangle className="w-3.5 h-3.5" />}
-                    <span>{prod.stockUnits} packs</span>
+                    <span>
+                      {prod.stockUnits} packs{' '}
+                      {isLow && `(Min ${prod.lowStockThreshold})`}
+                    </span>
                   </span>
 
                   <div className="inline-flex items-center gap-1">
@@ -305,10 +607,7 @@ export default function AdminInventoryPage() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => {
-                      setModalError(null);
-                      setEditing({ ...prod });
-                    }}
+                    onClick={() => openEditModal(prod)}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#EBF5FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-xs font-bold transition-colors"
                   >
                     <Pencil className="w-3 h-3" />
@@ -332,13 +631,13 @@ export default function AdminInventoryPage() {
       {/* Add New Product / Powder Health Drink Mix Modal */}
       {showAddModal && (
         <div
-          className="fixed inset-0 z-50 bg-[#0A2652]/55 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0A2652]/55 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowAddModal(false)}
         >
           <form
             onSubmit={handleCreateProduct}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-white rounded-3xl border border-[#CBE4FC] shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-2xl bg-white rounded-3xl border border-[#CBE4FC] shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-[#EBF4FC] pb-3">
               <div>
@@ -356,6 +655,81 @@ export default function AdminInventoryPage() {
               >
                 <X className="w-4 h-4" />
               </button>
+            </div>
+
+            {/* Product Pack Photo Uploads */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] flex items-center gap-3">
+                <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#CBE4FC] flex-shrink-0">
+                  <Image
+                    src={newForm.primaryImage}
+                    alt="Front pack preview"
+                    fill
+                    unoptimized={newForm.primaryImage.startsWith('data:')}
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <span className="block font-bold text-[#0E2A47]">Front Pack Photo</span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white font-bold cursor-pointer">
+                    <Upload className="w-3 h-3" />
+                    <span>{uploadingSlot === 'new-front' ? 'Optimizing...' : 'Upload Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          uploadProductImage(f, 'new-front', (url) =>
+                            setNewForm((prev) => ({ ...prev, primaryImage: url }))
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] flex items-center gap-3">
+                <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#CBE4FC] flex-shrink-0 flex items-center justify-center text-[#8CA3BA]">
+                  {newForm.backImage ? (
+                    <Image
+                      src={newForm.backImage}
+                      alt="Back label preview"
+                      fill
+                      unoptimized={newForm.backImage.startsWith('data:')}
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-6 h-6" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <span className="block font-bold text-[#0E2A47]">
+                    Back Nutrition Label (Optional)
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#EBF5FE] border border-[#CBE4FC] text-[#1565C0] font-bold cursor-pointer">
+                    <Upload className="w-3 h-3" />
+                    <span>{uploadingSlot === 'new-back' ? 'Optimizing...' : 'Upload Label'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          uploadProductImage(f, 'new-back', (url) =>
+                            setNewForm((prev) => ({ ...prev, backImage: url }))
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -410,17 +784,30 @@ export default function AdminInventoryPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">Opening Stock Units</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={newForm.stockUnits}
-                  onChange={(e) => setNewForm({ ...newForm, stockUnits: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
-                />
+                <label className="block font-bold text-[#0E2A47] mb-1">
+                  Opening Stock / Low-Stock Alert At
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    value={newForm.stockUnits}
+                    onChange={(e) => setNewForm({ ...newForm, stockUnits: e.target.value })}
+                    placeholder="Stock"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                  />
+                  <input
+                    type="number"
+                    min={5}
+                    value={newForm.lowStockThreshold}
+                    onChange={(e) => setNewForm({ ...newForm, lowStockThreshold: e.target.value })}
+                    placeholder="Alert min"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
               </div>
 
-              <div className="sm:col-span-2">
+              <div>
                 <label className="block font-bold text-[#0E2A47] mb-1">Batch Number</label>
                 <input
                   type="text"
@@ -428,6 +815,27 @@ export default function AdminInventoryPage() {
                   onChange={(e) => setNewForm({ ...newForm, batchNo: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">MFD Date</label>
+                  <input
+                    type="date"
+                    value={newForm.mfdDate}
+                    onChange={(e) => setNewForm({ ...newForm, mfdDate: e.target.value })}
+                    className="w-full px-2.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">Best Before</label>
+                  <input
+                    type="date"
+                    value={newForm.expiryDate}
+                    onChange={(e) => setNewForm({ ...newForm, expiryDate: e.target.value })}
+                    className="w-full px-2.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
               </div>
 
               <div className="sm:col-span-2">
@@ -453,6 +861,69 @@ export default function AdminInventoryPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
                 />
               </div>
+
+              <div className="sm:col-span-2">
+                <label className="block font-bold text-[#0E2A47] mb-1">
+                  Preparation Steps (1 step per line — great for powder health drink mixes)
+                </label>
+                <textarea
+                  rows={3}
+                  value={newForm.preparationText}
+                  onChange={(e) => setNewForm({ ...newForm, preparationText: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                />
+              </div>
+
+              <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Energy (kcal)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={newForm.energyKcal}
+                    onChange={(e) => setNewForm({ ...newForm, energyKcal: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Protein (g)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={newForm.proteinG}
+                    onChange={(e) => setNewForm({ ...newForm, proteinG: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Fibre (g)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={newForm.dietaryFibreG}
+                    onChange={(e) => setNewForm({ ...newForm, dietaryFibreG: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Carbs (g)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={newForm.carbsG}
+                    onChange={(e) => setNewForm({ ...newForm, carbsG: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+              </div>
             </div>
 
             {modalError && (
@@ -471,10 +942,10 @@ export default function AdminInventoryPage() {
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || Boolean(uploadingSlot)}
                 className="px-6 py-2.5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-extrabold"
               >
-                {submitting ? 'Adding...' : 'Create Product'}
+                {submitting ? 'Creating...' : 'Create & Publish Product'}
               </button>
             </div>
           </form>
@@ -484,13 +955,13 @@ export default function AdminInventoryPage() {
       {/* Edit Existing Product Modal */}
       {editing && (
         <div
-          className="fixed inset-0 z-50 bg-[#0A2652]/55 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0A2652]/55 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setEditing(null)}
         >
           <form
             onSubmit={handleSaveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg bg-white rounded-3xl border border-[#CBE4FC] shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-2xl bg-white rounded-3xl border border-[#CBE4FC] shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-[#EBF4FC] pb-3">
               <h2 className="font-sans text-lg font-extrabold text-[#0E2A47]">
@@ -503,6 +974,79 @@ export default function AdminInventoryPage() {
               >
                 <X className="w-4 h-4" />
               </button>
+            </div>
+
+            {/* Edit Images */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] flex items-center gap-3">
+                <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#CBE4FC] flex-shrink-0">
+                  <Image
+                    src={editing.primaryImage}
+                    alt="Front pack"
+                    fill
+                    unoptimized={editing.primaryImage.startsWith('data:')}
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <span className="block font-bold text-[#0E2A47]">Front Pack Image</span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white font-bold cursor-pointer">
+                    <Upload className="w-3 h-3" />
+                    <span>{uploadingSlot === 'edit-front' ? 'Uploading...' : 'Replace Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          uploadProductImage(f, 'edit-front', (url) =>
+                            setEditing((prev) => (prev ? { ...prev, primaryImage: url } : null))
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] flex items-center gap-3">
+                <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#CBE4FC] flex-shrink-0 flex items-center justify-center text-[#8CA3BA]">
+                  {editing.backImage ? (
+                    <Image
+                      src={editing.backImage}
+                      alt="Back label"
+                      fill
+                      unoptimized={editing.backImage.startsWith('data:')}
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-6 h-6" />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <span className="block font-bold text-[#0E2A47]">Back Nutrition Label</span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#EBF5FE] border border-[#CBE4FC] text-[#1565C0] font-bold cursor-pointer">
+                    <Upload className="w-3 h-3" />
+                    <span>{uploadingSlot === 'edit-back' ? 'Uploading...' : 'Upload Label'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          uploadProductImage(f, 'edit-back', (url) =>
+                            setEditing((prev) => (prev ? { ...prev, backImage: url } : null))
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -556,14 +1100,119 @@ export default function AdminInventoryPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
                 />
               </div>
+              <div>
+                <label className="block font-bold text-[#0E2A47] mb-1">MFD Date</label>
+                <input
+                  type="date"
+                  value={editing.mfdDate || ''}
+                  onChange={(e) => setEditing({ ...editing, mfdDate: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-[#0E2A47] mb-1">Best Before / Expiry</label>
+                <input
+                  type="date"
+                  value={editing.expiryDate || ''}
+                  onChange={(e) => setEditing({ ...editing, expiryDate: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                />
+              </div>
               <div className="sm:col-span-2">
-                <label className="block font-bold text-[#0E2A47] mb-1">Ingredients Declaration</label>
+                <label className="block font-bold text-[#0E2A47] mb-1">
+                  Ingredients Declaration
+                </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={editing.rawIngredientsText}
                   onChange={(e) => setEditing({ ...editing, rawIngredientsText: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
                 />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-bold text-[#0E2A47] mb-1">
+                  Preparation Steps (1 step per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={editing.preparationText}
+                  onChange={(e) => setEditing({ ...editing, preparationText: e.target.value })}
+                  placeholder="Optional for powder health mixes..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                />
+              </div>
+              <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Energy (kcal)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={editing.nutrition.energyKcal}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        nutrition: { ...editing.nutrition, energyKcal: Number(e.target.value) },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Protein (g)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={editing.nutrition.proteinG}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        nutrition: { ...editing.nutrition, proteinG: Number(e.target.value) },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Fibre (g)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={editing.nutrition.dietaryFibreG}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        nutrition: {
+                          ...editing.nutrition,
+                          dietaryFibreG: Number(e.target.value),
+                        },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#557494] mb-1">
+                    Carbs (g)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={editing.nutrition.carbsG}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        nutrition: { ...editing.nutrition, carbsG: Number(e.target.value) },
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
               </div>
             </div>
 
@@ -583,7 +1232,7 @@ export default function AdminInventoryPage() {
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || Boolean(uploadingSlot)}
                 className="px-6 py-2.5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-extrabold"
               >
                 {submitting ? 'Saving...' : 'Save Changes'}

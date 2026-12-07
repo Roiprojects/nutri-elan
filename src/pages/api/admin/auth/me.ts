@@ -1,6 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getAdminSession } from '../../../../lib/adminAuth';
-import { getStorageMode } from '../../../../lib/db';
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') {
@@ -20,7 +19,5 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       name: session.name,
       role: session.role,
     },
-    storage: getStorageMode(),
-    shiprocketConfigured: Boolean(process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD),
   });
 }

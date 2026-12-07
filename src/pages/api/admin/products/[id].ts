@@ -56,6 +56,73 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean);
     }
+    if (typeof body.tagline === 'string' && body.tagline.trim()) {
+      prod.tagline = body.tagline.trim().slice(0, 140);
+    }
+    if (typeof body.mfdDate === 'string') {
+      const clean = body.mfdDate.trim();
+      prod.mfdDate = /^\d{4}-\d{2}-\d{2}$/.test(clean) ? clean : undefined;
+    }
+    if (typeof body.expiryDate === 'string') {
+      const clean = body.expiryDate.trim();
+      prod.expiryDate = /^\d{4}-\d{2}-\d{2}$/.test(clean) ? clean : undefined;
+    }
+    if (typeof body.primaryImage === 'string' && body.primaryImage.trim()) {
+      const img = body.primaryImage.trim();
+      prod.primaryImage = img;
+      const others = (prod.galleryImages || []).slice(1);
+      prod.galleryImages = [img, ...others];
+    }
+    if (typeof body.backImage === 'string') {
+      const back = body.backImage.trim();
+      if (back) {
+        prod.galleryImages = [prod.primaryImage, back];
+      } else {
+        prod.galleryImages = [prod.primaryImage];
+      }
+    }
+    if (Array.isArray(body.galleryImages) && body.galleryImages.length > 0) {
+      prod.galleryImages = body.galleryImages
+        .map((u: unknown) => String(u || '').trim())
+        .filter(Boolean);
+    }
+    if (Array.isArray(body.preparation)) {
+      const steps = body.preparation.map((s: unknown) => String(s || '').trim()).filter(Boolean);
+      prod.preparation = steps.length > 0 ? steps : undefined;
+    } else if (typeof body.preparationText === 'string') {
+      const steps = body.preparationText
+        .split('\n')
+        .map((s: string) => s.trim())
+        .filter(Boolean);
+      prod.preparation = steps.length > 0 ? steps : undefined;
+    }
+    if (typeof body.featured === 'boolean') {
+      prod.featured = body.featured;
+    }
+    if (body.nutrition && typeof body.nutrition === 'object') {
+      const n = body.nutrition;
+      if (typeof n.energyKcal === 'number' && Number.isFinite(n.energyKcal)) {
+        prod.nutrition.energyKcal = n.energyKcal;
+      }
+      if (typeof n.proteinG === 'number' && Number.isFinite(n.proteinG)) {
+        prod.nutrition.proteinG = n.proteinG;
+      }
+      if (typeof n.carbsG === 'number' && Number.isFinite(n.carbsG)) {
+        prod.nutrition.carbsG = n.carbsG;
+      }
+      if (typeof n.dietaryFibreG === 'number' && Number.isFinite(n.dietaryFibreG)) {
+        prod.nutrition.dietaryFibreG = n.dietaryFibreG;
+      }
+      if (typeof n.totalFatG === 'number' && Number.isFinite(n.totalFatG)) {
+        prod.nutrition.totalFatG = n.totalFatG;
+      }
+      if (typeof n.totalSugarsG === 'number' && Number.isFinite(n.totalSugarsG)) {
+        prod.nutrition.totalSugarsG = n.totalSugarsG;
+      }
+      if (typeof n.addedSugarsG === 'number' && Number.isFinite(n.addedSugarsG)) {
+        prod.nutrition.addedSugarsG = n.addedSugarsG;
+      }
+    }
 
     prod.updatedAt = new Date().toISOString();
     await writeDatabase(db);

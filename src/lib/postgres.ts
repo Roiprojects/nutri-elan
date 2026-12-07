@@ -122,8 +122,10 @@ const SCHEMA_STATEMENTS = [
     fssai_marketing TEXT NOT NULL DEFAULT '',
     fssai_manufacturing TEXT NOT NULL DEFAULT '',
     whatsapp_number TEXT NOT NULL DEFAULT '',
+    extras JSONB NOT NULL DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  `ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS extras JSONB NOT NULL DEFAULT '{}'::jsonb`,
   `CREATE TABLE IF NOT EXISTS customers (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -477,12 +479,24 @@ export async function writeFullDatabaseToPg(
 
     // 6. Store Settings
     const s = db.settings;
+    const extras = {
+      businessHours: s.businessHours,
+      gstNumber: s.gstNumber,
+      announcementVisible: s.announcementVisible,
+      announcementText: s.announcementText,
+      announcementPromoCode: s.announcementPromoCode,
+      codEnabled: s.codEnabled,
+      codExtraFee: s.codExtraFee,
+      freeShippingAbove: s.freeShippingAbove,
+      lowStockAlertEnabled: s.lowStockAlertEnabled,
+      adminPasswordHash: s.adminPasswordHash,
+    };
     await client.query(
       `INSERT INTO store_settings (
         id, company_name, support_phone, support_email, street_address,
         dispatch_timeline, pickup_pincode, fssai_marketing, fssai_manufacturing,
-        whatsapp_number, updated_at
-      ) VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        whatsapp_number, extras, updated_at
+      ) VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
       ON CONFLICT (id) DO UPDATE SET
         company_name = EXCLUDED.company_name,
         support_phone = EXCLUDED.support_phone,
@@ -493,6 +507,7 @@ export async function writeFullDatabaseToPg(
         fssai_marketing = EXCLUDED.fssai_marketing,
         fssai_manufacturing = EXCLUDED.fssai_manufacturing,
         whatsapp_number = EXCLUDED.whatsapp_number,
+        extras = EXCLUDED.extras,
         updated_at = EXCLUDED.updated_at`,
       [
         s.companyName,
@@ -504,6 +519,7 @@ export async function writeFullDatabaseToPg(
         s.fssaiMarketing,
         s.fssaiManufacturing,
         s.whatsappNumber,
+        JSON.stringify(extras),
         s.updatedAt,
       ]
     );
@@ -661,8 +677,11 @@ export async function readFullDatabaseFromPg(
   }));
 
   const sr = setRes.rows[0];
+  const defaultSettings = seedFactory().settings;
+  const ex = (sr && typeof sr.extras === 'object' && sr.extras ? sr.extras : {}) as Partial<StoreSettings>;
   const settings: StoreSettings = sr
     ? {
+        ...defaultSettings,
         companyName: sr.company_name,
         supportPhone: sr.support_phone,
         supportEmail: sr.support_email,
@@ -672,9 +691,22 @@ export async function readFullDatabaseFromPg(
         fssaiMarketing: sr.fssai_marketing,
         fssaiManufacturing: sr.fssai_manufacturing,
         whatsappNumber: sr.whatsapp_number,
+        businessHours: ex.businessHours ?? defaultSettings.businessHours,
+        gstNumber: ex.gstNumber ?? defaultSettings.gstNumber,
+        announcementVisible: ex.announcementVisible ?? defaultSettings.announcementVisible,
+        announcementText: ex.announcementText ?? defaultSettings.announcementText,
+        announcementPromoCode: ex.announcementPromoCode ?? defaultSettings.announcementPromoCode,
+        codEnabled: ex.codEnabled ?? defaultSettings.codEnabled,
+        codExtraFee: typeof ex.codExtraFee === 'number' ? ex.codExtraFee : defaultSettings.codExtraFee,
+        freeShippingAbove:
+          typeof ex.freeShippingAbove === 'number'
+            ? ex.freeShippingAbove
+            : defaultSettings.freeShippingAbove,
+        lowStockAlertEnabled: ex.lowStockAlertEnabled ?? defaultSettings.lowStockAlertEnabled,
+        adminPasswordHash: ex.adminPasswordHash,
         updatedAt: new Date(sr.updated_at).toISOString(),
       }
-    : seedFactory().settings;
+    : defaultSettings;
 
   return { products, orders, reviews, inquiries, coupons, settings };
 }

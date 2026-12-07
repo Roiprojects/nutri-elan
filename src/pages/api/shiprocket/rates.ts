@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { readDatabase } from '../../../lib/db';
 
 export interface ShiprocketRateResponse {
   serviceable: boolean;
@@ -53,12 +54,14 @@ async function getShiprocketToken(): Promise<string | null> {
 function estimateByIndianPinZone(
   pincode: string,
   weightKg: number,
-  cod: boolean
+  cod: boolean,
+  codExtraFee = 25,
+  dispatchTimeline = '3–4 days'
 ): ShiprocketRateResponse {
   const prefix3 = parseInt(pincode.slice(0, 3), 10);
   const firstDigit = parseInt(pincode[0], 10);
   const extraHalfKgSlabs = Math.max(0, Math.ceil((weightKg - 0.5) / 0.5));
-  const codSurcharge = cod ? 25 : 0;
+  const codSurcharge = cod ? codExtraFee : 0;
 
   // Zone A: Bengaluru Metro & Rural (Dispatch Hub: 560050)
   if (prefix3 >= 560 && prefix3 <= 562) {
@@ -67,7 +70,7 @@ function estimateByIndianPinZone(
       pincode,
       charge: 38 + extraHalfKgSlabs * 18 + codSurcharge,
       courierName: 'Shiprocket Surface · Bengaluru Local',
-      etd: 'Dispatched in 3–4 days · 1–2 days transit',
+      etd: `Dispatched in ${dispatchTimeline} · 1–2 days transit`,
       zoneLabel: 'Bengaluru Local',
       weightKg,
       cod,
@@ -82,7 +85,7 @@ function estimateByIndianPinZone(
       pincode,
       charge: 52 + extraHalfKgSlabs * 24 + codSurcharge,
       courierName: 'Shiprocket Express · South India',
-      etd: 'Dispatched in 3–4 days · 2–3 days transit',
+      etd: `Dispatched in ${dispatchTimeline} · 2–3 days transit`,
       zoneLabel: 'South India Zone',
       weightKg,
       cod,
@@ -97,7 +100,7 @@ function estimateByIndianPinZone(
       pincode,
       charge: 64 + extraHalfKgSlabs * 28 + codSurcharge,
       courierName: 'Shiprocket Surface · West & Central',
-      etd: 'Dispatched in 3–4 days · 3–4 days transit',
+      etd: `Dispatched in ${dispatchTimeline} · 3–4 days transit`,
       zoneLabel: 'West & Central Zone',
       weightKg,
       cod,
@@ -117,7 +120,7 @@ function estimateByIndianPinZone(
       pincode,
       charge: 92 + extraHalfKgSlabs * 38 + codSurcharge,
       courierName: 'Shiprocket Priority · Special Zone',
-      etd: 'Dispatched in 3–4 days · 5–7 days transit',
+      etd: `Dispatched in ${dispatchTimeline} · 5–7 days transit`,
       zoneLabel: 'Special Courier Zone',
       weightKg,
       cod,
@@ -131,7 +134,7 @@ function estimateByIndianPinZone(
     pincode,
     charge: 74 + extraHalfKgSlabs * 32 + codSurcharge,
     courierName: 'Shiprocket Pan-India Courier',
-    etd: 'Dispatched in 3–4 days · 4–5 days transit',
+    etd: `Dispatched in ${dispatchTimeline} · 4–5 days transit`,
     zoneLabel: 'North & East Zone',
     weightKg,
     cod,
@@ -166,7 +169,23 @@ export default async function handler(
   const cod = Boolean(
     req.method === 'POST' ? req.body?.cod : req.query.cod === 'true' || req.query.cod === '1'
   );
-  const pickupPostcode = process.env.SHIPROCKET_PICKUP_PINCODE || '560050';
+  let codExtraFee = 25;
+  let dispatchTimeline = '3–4 days';
+  let pickupPostcode = process.env.SHIPROCKET_PICKUP_PINCODE || '560050';
+  try {
+    const db = await readDatabase();
+    if (typeof db.settings.codExtraFee === 'number') {
+      codExtraFee = db.settings.codExtraFee;
+    }
+    if (db.settings.dispatchTimeline) {
+      dispatchTimeline = db.settings.dispatchTimeline;
+    }
+    if (!process.env.SHIPROCKET_PICKUP_PINCODE && db.settings.pickupPincode) {
+      pickupPostcode = db.settings.pickupPincode;
+    }
+  } catch {
+    // Use defaults
+  }
 
   const token = await getShiprocketToken();
   if (token) {
@@ -245,5 +264,7 @@ export default async function handler(
     }
   }
 
-  return res.status(200).json(estimateByIndianPinZone(rawPin, weightKg, cod));
+  return res
+    .status(200)
+    .json(estimateByIndianPinZone(rawPin, weightKg, cod, codExtraFee, dispatchTimeline));
 }

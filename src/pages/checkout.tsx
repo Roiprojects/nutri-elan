@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
+import { useStorefront } from '../context/StorefrontContext';
 import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
 import { OrderReviewCard } from '../components/reviews/OrderReviewCard';
 import { PRODUCTS } from '../data/products';
@@ -92,6 +93,7 @@ const UPI_APPS = ['GPay', 'PhonePe', 'Paytm', 'BHIM'];
 
 export default function CheckoutPage() {
   const { user, isAuthenticated, isAuthReady, recordOrder } = useAuth();
+  const { settings } = useStorefront();
   const {
     items,
     subtotal,
@@ -1104,7 +1106,7 @@ export default function CheckoutPage() {
                                   <span>{shippingQuote.courierName}</span>
                                 </span>
                                 <span className="font-mono text-sm font-extrabold text-[#1565C0] bg-white px-3 py-0.5 rounded-full border border-[#BBE5CE]">
-                                  ₹{shippingQuote.charge}
+                                  {shippingCost === 0 ? 'FREE' : `₹${shippingQuote.charge}`}
                                 </span>
                               </div>
                               <p className="text-[11px] text-[#2B5D42]">
@@ -1191,13 +1193,20 @@ export default function CheckoutPage() {
                                 sub: 'Visa, Mastercard, RuPay & all Indian banks',
                                 badge: null,
                               },
-                              {
-                                id: 'cod' as const,
-                                icon: Banknote,
-                                title: 'Cash on Delivery (COD)',
-                                sub: 'Pay conveniently at your doorstep when your box arrives',
-                                badge: null,
-                              },
+                              ...(settings.codEnabled
+                                ? [
+                                    {
+                                      id: 'cod' as const,
+                                      icon: Banknote,
+                                      title: 'Cash on Delivery (COD)',
+                                      sub:
+                                        settings.codExtraFee > 0
+                                          ? `Pay at your doorstep (+₹${settings.codExtraFee} courier COD handling)`
+                                          : 'Pay conveniently at your doorstep when your box arrives',
+                                      badge: null,
+                                    },
+                                  ]
+                                : []),
                             ].map((opt) => {
                               const Icon = opt.icon;
                               const active = paymentMethod === opt.id;

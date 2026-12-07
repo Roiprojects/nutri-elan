@@ -52,6 +52,33 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .filter(Boolean)
         : ['sprouted ragi', 'ancient millets', 'roasted nuts', 'natural sweeteners'];
 
+      const rawPrep = Array.isArray(body.preparation)
+        ? body.preparation.map((s: unknown) => String(s || '').trim()).filter(Boolean)
+        : typeof body.preparationText === 'string'
+        ? body.preparationText
+            .split('\n')
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+        : [];
+
+      const primaryImg =
+        String(body.primaryImage || '').trim() || '/products/studio/nutri-ragi-mix-hero.webp';
+      const backImg = String(body.backImage || '').trim();
+      const galleryImages = Array.isArray(body.galleryImages) && body.galleryImages.length > 0
+        ? body.galleryImages.map((u: unknown) => String(u || '').trim()).filter(Boolean)
+        : backImg
+        ? [primaryImg, backImg]
+        : [primaryImg];
+
+      const mfdDate =
+        typeof body.mfdDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.mfdDate.trim())
+          ? body.mfdDate.trim()
+          : new Date().toISOString().slice(0, 10);
+      const expiryDate =
+        typeof body.expiryDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.expiryDate.trim())
+          ? body.expiryDate.trim()
+          : undefined;
+
       const nowIso = new Date().toISOString();
       const newProduct: ManagedProduct = {
         id: slug,
@@ -70,41 +97,43 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         category,
         fssaiNumber: db.settings.fssaiMarketing,
         marketingFssai: db.settings.fssaiMarketing,
-        manufacturer: `NUTRI ELAN FOODS, ${db.settings.streetAddress}`,
-        marketingBy: `NUTRI ELAN FOODS, ${db.settings.streetAddress}`,
+        manufacturer: `${db.settings.companyName.toUpperCase()}, ${db.settings.streetAddress}`,
+        marketingBy: `${db.settings.companyName.toUpperCase()}, ${db.settings.streetAddress}`,
         customerCare: db.settings.supportPhone,
         ingredients: ingList,
         rawIngredientsText:
           rawIngredientsText ||
           'Sprouted Ragi, Ancient Millets, Roasted Nuts, Seeds & Natural Spices.',
         allergens: body.allergens
-          ? [String(body.allergens).trim()]
+          ? Array.isArray(body.allergens)
+            ? body.allergens.map((a: unknown) => String(a || '').trim()).filter(Boolean)
+            : [String(body.allergens).trim()]
           : ['Prepared in a facility that handles tree nuts and grains.'],
-        highlights: [
-          '0% Maida & Zero Preservatives',
-          '100% Natural Ingredients',
-          'Small-Batch Bengaluru Kitchen',
-          'FSSAI Certified',
-        ],
+        highlights: Array.isArray(body.highlights) && body.highlights.length > 0
+          ? body.highlights.map((h: unknown) => String(h || '').trim()).filter(Boolean)
+          : [
+              '0% Maida & Zero Preservatives',
+              '100% Natural Ingredients',
+              'Small-Batch Bengaluru Kitchen',
+              'FSSAI Certified',
+            ],
+        preparation: rawPrep.length > 0 ? rawPrep : undefined,
         nutrition: {
           servingSize: '100 g',
           energyKcal: Number(body.energyKcal) || 375,
           proteinG: Number(body.proteinG) || 11.0,
           carbsG: Number(body.carbsG) || 68.0,
-          totalSugarsG: 2.0,
-          addedSugarsG: 0.0,
+          totalSugarsG: Number(body.totalSugarsG) || 2.0,
+          addedSugarsG: Number(body.addedSugarsG) || 0.0,
           dietaryFibreG: Number(body.dietaryFibreG) || 7.2,
-          totalFatG: 5.5,
+          totalFatG: Number(body.totalFatG) || 5.5,
           saturatedFatG: 1.1,
           transFatG: 0.0,
           cholesterolMg: 0.0,
           sodiumMg: 15.0,
         },
-        primaryImage:
-          String(body.primaryImage || '').trim() || '/products/studio/nutri-ragi-mix-hero.webp',
-        galleryImages: [
-          String(body.primaryImage || '').trim() || '/products/studio/nutri-ragi-mix-hero.webp',
-        ],
+        primaryImage: primaryImg,
+        galleryImages,
         inStock: stockUnits > 0,
         featured: true,
         rating: 5.0,
@@ -112,6 +141,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         stockUnits,
         lowStockThreshold,
         batchNo,
+        mfdDate,
+        expiryDate,
         updatedAt: nowIso,
       };
 

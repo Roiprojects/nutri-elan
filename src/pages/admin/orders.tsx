@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { AdminLayout } from '../../components/admin/AdminLayout';
-import { StoreOrder, OrderStatus } from '../../types/admin';
+import { StoreOrder, OrderStatus, StoreSettings } from '../../types/admin';
+import { printGstInvoice, printPackingSlip } from '../../lib/printOrderDocument';
 import {
   Search,
   Download,
@@ -13,6 +14,8 @@ import {
   MapPin,
   Package,
   Send,
+  FileText,
+  Printer,
 } from 'lucide-react';
 
 const STATUS_OPTIONS: Array<{ value: OrderStatus | 'all'; label: string }> = [
@@ -49,6 +52,16 @@ export default function AdminOrdersPage() {
   const [editPayment, setEditPayment] = useState<'paid' | 'cod_pending' | 'refunded'>('paid');
   const [editAwb, setEditAwb] = useState('');
   const [editNotes, setEditNotes] = useState('');
+  const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.settings) setStoreSettings(data.settings);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof router.query.status === 'string') {
@@ -474,6 +487,26 @@ export default function AdminOrdersPage() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* 1-Click Print GST Invoice & Packing Slip */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => printGstInvoice(selected, storeSettings)}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-2xl bg-[#F4FAFF] hover:bg-[#1565C0] border border-[#CBE4FC] text-[#1565C0] hover:text-white text-xs font-extrabold transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Print GST Invoice</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => printPackingSlip(selected, storeSettings)}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-2xl bg-[#F4FAFF] hover:bg-[#0E2A47] border border-[#CBE4FC] text-[#0E2A47] hover:text-white text-xs font-extrabold transition-colors"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Kitchen Packing Slip</span>
+              </button>
             </div>
 
             {/* 1-Click Shiprocket Dispatch Action */}

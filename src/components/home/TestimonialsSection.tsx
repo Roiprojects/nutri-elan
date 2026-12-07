@@ -13,37 +13,40 @@ import {
   Tag,
   Check,
 } from 'lucide-react';
-import { PRODUCTS } from '../../data/products';
+import { useStorefront } from '../../context/StorefrontContext';
 import { useCart } from '../../context/CartContext';
 
 export const TestimonialsSection: React.FC = () => {
+  const { products, reviews: liveReviews, settings } = useStorefront();
   const { addBundle, applyCoupon } = useCart();
   const [actionAdded, setActionAdded] = useState<'single' | 'family' | null>(null);
 
-  const singleBundlePrice = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
+  const bundlePacks = products.filter((p) => p.inStock).slice(0, 4);
+  const singleBundlePrice = bundlePacks.reduce((sum, p) => sum + p.mrp, 0);
   const familyBoxFull = singleBundlePrice * 2;
   const familyBoxDiscounted = familyBoxFull - Math.round(familyBoxFull * 0.1);
 
   const handleSingleBox = () => {
-    const ok = addBundle(PRODUCTS, 1, { label: '4-Pack Starter Taster Box' });
+    const ok = addBundle(bundlePacks, 1, { label: '4-Pack Starter Taster Box' });
     if (!ok) return;
     setActionAdded('single');
     setTimeout(() => setActionAdded(null), 1800);
   };
 
   const handleFamilyBox = () => {
-    const ok = addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' });
+    const ok = addBundle(bundlePacks, 2, { label: '8-Pack Family Box (2× Each)' });
     if (!ok) return;
-    applyCoupon('DASARA10');
+    applyCoupon(settings.announcementPromoCode || 'DASARA10');
     setActionAdded('family');
     setTimeout(() => setActionAdded(null), 1800);
   };
 
-  const reviews = [
+  const fallbackReviews = [
     {
       name: 'Sana',
       role: 'Verified Parent',
       product: 'Choco Millet Nutri Bar',
+      rating: 5,
       quote:
         'Nutri Elan products are perfect for school snack boxes. Kids enjoy them and parents feel good too.',
     },
@@ -51,6 +54,7 @@ export const TestimonialsSection: React.FC = () => {
       name: 'Rohini',
       role: 'Verified Parent',
       product: 'Millet Nutri Bar',
+      rating: 5,
       quote:
         'The Millet Nutri Bar tastes really good. Perfect balance of nutrition and flavor.',
     },
@@ -58,10 +62,27 @@ export const TestimonialsSection: React.FC = () => {
       name: 'Rohini M.',
       role: 'Verified Family Customer',
       product: 'Ragi Bhel',
+      rating: 5,
       quote:
         'Perfectly crunchy and tasty. A wholesome healthy snack that my whole family enjoys every evening.',
     },
   ];
+
+  const syncedReviews = liveReviews
+    .filter((r) => r.status === 'approved' && r.comment.trim().length > 10)
+    .slice(0, 3)
+    .map((r) => ({
+      name: r.reviewerName,
+      role: 'Verified Order Review',
+      product: r.tags?.[0] || 'Nutri Elan Foods',
+      rating: Math.max(1, Math.min(5, Math.round(r.rating || 5))),
+      quote: r.comment,
+    }));
+
+  const reviews =
+    syncedReviews.length >= 3
+      ? syncedReviews
+      : [...syncedReviews, ...fallbackReviews].slice(0, 3);
 
   const trustPromises = [
     {
@@ -140,7 +161,7 @@ export const TestimonialsSection: React.FC = () => {
                     &ldquo;
                   </span>
                   <div className="flex items-center gap-0.5 text-[#E59A2E]">
-                    {[...Array(5)].map((_, i) => (
+                    {[...Array(rev.rating || 5)].map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>

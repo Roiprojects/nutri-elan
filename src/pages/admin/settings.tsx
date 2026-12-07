@@ -1,48 +1,33 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { StoreSettings } from '../../types/admin';
-import { Check, Truck, Database, ShieldCheck, Save, RefreshCw, AlertTriangle } from 'lucide-react';
-
-interface PgHealthResult {
-  connected: boolean;
-  configured: boolean;
-  host: string;
-  port: number;
-  database: string;
-  user: string;
-  version?: string;
-  tables?: Record<string, number>;
-  error?: string;
-}
+import {
+  Check,
+  Save,
+  Megaphone,
+  Truck,
+  Bell,
+  Lock,
+  Eye,
+  EyeOff,
+  Sparkles,
+  Building2,
+  AlertCircle,
+} from 'lucide-react';
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<StoreSettings | null>(null);
-  const [storageInfo, setStorageInfo] = useState<{
-    mode: string;
-    label: string;
-    persistentAcrossColdStarts: boolean;
-  } | null>(null);
-  const [integrations, setIntegrations] = useState<{
-    shiprocketConfigured: boolean;
-    pickupPincodeEnv: string | null;
-    customAdminPassword: boolean;
-  } | null>(null);
-  const [pgHealth, setPgHealth] = useState<PgHealthResult | null>(null);
-  const [pgTesting, setPgTesting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const runPgHealthCheck = async () => {
-    setPgTesting(true);
-    try {
-      const res = await fetch('/api/admin/db-health', { method: 'POST' });
-      if (res.ok) {
-        setPgHealth(await res.json());
-      }
-    } finally {
-      setPgTesting(false);
-    }
-  };
+  // Change Password Form
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/admin/settings')
@@ -50,10 +35,7 @@ export default function AdminSettingsPage() {
       .then((data) => {
         if (!data) return;
         setSettings(data.settings);
-        setStorageInfo(data.storage);
-        setIntegrations(data.integrations);
       });
-    runPgHealthCheck();
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -69,18 +51,55 @@ export default function AdminSettingsPage() {
       if (res.ok) {
         const data = await res.json();
         setSettings(data.settings);
-        setToast('Store settings saved successfully.');
-        setTimeout(() => setToast(null), 3500);
+        setToast('Store settings saved & synced to live storefront!');
+        setTimeout(() => setToast(null), 4000);
       }
     } finally {
       setSaving(false);
     }
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError(null);
+    setPwSuccess(null);
+
+    if (newPassword.length < 8) {
+      setPwError('New password must be at least 8 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError('New password and confirm password do not match.');
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      const res = await fetch('/api/admin/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPwError(data.error || 'Could not update password.');
+        return;
+      }
+      setPwSuccess('Founder login password updated successfully.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch {
+      setPwError('Network error while updating password.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
   return (
     <AdminLayout
-      title="Store Settings & Integrations"
-      subtitle="Update official business address, phone, dispatch SLA, and monitor PostgreSQL / Shiprocket health"
+      title="Store Settings"
+      subtitle="Manage your official brand profile, website announcement bar, checkout rules, and founder login password"
     >
       {toast && (
         <div className="px-4 py-3 rounded-2xl bg-[#ECF9F2] border border-[#BBE5CE] text-xs font-bold text-[#1E6B47] flex items-center gap-2">
@@ -90,260 +109,450 @@ export default function AdminSettingsPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Editable Business Profile */}
+        {/* Left 7 Cols: Unified Business Profile + Website Controls */}
         {settings && (
-          <form
-            onSubmit={handleSave}
-            className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-2xs space-y-4 text-xs"
-          >
-            <h2 className="font-sans text-base font-extrabold text-[#0E2A47] border-b border-[#EFF6FC] pb-3">
-              Official Nutri Elan Foods Profile
-            </h2>
+          <form onSubmit={handleSave} className="lg:col-span-7 space-y-6 text-xs">
+            {/* Section 1: Official Brand Profile */}
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-sm space-y-4">
+              <div className="flex items-center gap-2 border-b border-[#EFF6FC] pb-3">
+                <Building2 className="w-4 h-4 text-[#1565C0]" />
+                <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                  Official Nutri Elan Foods Profile
+                </h2>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">Company Name</label>
-                <input
-                  type="text"
-                  value={settings.companyName}
-                  onChange={(e) => setSettings({ ...settings, companyName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-semibold"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">Company Name</label>
+                  <input
+                    type="text"
+                    value={settings.companyName}
+                    onChange={(e) => setSettings({ ...settings, companyName: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    Primary Contact Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.supportPhone}
+                    onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">Support Email</label>
+                  <input
+                    type="email"
+                    value={settings.supportEmail}
+                    onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    WhatsApp Number (91...)
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.whatsappNumber}
+                    onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    Official Street Address (Bengaluru)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={settings.streetAddress}
+                    onChange={(e) => setSettings({ ...settings, streetAddress: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">Business Hours</label>
+                  <input
+                    type="text"
+                    value={settings.businessHours || ''}
+                    onChange={(e) => setSettings({ ...settings, businessHours: e.target.value })}
+                    placeholder="Mon – Sat · 9:00 AM – 6:30 PM IST"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    GSTIN (for Tax Invoices)
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.gstNumber || ''}
+                    onChange={(e) =>
+                      setSettings({ ...settings, gstNumber: e.target.value.toUpperCase() })
+                    }
+                    placeholder="Optional e.g. 29AABCN1234F1Z5"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">Dispatch Timeline</label>
+                  <input
+                    type="text"
+                    value={settings.dispatchTimeline}
+                    onChange={(e) =>
+                      setSettings({ ...settings, dispatchTimeline: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    Kitchen Pickup PIN Code
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={settings.pickupPincode}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        pickupPincode: e.target.value.replace(/\D/g, '').slice(0, 6),
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    FSSAI Marketing Lic
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.fssaiMarketing}
+                    onChange={(e) => setSettings({ ...settings, fssaiMarketing: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">FSSAI Mfg Lic</label>
+                  <input
+                    type="text"
+                    value={settings.fssaiManufacturing}
+                    onChange={(e) =>
+                      setSettings({ ...settings, fssaiManufacturing: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">Primary Contact Phone</label>
-                <input
-                  type="text"
-                  value={settings.supportPhone}
-                  onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">Support Email</label>
-                <input
-                  type="email"
-                  value={settings.supportEmail}
-                  onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">
-                  WhatsApp Number (91...)
+            </div>
+
+            {/* Section 2: Website Top Announcement Bar */}
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-sm space-y-4">
+              <div className="flex items-center justify-between gap-2 border-b border-[#EFF6FC] pb-3">
+                <div className="flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-[#1565C0]" />
+                  <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                    Storefront Announcement Bar
+                  </h2>
+                </div>
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={settings.announcementVisible}
+                    onChange={(e) =>
+                      setSettings({ ...settings, announcementVisible: e.target.checked })
+                    }
+                    className="w-4 h-4 accent-[#1565C0] rounded"
+                  />
+                  <span className="font-bold text-[#0E2A47]">
+                    {settings.announcementVisible ? 'Visible Live' : 'Hidden'}
+                  </span>
                 </label>
-                <input
-                  type="text"
-                  value={settings.whatsappNumber}
-                  onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
-                />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block font-bold text-[#0E2A47] mb-1">
-                  Official Street Address (Bengaluru)
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    Top Bar Announcement Text
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.announcementText || ''}
+                    onChange={(e) =>
+                      setSettings({ ...settings, announcementText: e.target.value })
+                    }
+                    placeholder="Small-Batch Bengaluru • Dispatched in 3–4 Days • 10% OFF ₹399+"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    Highlight Promo Code
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.announcementPromoCode || ''}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        announcementPromoCode: e.target.value.toUpperCase(),
+                      })
+                    }
+                    placeholder="DASARA10"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold uppercase"
+                  />
+                </div>
+              </div>
+
+              {settings.announcementVisible && (
+                <div className="rounded-xl bg-[#1565C0] text-white px-4 py-2 text-[11px] flex flex-wrap items-center justify-center gap-2 text-center">
+                  <span>{settings.announcementText}</span>
+                  {settings.announcementPromoCode && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#2E9E52] font-mono font-bold text-[10px]">
+                      {settings.announcementPromoCode}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Section 3: Checkout, Shipping & Alert Rules */}
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#DCEEFB] shadow-sm space-y-4">
+              <div className="flex items-center gap-2 border-b border-[#EFF6FC] pb-3">
+                <Truck className="w-4 h-4 text-[#1565C0]" />
+                <h2 className="font-sans text-base font-extrabold text-[#0E2A47]">
+                  Checkout, Delivery & Alert Rules
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.codEnabled}
+                    onChange={(e) => setSettings({ ...settings, codEnabled: e.target.checked })}
+                    className="w-4 h-4 mt-0.5 accent-[#1565C0]"
+                  />
+                  <div>
+                    <span className="block font-extrabold text-[#0E2A47]">
+                      Enable Cash on Delivery (COD)
+                    </span>
+                    <span className="text-[11px] text-[#557494]">
+                      Allow shoppers to select Cash on Delivery at checkout
+                    </span>
+                  </div>
                 </label>
-                <textarea
-                  rows={2}
-                  value={settings.streetAddress}
-                  onChange={(e) => setSettings({ ...settings, streetAddress: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">Dispatch Timeline</label>
-                <input
-                  type="text"
-                  value={settings.dispatchTimeline}
-                  onChange={(e) => setSettings({ ...settings, dispatchTimeline: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-semibold"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">
-                  Shiprocket Pickup PIN Code
+
+                <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.lowStockAlertEnabled}
+                    onChange={(e) =>
+                      setSettings({ ...settings, lowStockAlertEnabled: e.target.checked })
+                    }
+                    className="w-4 h-4 mt-0.5 accent-[#1565C0]"
+                  />
+                  <div>
+                    <span className="block font-extrabold text-[#0E2A47] flex items-center gap-1.5">
+                      <Bell className="w-3.5 h-3.5 text-[#1565C0]" />
+                      Low-Stock & Expiry Alerts
+                    </span>
+                    <span className="text-[11px] text-[#557494]">
+                      Show alert bell badges when any pack dips below threshold
+                    </span>
+                  </div>
                 </label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={settings.pickupPincode}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      pickupPincode: e.target.value.replace(/\D/g, '').slice(0, 6),
-                    })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
-                />
+
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    COD Handling Fee (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={250}
+                    value={settings.codExtraFee}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        codExtraFee: Math.max(0, Number(e.target.value) || 0),
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-[#0E2A47] mb-1">
+                    Free Shipping Threshold (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={25000}
+                    value={settings.freeShippingAbove}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        freeShippingAbove: Math.max(0, Number(e.target.value) || 0),
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                  />
+                  <p className="text-[10px] text-[#557494] mt-1">
+                    Set to <strong>0</strong> to charge Shiprocket PIN-code rates on all orders.
+                  </p>
+                </div>
               </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">FSSAI Marketing Lic</label>
-                <input
-                  type="text"
-                  value={settings.fssaiMarketing}
-                  onChange={(e) => setSettings({ ...settings, fssaiMarketing: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
-                />
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-extrabold shadow-sm"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{saving ? 'Saving Changes...' : 'Save All Store Settings'}</span>
+                </button>
               </div>
-              <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">FSSAI Mfg Lic</label>
-                <input
-                  type="text"
-                  value={settings.fssaiManufacturing}
-                  onChange={(e) =>
-                    setSettings({ ...settings, fssaiManufacturing: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
-                />
+            </div>
+          </form>
+        )}
+
+        {/* Right 5 Cols: Founder Password & Live Sync Info */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Change Admin Password */}
+          <form
+            onSubmit={handleChangePassword}
+            className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-sm space-y-4 text-xs"
+          >
+            <div className="flex items-center justify-between border-b border-[#EFF6FC] pb-3">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#1565C0]" />
+                <h3 className="font-sans text-sm font-extrabold text-[#0E2A47]">
+                  Change Founder Password
+                </h3>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowPasswords((v) => !v)}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1565C0] hover:underline"
+              >
+                {showPasswords ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>{showPasswords ? 'Hide' : 'Show'}</span>
+              </button>
+            </div>
+
+            {pwError && (
+              <div className="p-3 rounded-xl bg-[#FFF5F5] border border-[#FECACA] text-[#B42318] font-bold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{pwError}</span>
+              </div>
+            )}
+
+            {pwSuccess && (
+              <div className="p-3 rounded-xl bg-[#ECF9F2] border border-[#BBE5CE] text-[#1E6B47] font-bold flex items-center gap-2">
+                <Check className="w-4 h-4 flex-shrink-0" />
+                <span>{pwSuccess}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block font-bold text-[#0E2A47] mb-1">Current Password</label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Enter current password"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-[#0E2A47] mb-1">
+                New Password (min 8 chars)
+              </label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter strong new password"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-[#0E2A47] mb-1">Confirm New Password</label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter new password"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+              />
             </div>
 
             <button
               type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-extrabold shadow-xs"
+              disabled={pwSaving}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full bg-[#0E2A47] hover:bg-[#1565C0] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>{saving ? 'Saving...' : 'Save Business Profile'}</span>
+              <Lock className="w-3.5 h-3.5" />
+              <span>{pwSaving ? 'Updating Password...' : 'Update Founder Password'}</span>
             </button>
           </form>
-        )}
 
-        {/* Right 5 Cols: PostgreSQL Live Connection Panel + Shiprocket + Security */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* PostgreSQL Database Card */}
-          <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-2xs space-y-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-[#1565C0]" />
-                <h3 className="font-sans text-sm font-extrabold text-[#0E2A47]">
-                  PostgreSQL Database
-                </h3>
-              </div>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  pgHealth?.connected
-                    ? 'bg-[#ECF9F2] text-[#1E6B47]'
-                    : pgHealth?.configured
-                    ? 'bg-[#FFF7ED] text-[#C2410C]'
-                    : 'bg-[#EBF5FE] text-[#1565C0]'
-                }`}
-              >
-                {pgTesting
-                  ? 'Testing...'
-                  : pgHealth?.connected
-                  ? 'Connected Live'
-                  : pgHealth?.configured
-                  ? 'Port 5432 Blocked'
-                  : 'Not Configured'}
-              </span>
-            </div>
-
-            {pgHealth && (
-              <div className="rounded-xl bg-[#F4FAFF] border border-[#DCEEFB] p-3 font-mono text-[11px] text-[#0E2A47] space-y-1">
-                <div>
-                  Host: <strong>{pgHealth.host}:{pgHealth.port}</strong>
-                </div>
-                <div>
-                  Database: <strong>{pgHealth.database}</strong> · User:{' '}
-                  <strong>{pgHealth.user}</strong>
-                </div>
-                {pgHealth.version && <div className="text-[#1E6B47]">{pgHealth.version}</div>}
-              </div>
-            )}
-
-            {pgHealth?.connected && pgHealth.tables && (
-              <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
-                {Object.entries(pgHealth.tables).map(([tbl, cnt]) => (
-                  <div
-                    key={tbl}
-                    className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#ECF9F2] text-[#1E6B47]"
-                  >
-                    <span>{tbl}</span>
-                    <strong>{cnt}</strong>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {pgHealth && !pgHealth.connected && pgHealth.error && (
-              <div className="rounded-xl bg-[#FFF7ED] border border-[#FED7AA] p-3 text-[11px] text-[#9A3412] space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold">
-                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                  <span>{pgHealth.error}</span>
-                </div>
-                <p className="leading-relaxed">
-                  Ensure port <strong>5432</strong> is open on <strong>{pgHealth.host}</strong> (CSF
-                  / firewall + <code className="font-mono">listen_addresses = &apos;*&apos;</code> +{' '}
-                  <code className="font-mono">pg_hba.conf</code>), or run the app directly on{' '}
-                  <strong>nutrielan.roiclients.co.in</strong> with{' '}
-                  <code className="font-mono">PGHOST=127.0.0.1</code>.
-                </p>
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={pgTesting}
-              onClick={runPgHealthCheck}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#EBF5FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-xs font-bold transition-colors disabled:opacity-60"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${pgTesting ? 'animate-spin' : ''}`} />
-              <span>
-                {pgTesting ? 'Testing PostgreSQL...' : 'Test Connection & Verify 8 Tables'}
-              </span>
-            </button>
-
-            {storageInfo && (
-              <p className="text-[11px] text-[#557494]">
-                Active runtime driver: <strong className="text-[#0E2A47]">{storageInfo.label}</strong>
-              </p>
-            )}
-          </div>
-
-          {/* Shiprocket API Card */}
-          <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#1565C0]" />
-                <h3 className="font-sans text-sm font-extrabold text-[#0E2A47]">
-                  Shiprocket API Integration
-                </h3>
-              </div>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  integrations?.shiprocketConfigured
-                    ? 'bg-[#ECF9F2] text-[#1E6B47]'
-                    : 'bg-[#FEF4DF] text-[#9A6310]'
-                }`}
-              >
-                {integrations?.shiprocketConfigured ? 'Live API Connected' : 'PIN-Zone Fallback'}
-              </span>
-            </div>
-            <p className="text-xs text-[#557494] leading-relaxed">
-              Add these environment variables in Vercel Project Settings to switch Checkout rates
-              and 1-click Admin AWB creation to your live Shiprocket account:
-            </p>
-            <div className="rounded-xl bg-[#F4FAFF] border border-[#DCEEFB] p-3 font-mono text-[11px] text-[#0E2A47] space-y-1">
-              <div>SHIPROCKET_EMAIL=api-user@nutrielan.com</div>
-              <div>SHIPROCKET_PASSWORD=your-api-password</div>
-              <div>SHIPROCKET_PICKUP_PINCODE=560050</div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-3xl p-6 border border-[#DCEEFB] shadow-2xs space-y-2.5">
+          {/* Live Sync Guide (Business-Only, No Tech Jargon) */}
+          <div className="bg-gradient-to-br from-[#F4FAFF] to-[#EBF5FE] rounded-3xl p-6 border border-[#CBE4FC] space-y-3 text-xs">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#2E9E52]" />
+              <Sparkles className="w-4 h-4 text-[#1565C0]" />
               <h3 className="font-sans text-sm font-extrabold text-[#0E2A47]">
-                Admin Security Env Vars
+                Instant Storefront Sync
               </h3>
             </div>
-            <p className="text-xs text-[#557494] leading-relaxed">
-              Override default founder login credentials anytime via{' '}
-              <code className="font-mono text-[#1565C0]">ADMIN_EMAIL</code>,{' '}
-              <code className="font-mono text-[#1565C0]">ADMIN_PASSWORD</code>, and{' '}
-              <code className="font-mono text-[#1565C0]">ADMIN_SESSION_SECRET</code>.
+            <p className="text-[#456382] leading-relaxed">
+              Every update you save here automatically reflects across your live Nutri Elan Foods
+              website and printed GST invoices:
             </p>
+            <ul className="space-y-2 text-[#2B4C6F]">
+              <li className="flex items-start gap-2">
+                <Check className="w-3.5 h-3.5 text-[#2E9E52] mt-0.5 flex-shrink-0" />
+                <span>
+                  <strong>Contact & Address:</strong> Updates Footer, Contact page, and Invoice
+                  headers automatically.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-3.5 h-3.5 text-[#2E9E52] mt-0.5 flex-shrink-0" />
+                <span>
+                  <strong>Announcement Bar:</strong> Toggle seasonal offers or festive codes
+                  without touching code.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-3.5 h-3.5 text-[#2E9E52] mt-0.5 flex-shrink-0" />
+                <span>
+                  <strong>COD & Shipping:</strong> Switch COD on/off or activate Free Shipping
+                  thresholds in one click.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="w-3.5 h-3.5 text-[#2E9E52] mt-0.5 flex-shrink-0" />
+                <span>
+                  <strong>Low-Stock Alerts:</strong> Instant bell badges & 1-tap WhatsApp restock
+                  reminders for the Bengaluru kitchen.
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>

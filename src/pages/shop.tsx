@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { ProductCard } from '../components/products/ProductCard';
-import { PRODUCTS } from '../data/products';
+import { useStorefront } from '../context/StorefrontContext';
 import { useCart } from '../context/CartContext';
 import {
   ChevronRight,
@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 
 export default function ShopPage() {
+  const { products: liveProducts, settings } = useStorefront();
   const { addToCart, addBundle, applyCoupon } = useCart();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [sortBy, setSortBy] = useState<string>('featured');
@@ -44,55 +45,53 @@ export default function ShopPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, [filmModalOpen]);
 
-  const categories = [
-    { label: 'All Packs', value: 'All', count: PRODUCTS.length },
-    {
-      label: 'Nutri Bars',
-      value: 'Nutri Bars',
-      count: PRODUCTS.filter((p) => p.category === 'Nutri Bars').length,
-    },
-    {
-      label: 'Porridge & Health Mix',
-      value: 'Porridge & Health Mix',
-      count: PRODUCTS.filter((p) => p.category === 'Porridge & Health Mix').length,
-    },
-    {
-      label: 'Crunchy Snacks',
-      value: 'Crunchy Snacks',
-      count: PRODUCTS.filter((p) => p.category === 'Crunchy Snacks').length,
-    },
-  ];
+  const categories = useMemo(() => {
+    const uniqueCats = Array.from(new Set(liveProducts.map((p) => p.category)));
+    return [
+      { label: 'All Packs', value: 'All', count: liveProducts.length },
+      ...uniqueCats.map((cat) => ({
+        label: cat,
+        value: cat,
+        count: liveProducts.filter((p) => p.category === cat).length,
+      })),
+    ];
+  }, [liveProducts]);
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter(
-      (p) => selectedCategory === 'All' || p.category === selectedCategory
-    ).sort((a, b) => {
-      if (sortBy === 'price-low') return a.mrp - b.mrp;
-      if (sortBy === 'price-high') return b.mrp - a.mrp;
-      if (sortBy === 'rating') return b.rating - a.rating;
-      return 0;
-    });
-  }, [selectedCategory, sortBy]);
+    return liveProducts
+      .filter((p) => selectedCategory === 'All' || p.category === selectedCategory)
+      .sort((a, b) => {
+        if (sortBy === 'price-low') return a.mrp - b.mrp;
+        if (sortBy === 'price-high') return b.mrp - a.mrp;
+        if (sortBy === 'rating') return b.rating - a.rating;
+        return 0;
+      });
+  }, [liveProducts, selectedCategory, sortBy]);
 
-  const singleBundleTotal = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
+  const inStockBundle = useMemo(
+    () => liveProducts.filter((p) => p.inStock).slice(0, 4),
+    [liveProducts]
+  );
+  const singleBundleTotal = inStockBundle.reduce((sum, p) => sum + p.mrp, 0);
   const familyBoxTotal = singleBundleTotal * 2;
   const familyBoxDiscounted = familyBoxTotal - Math.round(familyBoxTotal * 0.1);
 
-  const handleQuickAdd = (product: (typeof PRODUCTS)[number]) => {
+  const handleQuickAdd = (product: (typeof liveProducts)[number]) => {
+    if (!product.inStock) return;
     if (!addToCart(product, 1)) return;
     setAddedId(product.id);
     setTimeout(() => setAddedId((prev) => (prev === product.id ? null : prev)), 1600);
   };
 
   const handleAddSingleBundle = () => {
-    if (!addBundle(PRODUCTS, 1, { label: '4-Pack Taster Box (1× Each)' })) return;
+    if (!addBundle(inStockBundle, 1, { label: `${inStockBundle.length}-Pack Taster Box (1× Each)` })) return;
     setBundleAdded('single');
     setTimeout(() => setBundleAdded(null), 1800);
   };
 
   const handleAddFamilyBundle = () => {
-    if (!addBundle(PRODUCTS, 2, { label: '8-Pack Family Box (2× Each)' })) return;
-    applyCoupon('DASARA10');
+    if (!addBundle(inStockBundle, 2, { label: `${inStockBundle.length * 2}-Pack Family Box (2× Each)` })) return;
+    applyCoupon(settings.announcementPromoCode || 'DASARA10');
     setBundleAdded('family');
     setTimeout(() => setBundleAdded(null), 1800);
   };
@@ -282,8 +281,11 @@ export default function ShopPage() {
                             src={product.primaryImage}
                             alt={product.name}
                             fill
+                            unoptimized={product.primaryImage.startsWith('data:')}
                             sizes="(max-width: 768px) 100vw, 340px"
-                            className="object-cover hover:scale-105 transition-transform duration-500"
+                            className={`object-cover hover:scale-105 transition-transform duration-500 ${
+                              !product.inStock ? 'grayscale opacity-75' : ''
+                            }`}
                           />
                         </Link>
                       </div>
@@ -334,14 +336,19 @@ export default function ShopPage() {
                           <div className="flex items-center gap-3">
                             <button
                               type="button"
+                              disabled={!product.inStock}
                               onClick={() => handleQuickAdd(product)}
                               className={`inline-flex items-center gap-1.5 px-6 py-3 rounded-full text-xs font-bold transition-all shadow-sm ${
-                                isAdded
+                                !product.inStock
+                                  ? 'bg-[#E2E8F0] text-[#64748B] cursor-not-allowed'
+                                  : isAdded
                                   ? 'bg-[#2E9E52] text-white'
                                   : 'bg-[#0C458F] text-white hover:bg-[#083269]'
                               }`}
                             >
-                              {isAdded ? (
+                              {!product.inStock ? (
+                                <span>Out of Stock</span>
+                              ) : isAdded ? (
                                 <>
                                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                                   <span>Added</span>

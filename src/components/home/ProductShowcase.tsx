@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PRODUCTS } from '../../data/products';
+import { useStorefront } from '../../context/StorefrontContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import {
@@ -53,6 +53,7 @@ const PRODUCT_META: Record<string, ProductThemeMeta> = {
 };
 
 export const ProductShowcase: React.FC = () => {
+  const { products: liveProducts } = useStorefront();
   const { addToCart, addBundle, updateQuantity, items } = useCart();
   const { isSaved, toggleWishlist } = useWishlist();
   const [activeIdx, setActiveIdx] = useState(0);
@@ -62,7 +63,7 @@ export const ProductShowcase: React.FC = () => {
   const [zoomOpen, setZoomOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const product = PRODUCTS[activeIdx] || PRODUCTS[0];
+  const product = liveProducts[activeIdx] || liveProducts[0];
   const meta = PRODUCT_META[product.id] || PRODUCT_META['choco-millet-nutri-bar'];
   const serving = product.nutritionPerServing || product.nutrition;
   const backImg = product.galleryImages[1] || product.primaryImage;
@@ -140,7 +141,7 @@ export const ProductShowcase: React.FC = () => {
   }, [zoomOpen]);
 
   const handleSelectProduct = (idx: number) => {
-    setActiveIdx((idx + PRODUCTS.length) % PRODUCTS.length);
+    setActiveIdx((idx + liveProducts.length) % liveProducts.length);
     setSlideIdx(0);
   };
 
@@ -162,7 +163,8 @@ export const ProductShowcase: React.FC = () => {
     setIsHovered(false);
   };
 
-  const discoveryTotal = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
+  const inStockPacks = liveProducts.filter((p) => p.inStock);
+  const discoveryTotal = inStockPacks.slice(0, 4).reduce((sum, p) => sum + p.mrp, 0);
 
   return (
     <>
@@ -183,7 +185,7 @@ export const ProductShowcase: React.FC = () => {
               <div className="inline-flex items-center gap-3">
                 <span className="w-7 h-[1.5px] bg-[#3B95EC]" aria-hidden="true" />
                 <p className="text-[11px] font-mono font-bold uppercase tracking-[0.26em] text-[#1565C0]">
-                  The Collection · 04 Kid-Loved Recipes
+                  The Collection · 0{liveProducts.length} Kid-Loved Recipes
                 </p>
               </div>
               <h2 className="editorial-display text-4xl sm:text-5xl lg:text-[3.5rem] text-[#0E2A47] leading-[1.03]">
@@ -207,7 +209,7 @@ export const ProductShowcase: React.FC = () => {
             aria-label="Choose a Nutri Elan recipe"
             className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 p-1.5 rounded-[1.75rem] bg-white/85 backdrop-blur-xl border border-[#B9DCFA] shadow-[0_14px_38px_-18px_rgba(21,101,192,0.16)]"
           >
-            {PRODUCTS.map((item, idx) => {
+            {liveProducts.map((item, idx) => {
               const isSelected = idx === activeIdx;
               const itemQty = items.find((i) => i.product.id === item.id)?.quantity || 0;
               return (
@@ -243,6 +245,7 @@ export const ProductShowcase: React.FC = () => {
                         src={item.primaryImage}
                         alt={item.name}
                         fill
+                        unoptimized={item.primaryImage.startsWith('data:')}
                         sizes="48px"
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -322,6 +325,7 @@ export const ProductShowcase: React.FC = () => {
                       src={product.primaryImage}
                       alt={product.name}
                       fill
+                      unoptimized={product.primaryImage.startsWith('data:')}
                       priority
                       sizes="(max-width: 1024px) 90vw, 540px"
                       className="object-cover"
@@ -365,6 +369,7 @@ export const ProductShowcase: React.FC = () => {
                           src={currentSlide.src}
                           alt={`${product.name} — ${currentSlide.label}`}
                           fill
+                          unoptimized={currentSlide.src.startsWith('data:')}
                           priority={currentSlide.type === 'front'}
                           sizes="(max-width: 1024px) 90vw, 540px"
                           className="object-cover"
@@ -545,7 +550,7 @@ export const ProductShowcase: React.FC = () => {
                     <button
                       type="button"
                       onClick={() =>
-                        addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Box' })
+                        addBundle(inStockPacks.slice(0, 4), 1, { label: '4-Pack Family Taster Box' })
                       }
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DCEEFB] hover:bg-[#C6E2FA] border border-[#9CCBF7] text-xs font-bold text-[#1565C0] transition-colors"
                     >
@@ -602,6 +607,7 @@ export const ProductShowcase: React.FC = () => {
                   src={currentSlide.src}
                   alt={`${product.name} zoom`}
                   fill
+                  unoptimized={currentSlide.src.startsWith('data:')}
                   sizes="(max-width: 768px) 95vw, 640px"
                   className="object-cover"
                 />

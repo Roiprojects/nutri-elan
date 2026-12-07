@@ -26,10 +26,25 @@ export function getAdminCredentials(): { email: string; password: string } {
   };
 }
 
-export function verifyAdminCredentials(email: string, password: string): boolean {
+export function hashAdminPassword(password: string): string {
+  return crypto.createHmac('sha256', getSecret()).update(`pw:${password}`).digest('hex');
+}
+
+export function verifyAdminCredentials(
+  email: string,
+  password: string,
+  storedPasswordHash?: string
+): boolean {
   const expected = getAdminCredentials();
   const cleanEmail = email.trim().toLowerCase();
   if (cleanEmail !== expected.email) return false;
+
+  if (storedPasswordHash) {
+    const incomingHash = Buffer.from(hashAdminPassword(password));
+    const expectedHash = Buffer.from(storedPasswordHash);
+    if (incomingHash.length !== expectedHash.length) return false;
+    return crypto.timingSafeEqual(incomingHash, expectedHash);
+  }
 
   const a = Buffer.from(password);
   const b = Buffer.from(expected.password);

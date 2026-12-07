@@ -101,6 +101,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     src={images[selectedIndex]}
                     alt={`${productName} ${selectedIndex === 0 ? 'studio photograph' : 'studio back nutrition label'}`}
                     fill
+                    unoptimized={images[selectedIndex].startsWith('data:')}
                     priority
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover"
@@ -148,6 +149,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     src={img}
                     alt={`${productName} thumbnail ${idx + 1}`}
                     fill
+                    unoptimized={img.startsWith('data:')}
                     sizes="96px"
                     className="object-cover"
                   />
@@ -218,6 +220,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                   src={images[selectedIndex]}
                   alt={`${productName} high-resolution view`}
                   fill
+                  unoptimized={images[selectedIndex].startsWith('data:')}
                   sizes="(max-width: 768px) 95vw, 640px"
                   className="object-cover"
                 />

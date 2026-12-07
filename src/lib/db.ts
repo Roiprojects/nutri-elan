@@ -89,13 +89,22 @@ export function getStorageMode(): {
 export function buildSeedDatabase(): BackendDatabase {
   const nowIso = new Date().toISOString();
 
-  const products: ManagedProduct[] = PRODUCTS.map((p, idx) => ({
-    ...p,
-    stockUnits: [185, 220, 145, 195][idx] ?? 150,
-    lowStockThreshold: 40,
-    batchNo: `NE-2612-0${idx + 1}`,
-    updatedAt: nowIso,
-  }));
+  const products: ManagedProduct[] = PRODUCTS.map((p, idx) => {
+    const mfd = new Date();
+    mfd.setDate(mfd.getDate() - (15 + idx * 12));
+    const exp = new Date(mfd);
+    exp.setMonth(exp.getMonth() + (idx === 2 ? 2 : 6));
+    return {
+      ...p,
+      // Give Nutri Ragi Mix realistic low-stock count (28 <= 40) so founders see the live Low-Stock Alert in action right away!
+      stockUnits: [185, 220, 28, 195][idx] ?? 150,
+      lowStockThreshold: 40,
+      batchNo: `NE-2612-0${idx + 1}`,
+      mfdDate: mfd.toISOString().slice(0, 10),
+      expiryDate: exp.toISOString().slice(0, 10),
+      updatedAt: nowIso,
+    };
+  });
 
   const orders: StoreOrder[] = [
     {
@@ -397,6 +406,15 @@ export function buildSeedDatabase(): BackendDatabase {
     fssaiMarketing: '11225334001585',
     fssaiManufacturing: '11224999000111',
     whatsappNumber: '919972387879',
+    businessHours: 'Mon – Sat · 9:30 AM – 6:30 PM IST',
+    gstNumber: '',
+    announcementVisible: true,
+    announcementText: 'Shiprocket Pan-India Delivery · Dispatched in 3–4 Days',
+    announcementPromoCode: 'DASARA10',
+    codEnabled: true,
+    codExtraFee: 25,
+    freeShippingAbove: 0,
+    lowStockAlertEnabled: true,
     updatedAt: nowIso,
   };
 

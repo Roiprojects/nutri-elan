@@ -53,6 +53,8 @@ export interface ManagedProduct extends Product {
   stockUnits: number;
   lowStockThreshold: number;
   batchNo: string;
+  mfdDate?: string;
+  expiryDate?: string;
   updatedAt: string;
 }
 
@@ -101,6 +103,16 @@ export interface StoreSettings {
   fssaiMarketing: string;
   fssaiManufacturing: string;
   whatsappNumber: string;
+  businessHours: string;
+  gstNumber: string;
+  announcementVisible: boolean;
+  announcementText: string;
+  announcementPromoCode: string;
+  codEnabled: boolean;
+  codExtraFee: number;
+  freeShippingAbove: number;
+  lowStockAlertEnabled: boolean;
+  adminPasswordHash?: string;
   updatedAt: string;
 }
 

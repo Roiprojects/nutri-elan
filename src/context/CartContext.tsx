@@ -9,6 +9,7 @@ import {
 } from '../types/cart';
 import { PRODUCTS } from '../data/products';
 import { useAuth } from './AuthContext';
+import { useStorefront } from './StorefrontContext';
 import { MAX_PACK_QTY } from '../utils/validation';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -50,6 +51,25 @@ function parsePackWeightGrams(netQty: string): number {
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAuthenticated, isAuthReady, requireLoginForCart, consumePendingCartAction } =
     useAuth();
+  const { products: liveProducts, coupons: liveCoupons, settings } = useStorefront();
+  const catalogProducts = liveProducts.length > 0 ? liveProducts : PRODUCTS;
+
+  const couponDirectory: Record<string, AppliedCoupon> = React.useMemo(() => {
+    const map: Record<string, AppliedCoupon> = {};
+    if (liveCoupons.length > 0) {
+      for (const c of liveCoupons) {
+        if (!c.active) continue;
+        map[c.code.toUpperCase()] = {
+          code: c.code.toUpperCase(),
+          percentOff: c.percentOff,
+          minSubtotal: c.minSubtotal,
+          description: c.description,
+        };
+      }
+      return map;
+    }
+    return VALID_COUPONS;
+  }, [liveCoupons]);
   const [items, setItems] = useState<CartItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -111,7 +131,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const pending = consumePendingCartAction();
     if (pending) {
       if (pending.type === 'single' && pending.productId) {
-        const prod = PRODUCTS.find((p) => p.id === pending.productId);
+        const prod = catalogProducts.find((p) => p.id === pending.productId);
         if (prod) {
           const existingIdx = loadedItems.findIndex((i) => i.product.id === prod.id);
           if (existingIdx >= 0) {
@@ -128,7 +148,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       } else if (pending.type === 'bundle' && pending.productIds && pending.productIds.length > 0) {
         const bundleProds = pending.productIds
-          .map((id) => PRODUCTS.find((p) => p.id === id))
+          .map((id) => catalogProducts.find((p) => p.id === id))
           .filter((p): p is Product => Boolean(p));
         for (const prod of bundleProds) {
           const idx = loadedItems.findIndex((i) => i.product.id === prod.id);
@@ -407,7 +427,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const discountAmount = isCouponEligible
     ? Math.round((subtotal * appliedCoupon.percentOff) / 100)
     : 0;
-  const shippingCost = items.length === 0 ? 0 : shippingQuote ? shippingQuote.charge : null;
+  const freeShippingThreshold = settings?.freeShippingAbove || 0;
+  const qualifiesForFreeShipping =
+    freeShippingThreshold > 0 && subtotal >= freeShippingThreshold;
+  const shippingCost =
+    items.length === 0
+      ? 0
+      : qualifiesForFreeShipping
+      ? 0
+      : shippingQuote
+      ? shippingQuote.charge
+      : null;
   const grandTotal = Math.max(0, subtotal - discountAmount + (shippingCost ?? 0));
 
   const applyCoupon = (rawCode: string): { ok: boolean; message: string } => {
@@ -415,9 +445,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!code) {
       return { ok: false, message: 'Enter a coupon code (try DASARA10).' };
     }
-    const found = VALID_COUPONS[code];
+    const found = couponDirectory[code];
     if (!found) {
-      return { ok: false, message: `Code "${code}" is invalid. Try DASARA10 or WELCOME10.` };
+      const sampleCodes = Object.keys(couponDirectory).slice(0, 2).join(' or ') || 'DASARA10';
+      return { ok: false, message: `Code "${code}" is invalid or inactive. Try ${sampleCodes}.` };
     }
     if (subtotal < found.minSubtotal) {
       setAppliedCoupon(found);

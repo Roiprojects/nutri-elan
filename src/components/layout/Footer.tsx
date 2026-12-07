@@ -3,10 +3,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Logo } from './Logo';
 import { Phone, Mail, MapPin, ShieldCheck, ArrowUpRight } from 'lucide-react';
-import { PRODUCTS } from '../../data/products';
+import { useStorefront } from '../../context/StorefrontContext';
 
 export const Footer: React.FC = () => {
+  const { products, settings } = useStorefront();
   const year = new Date().getFullYear();
+  const cleanPhoneHref = settings.supportPhone.replace(/[^\d+]/g, '');
 
   return (
     <footer className="w-full bg-[#F6FAFE] text-[#0E2A47] border-t border-[#D6EAFB] relative overflow-hidden">
@@ -74,8 +76,11 @@ export const Footer: React.FC = () => {
               powder-based health drink mixes families trust every day.
             </p>
             <p className="inline-block px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-sm border border-[#CBE4FC] font-mono text-[11px] text-[#1565C0]">
-              Code <strong className="font-extrabold">DASARA10</strong> · 10% OFF ₹399+ · Shiprocket
-              PIN Delivery
+              Code{' '}
+              <strong className="font-extrabold">
+                {settings.announcementPromoCode || 'DASARA10'}
+              </strong>{' '}
+              · 10% OFF ₹399+ · Shiprocket PIN Delivery
             </p>
           </div>
 
@@ -90,11 +95,11 @@ export const Footer: React.FC = () => {
                   href="/shop"
                   className="hover:text-[#1565C0] font-bold transition-colors inline-flex items-center gap-1 group"
                 >
-                  <span>Shop All 4 Packs</span>
+                  <span>Shop All {products.length} Packs</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#1565C0] opacity-75 group-hover:opacity-100" />
                 </Link>
               </li>
-              {PRODUCTS.map((p) => (
+              {products.map((p) => (
                 <li key={p.id}>
                   <Link
                     href={`/products/${p.slug}`}
@@ -147,29 +152,29 @@ export const Footer: React.FC = () => {
                   <Phone className="w-4 h-4 text-[#1565C0] flex-shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <a
-                      href="tel:+919972387879"
+                      href={`tel:${cleanPhoneHref}`}
                       className="block font-bold text-[#0E2A47] hover:text-[#1565C0] transition-colors"
                     >
-                      +91 99723 87879
+                      {settings.supportPhone}
                     </a>
                     <span className="block text-[11px] text-[#355475]">
-                      Call or WhatsApp · Mon – Sat
+                      {settings.businessHours || 'Call or WhatsApp · Mon – Sat'}
                     </span>
                   </div>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#1565C0] flex-shrink-0" />
                   <a
-                    href="mailto:nutrielanfoods@gmail.com"
+                    href={`mailto:${settings.supportEmail}`}
                     className="text-xs font-semibold hover:text-[#1565C0] transition-colors break-all"
                   >
-                    nutrielanfoods@gmail.com
+                    {settings.supportEmail}
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-[#1565C0] flex-shrink-0 mt-0.5" />
                   <span className="text-xs leading-relaxed text-[#355475]">
-                    #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050
+                    {settings.streetAddress}
                   </span>
                 </li>
               </ul>
@@ -181,10 +186,10 @@ export const Footer: React.FC = () => {
         <div className="pt-7 space-y-4 text-xs text-[#244261] font-medium">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-              <span>© {year} Nutri Elan Foods. All Rights Reserved.</span>
+              <span>© {year} {settings.companyName}. All Rights Reserved.</span>
               <span className="hidden sm:inline opacity-40">·</span>
               <span className="font-mono text-[11px] font-bold text-[#1565C0]">
-                FSSAI Lic: 11224999000111 &amp; 11225334001585
+                FSSAI Lic: {settings.fssaiMarketing} &amp; {settings.fssaiManufacturing}
               </span>
             </div>
 

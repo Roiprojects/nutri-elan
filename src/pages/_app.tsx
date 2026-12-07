@@ -2,6 +2,7 @@ import type { AppProps } from 'next/app';
 import Head from 'next/head';
 import { motion } from 'framer-motion';
 import { AuthProvider } from '../context/AuthContext';
+import { StorefrontProvider } from '../context/StorefrontContext';
 import { CartProvider } from '../context/CartContext';
 import { WishlistProvider } from '../context/WishlistContext';
 import { CartDrawer } from '../components/cart/CartDrawer';
@@ -18,8 +19,9 @@ export default function App({ Component, pageProps, router }: AppProps) {
 
   return (
     <AuthProvider>
-      <WishlistProvider>
-        <CartProvider>
+      <StorefrontProvider>
+        <WishlistProvider>
+          <CartProvider>
           <Head>
             <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
             <link rel="icon" href="/products/studio/choco-millet-hero.webp" />
@@ -58,8 +60,9 @@ export default function App({ Component, pageProps, router }: AppProps) {
               </SmoothScroll>
             </>
           )}
-        </CartProvider>
-      </WishlistProvider>
+          </CartProvider>
+        </WishlistProvider>
+      </StorefrontProvider>
     </AuthProvider>
   );
 }

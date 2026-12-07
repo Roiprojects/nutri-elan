@@ -94,10 +94,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
                     src={viewMode === 'back' ? backImage : frontImage}
                     alt={`${product.name} ${viewMode === 'back' ? 'studio back label' : 'studio photograph'}`}
                     fill
+                    unoptimized={(viewMode === 'back' ? backImage : frontImage).startsWith('data:')}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
-                    className="object-cover"
+                    className={`object-cover ${!product.inStock ? 'grayscale opacity-75' : ''}`}
                     priority={index < 4}
                   />
+                  {!product.inStock && (
+                    <span className="absolute top-3.5 left-3.5 z-20 px-3 py-1 rounded-full bg-[#B42318] text-white text-[10px] font-mono font-bold uppercase tracking-wider shadow-sm">
+                      Out of Stock
+                    </span>
+                  )}
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -204,7 +210,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index = 0 }) 
           </div>
 
           <div className="pt-2 flex-shrink-0">
-            {inBagQty > 0 ? (
+            {!product.inStock ? (
+              <span className="inline-flex items-center px-3 py-2 rounded-full bg-[#F2F8FE] border border-[#DCEEFB] text-[#607B96] text-[11px] font-bold">
+                Sold Out
+              </span>
+            ) : inBagQty > 0 ? (
               <div className="inline-flex items-center rounded-full bg-[#1565C0] text-white p-0.5 shadow-sm">
                 <button
                   type="button"

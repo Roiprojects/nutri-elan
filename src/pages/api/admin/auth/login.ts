@@ -4,6 +4,7 @@ import {
   signAdminToken,
   setAdminSessionCookie,
 } from '../../../../lib/adminAuth';
+import { readDatabase } from '../../../../lib/db';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -18,7 +19,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: 'Please enter both email and password.' });
   }
 
-  if (!verifyAdminCredentials(email, password)) {
+  const db = await readDatabase();
+  if (!verifyAdminCredentials(email, password, db.settings.adminPasswordHash)) {
     return res.status(401).json({ error: 'Invalid admin email or password.' });
   }
 

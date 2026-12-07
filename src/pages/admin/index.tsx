@@ -53,6 +53,7 @@ const STATUS_BADGE: Record<string, string> = {
 export default function AdminDashboardPage() {
   const [data, setData] = useState<OverviewPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [restockingId, setRestockingId] = useState<string | null>(null);
 
   const fetchOverview = async () => {
     setLoading(true);
@@ -69,6 +70,23 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     fetchOverview();
   }, []);
+
+  const handleQuickRestock = async (productId: string) => {
+    setRestockingId(productId);
+    try {
+      const res = await fetch(`/api/admin/products/${productId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stockDelta: 50 }),
+      });
+      if (res.ok) {
+        await fetchOverview();
+        window.dispatchEvent(new CustomEvent('nutrielan:alerts-refresh'));
+      }
+    } finally {
+      setRestockingId(null);
+    }
+  };
 
   const maxDayRev = Math.max(1, ...(data?.dailyTrend.map((d) => d.revenue) || [1]));
 
@@ -307,23 +325,56 @@ export default function AdminDashboardPage() {
 
               {data.lowStockProducts.length > 0 && (
                 <div className="pt-2 border-t border-[#EFF6FC] space-y-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C2410C]">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    <span>Low-Stock Alerts ({data.lowStockProducts.length})</span>
-                  </span>
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#C2410C]">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      <span>Low-Stock Alerts ({data.lowStockProducts.length})</span>
+                    </span>
+                    <Link
+                      href="/admin/inventory"
+                      className="text-[11px] font-bold text-[#1565C0] hover:underline"
+                    >
+                      Restock Desk →
+                    </Link>
+                  </div>
                   {data.lowStockProducts.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[#FFF7ED] border border-[#FED7AA]"
+                      className="flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl bg-[#FFF7ED] border border-[#FED7AA]"
                     >
-                      <span className="font-bold text-[#0E2A47]">{p.name}</span>
-                      <span className="font-mono font-extrabold text-[#C2410C]">
-                        {p.stockUnits} left
-                      </span>
+                      <div className="min-w-0">
+                        <span className="font-bold text-[#0E2A47] block truncate">{p.name}</span>
+                        <span className="font-mono text-[11px] font-extrabold text-[#C2410C]">
+                          {p.stockUnits} left (Min {p.lowStockThreshold})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={restockingId === p.id}
+                        onClick={() => handleQuickRestock(p.id)}
+                        className="px-2.5 py-1 rounded-lg bg-[#2E9E52] hover:bg-[#1E7E3D] disabled:opacity-60 text-white text-[11px] font-extrabold flex-shrink-0"
+                      >
+                        {restockingId === p.id ? '...' : '+50'}
+                      </button>
                     </div>
                   ))}
                 </div>
               )}
+
+              <div className="pt-2 border-t border-[#EFF6FC] grid grid-cols-2 gap-2">
+                <Link
+                  href="/admin/customers"
+                  className="px-3 py-2.5 rounded-2xl bg-[#F4FAFF] hover:bg-[#EBF5FE] border border-[#DCEEFB] text-center text-xs font-bold text-[#1565C0] transition-colors"
+                >
+                  Customers CRM →
+                </Link>
+                <Link
+                  href="/admin/reports"
+                  className="px-3 py-2.5 rounded-2xl bg-[#F4FAFF] hover:bg-[#EBF5FE] border border-[#DCEEFB] text-center text-xs font-bold text-[#1565C0] transition-colors"
+                >
+                  Monthly GST Report →
+                </Link>
+              </div>
             </div>
           </div>
 

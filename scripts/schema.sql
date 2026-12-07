@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS store_settings (
   fssai_marketing TEXT NOT NULL DEFAULT '',
   fssai_manufacturing TEXT NOT NULL DEFAULT '',
   whatsapp_number TEXT NOT NULL DEFAULT '',
+  extras JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

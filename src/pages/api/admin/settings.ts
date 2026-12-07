@@ -1,6 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { requireAdmin } from '../../../lib/adminAuth';
-import { readDatabase, writeDatabase, getStorageMode } from '../../../lib/db';
+import { readDatabase, writeDatabase } from '../../../lib/db';
+import { StoreSettings } from '../../../types/admin';
+
+function toSafeSettings(s: StoreSettings) {
+  const { adminPasswordHash: _omit, ...rest } = s;
+  return rest;
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!requireAdmin(req, res)) return;
@@ -8,15 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method === 'GET') {
     const db = await readDatabase();
     return res.status(200).json({
-      settings: db.settings,
-      storage: getStorageMode(),
-      integrations: {
-        shiprocketConfigured: Boolean(
-          process.env.SHIPROCKET_EMAIL && process.env.SHIPROCKET_PASSWORD
-        ),
-        pickupPincodeEnv: process.env.SHIPROCKET_PICKUP_PINCODE || null,
-        customAdminPassword: Boolean(process.env.ADMIN_PASSWORD),
-      },
+      settings: toSafeSettings(db.settings),
     });
   }
 
@@ -52,10 +50,37 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (typeof body.whatsappNumber === 'string' && body.whatsappNumber.replace(/\D/g, '').length >= 10) {
       s.whatsappNumber = body.whatsappNumber.replace(/\D/g, '').slice(0, 15);
     }
+    if (typeof body.businessHours === 'string' && body.businessHours.trim()) {
+      s.businessHours = body.businessHours.trim().slice(0, 100);
+    }
+    if (typeof body.gstNumber === 'string') {
+      s.gstNumber = body.gstNumber.trim().toUpperCase().slice(0, 20);
+    }
+    if (typeof body.announcementVisible === 'boolean') {
+      s.announcementVisible = body.announcementVisible;
+    }
+    if (typeof body.announcementText === 'string' && body.announcementText.trim()) {
+      s.announcementText = body.announcementText.trim().slice(0, 180);
+    }
+    if (typeof body.announcementPromoCode === 'string') {
+      s.announcementPromoCode = body.announcementPromoCode.trim().toUpperCase().slice(0, 24);
+    }
+    if (typeof body.codEnabled === 'boolean') {
+      s.codEnabled = body.codEnabled;
+    }
+    if (typeof body.codExtraFee === 'number' && Number.isFinite(body.codExtraFee)) {
+      s.codExtraFee = Math.max(0, Math.min(250, Math.round(body.codExtraFee)));
+    }
+    if (typeof body.freeShippingAbove === 'number' && Number.isFinite(body.freeShippingAbove)) {
+      s.freeShippingAbove = Math.max(0, Math.min(25000, Math.round(body.freeShippingAbove)));
+    }
+    if (typeof body.lowStockAlertEnabled === 'boolean') {
+      s.lowStockAlertEnabled = body.lowStockAlertEnabled;
+    }
 
     s.updatedAt = new Date().toISOString();
     await writeDatabase(db);
-    return res.status(200).json({ ok: true, settings: s });
+    return res.status(200).json({ ok: true, settings: toSafeSettings(s) });
   }
 
   res.setHeader('Allow', 'GET, PATCH');
