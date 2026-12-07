@@ -292,87 +292,92 @@ export const ProductShowcase: React.FC = () => {
           </div>
 
           {/* MAIN AUTO-SLIDING STUDIO STAGE */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={product.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pt-1"
-            >
-              {/* Left 6 Cols: Clean Double-Bezel Auto-Sliding Studio Stage (Front -> Video -> Back) */}
-              <div className="lg:col-span-6 flex flex-col items-center gap-4">
-                <div
-                  className="relative w-full max-w-lg aspect-square flex items-center justify-center"
-                  style={{ perspective: 1200 }}
-                  onMouseEnter={() => setIsHovered(true)}
-                  onMouseMove={currentSlide.type !== 'video' ? handleStageMove : undefined}
-                  onMouseLeave={resetTilt}
+          <motion.div
+            key={product.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pt-1"
+          >
+            {/* Left 6 Cols: Clean Double-Bezel Auto-Sliding Studio Stage (Front -> Video -> Back) */}
+            <div className="lg:col-span-6 flex flex-col items-center gap-4">
+              <div
+                className="relative w-full max-w-lg aspect-square flex items-center justify-center"
+                style={{ perspective: 1200 }}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseMove={currentSlide.type !== 'video' ? handleStageMove : undefined}
+                onMouseLeave={resetTilt}
+              >
+                <motion.div
+                  animate={{
+                    rotateX: currentSlide.type !== 'video' ? tilt.rx : 0,
+                    rotateY: currentSlide.type !== 'video' ? tilt.ry : 0,
+                  }}
+                  transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                  className="relative w-full h-full rounded-[2.5rem] p-2.5 bg-white/90 backdrop-blur-md border border-[#9CCBF7]/75 shadow-[0_36px_85px_-26px_rgba(21,101,192,0.25)]"
                 >
-                  <motion.div
-                    animate={{
-                      rotateX: currentSlide.type !== 'video' ? tilt.rx : 0,
-                      rotateY: currentSlide.type !== 'video' ? tilt.ry : 0,
-                    }}
-                    transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-                    className="relative w-full h-full rounded-[2.5rem] p-2.5 bg-white/90 backdrop-blur-md border border-[#9CCBF7]/75 shadow-[0_36px_85px_-26px_rgba(21,101,192,0.25)]"
-                  >
-                    <div className="group/stage relative w-full h-full rounded-[2rem] overflow-hidden bg-[#EBF5FE]">
-                      <AnimatePresence mode="wait" initial={false}>
-                        {currentSlide.type === 'video' ? (
-                          <motion.div
-                            key={`${product.id}-video`}
-                            initial={{ opacity: 0, x: 40 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -40 }}
-                            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                            className="relative w-full h-full bg-[#0E2A47]"
-                          >
-                            <video
-                              ref={videoRef}
-                              src={currentSlide.src}
-                              poster={product.primaryImage}
-                              autoPlay
-                              muted
-                              playsInline
-                              disablePictureInPicture
-                              disableRemotePlayback
-                              controlsList="nodownload noplaybackrate nopictureinpicture"
-                              preload="auto"
-                              onEnded={advanceSlide}
-                              onError={advanceSlide}
-                              className={`w-full h-full object-cover pointer-events-none ${product.videoFocusClass || 'object-center'}`}
-                            />
-                          </motion.div>
-                        ) : (
-                          <motion.div
-                            key={`${product.id}-${currentSlide.type}`}
-                            initial={{ opacity: 0, x: 40 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -40 }}
-                            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                            onClick={() => setZoomOpen(true)}
-                            className="relative w-full h-full cursor-zoom-in"
-                          >
-                            <Image
-                              src={currentSlide.src}
-                              alt={`${product.name} — ${currentSlide.label}`}
-                              fill
-                              priority={currentSlide.type === 'front'}
-                              sizes="(max-width: 1024px) 90vw, 540px"
-                              className="object-cover"
-                            />
-                            <div
-                              className="absolute inset-0 pointer-events-none transition-opacity duration-300"
-                              style={{
-                                opacity: tilt.active ? 1 : 0,
-                                background: `radial-gradient(340px circle at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,0.24), transparent 65%)`,
-                              }}
-                            />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                  <div className="group/stage relative w-full h-full rounded-[2rem] overflow-hidden bg-[#F7F1E5]">
+                    {/* Always-Present Base Studio Pack Photo so the Stage Never Flashes Blank */}
+                    <Image
+                      src={product.primaryImage}
+                      alt={product.name}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 90vw, 540px"
+                      className="object-cover"
+                    />
+
+                    {/* Cross-Fading Active Slide Layer (Front / Product Film / Back Label) */}
+                    {currentSlide.type === 'video' ? (
+                      <motion.div
+                        key={`${product.id}-video`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.4 }}
+                        className="absolute inset-0 w-full h-full"
+                      >
+                        <video
+                          ref={videoRef}
+                          src={currentSlide.src}
+                          poster={product.primaryImage}
+                          autoPlay
+                          muted
+                          playsInline
+                          disablePictureInPicture
+                          disableRemotePlayback
+                          controlsList="nodownload noplaybackrate nopictureinpicture"
+                          preload="auto"
+                          onEnded={advanceSlide}
+                          onError={advanceSlide}
+                          className={`w-full h-full object-cover pointer-events-none ${product.videoFocusClass || 'object-center'}`}
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={`${product.id}-${currentSlide.type}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.4 }}
+                        onClick={() => setZoomOpen(true)}
+                        className="absolute inset-0 w-full h-full cursor-zoom-in"
+                      >
+                        <Image
+                          src={currentSlide.src}
+                          alt={`${product.name} — ${currentSlide.label}`}
+                          fill
+                          priority={currentSlide.type === 'front'}
+                          sizes="(max-width: 1024px) 90vw, 540px"
+                          className="object-cover"
+                        />
+                        <div
+                          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+                          style={{
+                            opacity: tilt.active ? 1 : 0,
+                            background: `radial-gradient(340px circle at ${tilt.sx}% ${tilt.sy}%, rgba(255,255,255,0.24), transparent 65%)`,
+                          }}
+                        />
+                      </motion.div>
+                    )}
 
                       {currentSlide.type !== 'video' && (
                         <button
@@ -551,7 +556,6 @@ export const ProductShowcase: React.FC = () => {
                 </div>
               </div>
             </motion.div>
-          </AnimatePresence>
         </div>
       </section>
 

@@ -328,7 +328,12 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
               aria-label="Nutri Elan Home"
               className="inline-flex items-center pl-1 focus:outline-none flex-shrink-0"
             >
-              <Logo variant="auto" size={isScrolled ? 'sm' : 'md'} />
+              <span className="sm:hidden">
+                <Logo variant="auto" size="sm" />
+              </span>
+              <span className="hidden sm:inline-flex">
+                <Logo variant="auto" size={isScrolled ? 'sm' : 'md'} />
+              </span>
             </Link>
 
             {/* Center: Clean Airy Pill Links Inside the Floating Capsule (Desktop) */}
@@ -645,7 +650,7 @@ export const Header: React.FC<HeaderProps> = ({ transparentOnTop = false }) => {
                 transition={{ duration: 0.35 }}
                 onClick={() => setIsCartOpen(true)}
                 aria-label={`Open shopping bag, ${totalItems} items`}
-                className={`inline-flex items-center gap-2 pl-4 pr-2 h-9 rounded-full text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-1.5 sm:gap-2 pl-3 sm:pl-4 pr-1.5 sm:pr-2 h-9 rounded-full text-xs font-bold transition-all ${
                   isOverDarkHero
                     ? 'bg-white text-[#1565C0] hover:bg-[#DCEEFB] shadow-sm'
                     : 'bg-gradient-to-r from-[#1662C4] to-[#2B82E5] hover:from-[#0E4EA3] hover:to-[#1662C4] text-white shadow-[0_8px_22px_-6px_rgba(21,101,192,0.5)]'
