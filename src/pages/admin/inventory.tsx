@@ -13,7 +13,6 @@ import {
   Trash2,
   Upload,
   CalendarClock,
-  Send,
   ImageIcon,
 } from 'lucide-react';
 
@@ -45,7 +44,6 @@ interface EditProductDraft extends ManagedProduct {
 export default function AdminInventoryPage() {
   const router = useRouter();
   const [products, setProducts] = useState<ManagedProduct[]>([]);
-  const [whatsappNumber, setWhatsappNumber] = useState('919972387879');
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [editing, setEditing] = useState<EditProductDraft | null>(null);
@@ -92,12 +90,6 @@ export default function AdminInventoryPage() {
 
   useEffect(() => {
     fetchProducts();
-    fetch('/api/admin/settings')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.settings?.whatsappNumber) setWhatsappNumber(d.settings.whatsappNumber);
-      })
-      .catch(() => {});
   }, [fetchProducts]);
 
   useEffect(() => {
@@ -136,31 +128,6 @@ export default function AdminInventoryPage() {
       }),
     [products]
   );
-
-  const whatsappRestockUrl = useMemo(() => {
-    const lines = [
-      '🔔 *Nutri Elan Foods — Kitchen Restock & Batch Alert*',
-      '',
-      ...lowStockItems.map(
-        (p) =>
-          `• ${p.name} (${p.netQty}) — ${
-            p.stockUnits <= 0
-              ? 'OUT OF STOCK'
-              : `${p.stockUnits} packs left (Min ${p.lowStockThreshold})`
-          } · Batch ${p.batchNo}`
-      ),
-      ...expiringItems.map((p) => {
-        const d = getDaysUntil(p.expiryDate);
-        return `• Expiry Watch: ${p.name} (${p.batchNo}) — ${
-          d !== null && d <= 0 ? `Expired (${p.expiryDate})` : `Expires in ${d}d (${p.expiryDate})`
-        }`;
-      }),
-      '',
-      'Please schedule a fresh Bengaluru kitchen production batch.',
-    ];
-    const phone = whatsappNumber.replace(/\D/g, '') || '919972387879';
-    return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
-  }, [lowStockItems, expiringItems, whatsappNumber]);
 
   const uploadProductImage = async (
     file: File,
@@ -467,21 +434,11 @@ export default function AdminInventoryPage() {
                   {expiringItems.length > 0 && `${expiringItems.length} Batch Expiry Watch`}
                 </h2>
                 <p className="text-xs text-[#9A3412] mt-0.5">
-                  Restock in one click or send the restock list straight to your Bengaluru kitchen
-                  team on WhatsApp.
+                  Automatic stock monitoring detected low or expiring packs — restock in one click
+                  below or update batch dates.
                 </p>
               </div>
             </div>
-
-            <a
-              href={whatsappRestockUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold shadow-sm transition-colors"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>WhatsApp Kitchen Restock</span>
-            </a>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

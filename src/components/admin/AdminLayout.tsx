@@ -24,7 +24,6 @@ import {
   CheckCircle2,
   Plus,
   RefreshCw,
-  Send,
   Search,
   ChevronRight,
   Sparkles,
@@ -291,34 +290,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     } finally {
       setRestockingId(null);
     }
-  };
-
-  const buildWhatsappRestockUrl = () => {
-    if (!alerts) return '#';
-    const lines = [
-      '🔔 *Nutri Elan Foods — Kitchen Restock Alert*',
-      '',
-      ...alerts.stockAlerts.map(
-        (item) =>
-          `• ${item.name} (${item.netQty}) — ${
-            item.severity === 'out_of_stock'
-              ? 'OUT OF STOCK'
-              : `Only ${item.stockUnits} packs left (Min ${item.lowStockThreshold})`
-          } | Suggested batch: +${item.suggestedRestock} packs`
-      ),
-      ...alerts.expiryAlerts.map(
-        (exp) =>
-          `• Batch Expiry: ${exp.name} (${exp.batchNo}) — ${
-            exp.severity === 'expired'
-              ? `Expired on ${exp.expiryDate}`
-              : `Expires in ${exp.daysRemaining} days (${exp.expiryDate})`
-          }`
-      ),
-      '',
-      'Please schedule the fresh Bengaluru small-batch production.',
-    ];
-    const phone = (alerts.whatsappNumber || '919972387879').replace(/\D/g, '');
-    return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
   const handleLogout = async () => {
@@ -775,21 +746,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                               ))}
                             </div>
                           )}
-
-                          {/* WhatsApp Restock Quick Trigger */}
-                          {showInventoryAlerts &&
-                            alerts &&
-                            alerts.totalInventoryAlerts > 0 && (
-                              <a
-                                href={buildWhatsappRestockUrl()}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-extrabold shadow-sm transition-colors"
-                              >
-                                <Send className="w-3.5 h-3.5" />
-                                <span>Send Low-Stock List on WhatsApp</span>
-                              </a>
-                            )}
 
                           {/* Healthy State */}
                           {(!alerts ||

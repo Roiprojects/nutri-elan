@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { readDatabase, writeDatabase } from '../../../lib/db';
-import { OrderLineItem, StoreOrder } from '../../../types/admin';
+import { notifyLowStockItems } from '../../../lib/lowStockNotifier';
+import { ManagedProduct, OrderLineItem, StoreOrder } from '../../../types/admin';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -39,6 +40,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const nowIso = new Date().toISOString();
 
     const lineItems: OrderLineItem[] = [];
+    const newlyLowProducts: ManagedProduct[] = [];
     let subtotal = 0;
 
     for (const raw of rawItems) {
@@ -58,11 +60,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         lineTotal,
       });
 
-      // Deduct stock cleanly from live inventory
+      // Deduct stock cleanly from live inventory and detect low-stock threshold crossings
       if (prod) {
+        const prevStock = prod.stockUnits;
         prod.stockUnits = Math.max(0, prod.stockUnits - qty);
         prod.inStock = prod.stockUnits > 0;
         prod.updatedAt = nowIso;
+
+        const crossedLow = prevStock > prod.lowStockThreshold && prod.stockUnits <= prod.lowStockThreshold;
+        const hitZero = prevStock > 0 && prod.stockUnits === 0;
+        if ((crossedLow || hitZero) && !newlyLowProducts.some((p) => p.id === prod.id)) {
+          newlyLowProducts.push(prod);
+        }
       }
     }
 
@@ -120,6 +129,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     db.orders.unshift(newOrder);
     await writeDatabase(db);
+
+    // Fire automatic low-stock email notification if any SKU crossed threshold
+    if (newlyLowProducts.length > 0) {
+      await notifyLowStockItems(newlyLowProducts, db.settings, newOrder.id).catch(() => {});
+    }
 
     return res.status(201).json({ ok: true, order: newOrder });
   } catch (err) {

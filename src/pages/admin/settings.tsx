@@ -617,8 +617,9 @@ export default function AdminSettingsPage() {
               <li className="flex items-start gap-2">
                 <Check className="w-3.5 h-3.5 text-[#2E9E52] mt-0.5 flex-shrink-0" />
                 <span>
-                  <strong>Low-Stock Alerts:</strong> Instant bell badges & 1-tap WhatsApp restock
-                  reminders for the Bengaluru kitchen.
+                  <strong>Low-Stock Alerts:</strong> Automatic Alerts Bell badges, Inventory
+                  banners, 1-click restocking, and founder alert emails when orders cross your
+                  stock threshold.
                 </span>
               </li>
             </ul>
