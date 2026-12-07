@@ -1,120 +1,597 @@
-import React from 'react';
-import Head from 'next/head';
-import Link from 'next/link';
-import { Header } from '../../components/layout/Header';
-import { Footer } from '../../components/layout/Footer';
-import { ArrowLeft, Package, Clock, CheckCircle2, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/router';
+import { AdminLayout } from '../../components/admin/AdminLayout';
+import { StoreOrder, OrderStatus } from '../../types/admin';
+import {
+  Search,
+  Download,
+  Truck,
+  X,
+  Check,
+  MessageCircle,
+  RefreshCw,
+  MapPin,
+  Package,
+  Send,
+} from 'lucide-react';
+
+const STATUS_OPTIONS: Array<{ value: OrderStatus | 'all'; label: string }> = [
+  { value: 'all', label: 'All Orders' },
+  { value: 'confirmed', label: 'Confirmed' },
+  { value: 'preparing', label: 'Preparing' },
+  { value: 'packed', label: 'Packed' },
+  { value: 'shipped', label: 'Shipped' },
+  { value: 'delivered', label: 'Delivered' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
+
+const STATUS_BADGE: Record<OrderStatus, string> = {
+  confirmed: 'bg-[#EBF5FE] text-[#1565C0]',
+  preparing: 'bg-[#FEF4DF] text-[#9A6310]',
+  packed: 'bg-[#F3E8FF] text-[#6B21A8]',
+  shipped: 'bg-[#E0F2FE] text-[#0369A1]',
+  delivered: 'bg-[#ECF9F2] text-[#1E6B47]',
+  cancelled: 'bg-[#FFF1F2] text-[#B42318]',
+};
 
 export default function AdminOrdersPage() {
-  const mockOrders = [
-    {
-      id: 'NE-492019',
-      customer: 'Priya Sharma',
-      city: 'Bengaluru, KA',
-      items: 'Choco Millet Nutri Bar (x2), Ragi Bhel (x1)',
-      amount: 185,
-      mode: 'UPI',
-      date: '2026-11-20 14:32',
-      status: 'Shipped',
-    },
-    {
-      id: 'NE-481022',
-      customer: 'Anand Kulkarni',
-      city: 'Mysuru, KA',
-      items: 'Nutri Ragi Mix 75g (x3)',
-      amount: 165,
-      mode: 'Cards',
-      date: '2026-11-19 11:15',
-      status: 'Delivered',
-    },
-    {
-      id: 'NE-473911',
-      customer: 'Deepa Hegde',
-      city: 'Mangaluru, KA',
-      items: 'Millet Nutri Bar (x4), Choco Millet (x2)',
-      amount: 350,
-      mode: 'UPI',
-      date: '2026-11-18 16:40',
-      status: 'Delivered',
-    },
-    {
-      id: 'NE-468201',
-      customer: 'Rajesh Nair',
-      city: 'Kochi, KL',
-      items: 'Ragi Bhel (x5)',
-      amount: 275,
-      mode: 'COD',
-      date: '2026-11-18 09:20',
-      status: 'Delivered',
-    },
-  ];
+  const router = useRouter();
+  const [orders, setOrders] = useState<StoreOrder[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<StoreOrder | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [shiprocketPushing, setShiprocketPushing] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const [editStatus, setEditStatus] = useState<OrderStatus>('confirmed');
+  const [editPayment, setEditPayment] = useState<'paid' | 'cod_pending' | 'refunded'>('paid');
+  const [editAwb, setEditAwb] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+
+  useEffect(() => {
+    if (typeof router.query.status === 'string') {
+      setStatusFilter(router.query.status);
+    }
+  }, [router.query.status]);
+
+  const fetchOrders = useCallback(async () => {
+    setLoading(true);
+    try {
+      const qs = new URLSearchParams();
+      if (statusFilter !== 'all') qs.set('status', statusFilter);
+      if (search.trim()) qs.set('q', search.trim());
+      const res = await fetch(`/api/admin/orders?${qs.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data.orders || []);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, search]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      fetchOrders();
+    }, 180);
+    return () => clearTimeout(t);
+  }, [fetchOrders]);
+
+  const openOrder = (ord: StoreOrder) => {
+    setSelected(ord);
+    setEditStatus(ord.status);
+    setEditPayment(ord.paymentStatus);
+    setEditAwb(ord.shiprocketAwb || '');
+    setEditNotes(ord.adminNotes || '');
+  };
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const handleSaveOrder = async () => {
+    if (!selected) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/orders/${selected.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          status: editStatus,
+          paymentStatus: editPayment,
+          shiprocketAwb: editAwb,
+          adminNotes: editNotes,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSelected(data.order);
+        setOrders((prev) => prev.map((o) => (o.id === data.order.id ? data.order : o)));
+        showToast(`Order ${data.order.id} updated.`);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePushShiprocket = async () => {
+    if (!selected) return;
+    setShiprocketPushing(true);
+    try {
+      const res = await fetch(`/api/admin/orders/${selected.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'push_shiprocket' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSelected(data.order);
+        setEditStatus(data.order.status);
+        setEditAwb(data.order.shiprocketAwb || '');
+        setOrders((prev) => prev.map((o) => (o.id === data.order.id ? data.order : o)));
+        showToast(
+          data.shiprocketMode === 'live'
+            ? `Pushed live to Shiprocket! AWB: ${data.order.shiprocketAwb}`
+            : `Shiprocket AWB generated (test mode): ${data.order.shiprocketAwb}`
+        );
+      }
+    } finally {
+      setShiprocketPushing(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    const header = [
+      'Order ID',
+      'Date',
+      'Customer',
+      'Phone',
+      'Email',
+      'City',
+      'PIN',
+      'Items',
+      'Subtotal',
+      'Discount',
+      'Shipping',
+      'Grand Total',
+      'Payment',
+      'Status',
+      'AWB',
+    ];
+    const rows = orders.map((o) => [
+      o.id,
+      o.createdAt.slice(0, 16).replace('T', ' '),
+      o.customerName,
+      o.customerPhone,
+      o.customerEmail,
+      o.city,
+      o.pincode,
+      o.items.map((i) => `${i.name} x${i.quantity}`).join('; '),
+      o.subtotal,
+      o.discountAmount,
+      o.shippingCharge,
+      o.grandTotal,
+      o.paymentMethod,
+      o.status,
+      o.shiprocketAwb || '',
+    ]);
+    const csv = [header, ...rows]
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nutri-elan-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const customerWhatsappUrl = (ord: StoreOrder) => {
+    const digits = ord.customerPhone.replace(/\D/g, '');
+    const phone = digits.length === 10 ? `91${digits}` : digits;
+    const msg = `Hi ${ord.customerName}! Update from Nutri Elan Foods on your order ${ord.id} (₹${ord.grandTotal}): Status is now "${ord.status.toUpperCase()}"${
+      ord.shiprocketAwb ? `. Shiprocket AWB Tracking: ${ord.shiprocketAwb}` : ''
+    }. Thank you for choosing wholesome nutrition!`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  };
 
   return (
-    <>
-      <Head>
-        <title>Order Management | Nutri Elan Operations</title>
-      </Head>
+    <AdminLayout
+      title="Orders & Shiprocket Dispatch"
+      subtitle="Track every order, update dispatch statuses, and push shipments to Shiprocket"
+      actions={
+        <>
+          <button
+            type="button"
+            onClick={fetchOrders}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#F2F8FE] border border-[#CBE4FC] text-xs font-bold text-[#1565C0]"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={orders.length === 0}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-50 text-white text-xs font-bold"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
+        </>
+      }
+    >
+      {toast && (
+        <div className="px-4 py-3 rounded-2xl bg-[#ECF9F2] border border-[#BBE5CE] text-xs font-bold text-[#1E6B47] flex items-center gap-2">
+          <Check className="w-4 h-4 text-[#2E9E52]" />
+          <span>{toast}</span>
+        </div>
+      )}
 
-      <Header theme="light" />
-
-      <main className="pt-28 pb-20 bg-ivory-50 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex items-center justify-between border-b border-ivory-300 pb-4">
-            <div>
-              <Link
-                href="/admin"
-                className="text-xs text-gray-500 hover:text-aubergine-950 flex items-center gap-1 mb-1 font-semibold"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Dashboard
-              </Link>
-              <h1 className="font-serif text-3xl font-bold text-aubergine-950">
-                Customer Orders
-              </h1>
-            </div>
-
-            <span className="text-xs font-mono text-champagne-600 font-bold bg-white px-3 py-1.5 rounded-full border border-ivory-300">
-              {mockOrders.length} Recent Logged Dispatches
-            </span>
+      {/* Filters & Search */}
+      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#DCEEFB] space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5">
+            {STATUS_OPTIONS.map((opt) => {
+              const active = statusFilter === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setStatusFilter(opt.value)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                    active
+                      ? 'bg-[#1565C0] text-white'
+                      : 'bg-[#F4FAFF] text-[#4A647E] hover:bg-[#E3F1FD] hover:text-[#1565C0]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-ivory-300 shadow-sm overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-ivory-100 text-aubergine-950 font-bold border-b border-ivory-200">
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-[#557494] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search order ID, name, PIN, AWB..."
+              className="w-full pl-10 pr-4 py-2 rounded-full bg-[#F7FBFF] border border-[#CBE4FC] text-xs font-medium text-[#0E2A47] focus:bg-white focus:border-[#1565C0] focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Orders Table */}
+      <div className="bg-white rounded-3xl border border-[#DCEEFB] shadow-2xs overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F4FAFF] border-b border-[#DCEEFB] text-[#4A647E]">
+              <tr>
+                <th className="py-3.5 px-4 font-bold">Order ID</th>
+                <th className="py-3.5 px-4 font-bold">Customer</th>
+                <th className="py-3.5 px-4 font-bold">Destination</th>
+                <th className="py-3.5 px-4 font-bold">Packs</th>
+                <th className="py-3.5 px-4 font-bold">Total &amp; Ship</th>
+                <th className="py-3.5 px-4 font-bold">AWB / Courier</th>
+                <th className="py-3.5 px-4 font-bold">Status</th>
+                <th className="py-3.5 px-4 font-bold text-right">Manage</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EFF6FC]">
+              {orders.length === 0 ? (
                 <tr>
-                  <th className="p-3">Order ID</th>
-                  <th className="p-3">Customer</th>
-                  <th className="p-3">City</th>
-                  <th className="p-3">Items Summary</th>
-                  <th className="p-3">Total</th>
-                  <th className="p-3">Payment</th>
-                  <th className="p-3">Timestamp</th>
-                  <th className="p-3">Status</th>
+                  <td colSpan={8} className="py-12 text-center text-[#557494]">
+                    {loading ? 'Loading orders...' : 'No orders match the current filter.'}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-ivory-100 text-aubergine-900">
-                {mockOrders.map((ord) => (
-                  <tr key={ord.id}>
-                    <td className="p-3 font-mono font-bold text-aubergine-950">{ord.id}</td>
-                    <td className="p-3 font-semibold">{ord.customer}</td>
-                    <td className="p-3">{ord.city}</td>
-                    <td className="p-3 max-w-xs">{ord.items}</td>
-                    <td className="p-3 font-mono font-bold">₹{ord.amount}</td>
-                    <td className="p-3 font-mono text-[11px]">{ord.mode}</td>
-                    <td className="p-3 text-gray-500 font-mono text-[11px]">{ord.date}</td>
-                    <td className="p-3">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+              ) : (
+                orders.map((ord) => (
+                  <tr
+                    key={ord.id}
+                    onClick={() => openOrder(ord)}
+                    className="hover:bg-[#F7FBFF] cursor-pointer transition-colors"
+                  >
+                    <td className="py-3.5 px-4">
+                      <span className="font-mono font-extrabold text-[#1565C0] block">
+                        {ord.id}
+                      </span>
+                      <span className="text-[10px] text-[#557494]">
+                        {new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                        })}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="font-bold text-[#0E2A47] block">{ord.customerName}</span>
+                      <span className="font-mono text-[10px] text-[#557494]">
+                        {ord.customerPhone}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#2B4C6F]">
+                      <span className="block font-semibold">{ord.city}</span>
+                      <span className="font-mono text-[10px] text-[#557494]">
+                        PIN {ord.pincode}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 max-w-[210px]">
+                      <span className="block text-[#0E2A47] truncate">
+                        {ord.items.map((i) => `${i.name} ×${i.quantity}`).join(', ')}
+                      </span>
+                      <span className="text-[10px] text-[#557494]">{ord.paymentMethod}</span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className="font-mono font-extrabold text-[#0E2A47] block">
+                        ₹{ord.grandTotal}
+                      </span>
+                      <span className="text-[10px] text-[#557494]">
+                        Ship ₹{ord.shippingCharge}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      {ord.shiprocketAwb ? (
+                        <span className="font-mono text-[11px] font-bold text-[#1E6B47] bg-[#ECF9F2] px-2 py-0.5 rounded-md">
+                          {ord.shiprocketAwb}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-[#8CA3BA]">Not dispatched</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize ${
+                          STATUS_BADGE[ord.status]
+                        }`}
+                      >
                         {ord.status}
                       </span>
                     </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openOrder(ord);
+                        }}
+                        className="px-3 py-1.5 rounded-full bg-[#EBF5FE] hover:bg-[#1565C0] text-[#1565C0] hover:text-white text-[11px] font-bold transition-colors"
+                      >
+                        Inspect
+                      </button>
+                    </td>
                   </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Slide-Over Order Fulfillment Drawer */}
+      {selected && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0A2652]/50 backdrop-blur-xs flex justify-end"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="w-full max-w-lg bg-white h-full overflow-y-auto shadow-2xl p-6 space-y-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#EBF4FC]">
+              <div>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#1565C0]">
+                  Order Fulfillment Details
+                </span>
+                <h2 className="font-mono text-2xl font-extrabold text-[#0E2A47] mt-0.5">
+                  {selected.id}
+                </h2>
+                <p className="text-xs text-[#557494]">
+                  Placed {new Date(selected.createdAt).toLocaleString('en-IN')} · {selected.occasion}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="p-2 rounded-full bg-[#F2F8FE] text-[#1565C0]"
+                aria-label="Close drawer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Customer & Delivery Address */}
+            <div className="rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] p-4 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-extrabold text-[#0E2A47] text-sm">
+                  {selected.customerName}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-white border border-[#CBE4FC] font-mono text-[10px] font-bold text-[#1565C0]">
+                  {selected.addressType}
+                </span>
+              </div>
+              <p className="text-[#4A647E] font-mono">
+                {selected.customerPhone} · {selected.customerEmail}
+              </p>
+              <p className="text-[#2B4C6F] flex items-start gap-1.5 pt-1">
+                <MapPin className="w-3.5 h-3.5 text-[#1565C0] mt-0.5 flex-shrink-0" />
+                <span>
+                  {selected.address}, {selected.city}, {selected.state} –{' '}
+                  <strong className="font-mono">{selected.pincode}</strong>
+                </span>
+              </p>
+              {selected.kitchenNote && (
+                <p className="mt-2 p-2.5 rounded-xl bg-[#FFFDF5] border border-[#EFE2C6] text-[#7B5A20] italic">
+                  Kitchen Note: &ldquo;{selected.kitchenNote}&rdquo;
+                </p>
+              )}
+            </div>
+
+            {/* Packed Line Items */}
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[#557494]">
+                <Package className="w-3.5 h-3.5 text-[#1565C0]" />
+                <span>Ordered Packs (~{selected.parcelWeightKg.toFixed(2)} kg)</span>
+              </span>
+              <div className="rounded-2xl border border-[#DCEEFB] divide-y divide-[#EFF6FC]">
+                {selected.items.map((it) => (
+                  <div
+                    key={`${it.productId}-${it.name}`}
+                    className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold text-[#0E2A47] block">{it.name}</span>
+                      <span className="text-[#557494]">
+                        {it.netQty} · ₹{it.unitPrice} × {it.quantity}
+                      </span>
+                    </div>
+                    <span className="font-mono font-bold text-[#1565C0]">₹{it.lineTotal}</span>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+                <div className="px-4 py-3 bg-[#F7FBFF] space-y-1 text-xs">
+                  <div className="flex justify-between text-[#557494]">
+                    <span>Subtotal</span>
+                    <span className="font-mono">₹{selected.subtotal}</span>
+                  </div>
+                  {selected.discountAmount > 0 && (
+                    <div className="flex justify-between text-[#1E6B47] font-bold">
+                      <span>Coupon ({selected.couponCode})</span>
+                      <span className="font-mono">−₹{selected.discountAmount}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-[#557494]">
+                    <span>{selected.shippingCourier}</span>
+                    <span className="font-mono">₹{selected.shippingCharge}</span>
+                  </div>
+                  <div className="flex justify-between font-extrabold text-sm text-[#0E2A47] pt-1 border-t border-[#DCEEFB]">
+                    <span>Grand Total ({selected.paymentMethod})</span>
+                    <span className="font-mono text-[#1565C0]">₹{selected.grandTotal}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 1-Click Shiprocket Dispatch Action */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#EBF5FE] to-[#F4FAFF] border border-[#9CCBF7] p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1565C0]">
+                  <Truck className="w-4 h-4" />
+                  <span>Shiprocket Shipment</span>
+                </span>
+                {selected.shiprocketAwb && (
+                  <span className="font-mono text-[11px] font-bold text-[#1E6B47]">
+                    AWB: {selected.shiprocketAwb}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                disabled={shiprocketPushing}
+                onClick={handlePushShiprocket}
+                className="w-full py-2.5 px-4 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>
+                  {shiprocketPushing
+                    ? 'Creating Shiprocket Shipment...'
+                    : selected.shiprocketAwb
+                    ? 'Re-Sync Shiprocket AWB'
+                    : 'Create Shiprocket Shipment & Generate AWB'}
+                </span>
+              </button>
+            </div>
+
+            {/* Editable Status, Payment, AWB & Notes */}
+            <div className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494] mb-1">
+                    Order Status
+                  </label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value as OrderStatus)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-bold text-[#0E2A47]"
+                  >
+                    {STATUS_OPTIONS.filter((s) => s.value !== 'all').map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494] mb-1">
+                    Payment Status
+                  </label>
+                  <select
+                    value={editPayment}
+                    onChange={(e) =>
+                      setEditPayment(e.target.value as 'paid' | 'cod_pending' | 'refunded')
+                    }
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-bold text-[#0E2A47]"
+                  >
+                    <option value="paid">Paid</option>
+                    <option value="cod_pending">COD Pending</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494] mb-1">
+                  Shiprocket AWB / Tracking Number
+                </label>
+                <input
+                  type="text"
+                  value={editAwb}
+                  onChange={(e) => setEditAwb(e.target.value)}
+                  placeholder="e.g. SR2612842190IN"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold text-[#0E2A47]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#557494] mb-1">
+                  Internal Dispatch Notes
+                </label>
+                <textarea
+                  rows={2}
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  placeholder="Batch packed, courier pickup scheduled..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] text-[#0E2A47]"
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleSaveOrder}
+                  className="flex-1 py-3 px-5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] disabled:opacity-60 text-white text-xs font-extrabold transition-colors"
+                >
+                  {saving ? 'Saving...' : 'Save Order Changes'}
+                </button>
+                <a
+                  href={customerWhatsappUrl(selected)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-full bg-[#2E9E52] hover:bg-[#227D40] text-white text-xs font-bold transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp Customer</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
-      </main>
-
-      <Footer />
-    </>
+      )}
+    </AdminLayout>
   );
 }

@@ -69,6 +69,11 @@ export default function ContactPage() {
       return;
     }
     setFormError(null);
+    fetch('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formData),
+    }).catch(() => {});
     setSubmitted(true);
   };
 

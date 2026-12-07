@@ -36,3 +36,6 @@ yarn-error.log*
 /Nutri_Elan_Scroll_Frames_and_Prompt/
 /products/
 products.rar
+
+# runtime local backend json store
+/data/

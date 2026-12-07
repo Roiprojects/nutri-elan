@@ -317,7 +317,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (items.length === 0) return;
     if (!isStep1Valid) {
       setStep(1);
@@ -335,6 +335,44 @@ export default function CheckoutPage() {
     const summaryText = items
       .map((it) => `${it.product.name} (×${it.quantity})`)
       .join(', ');
+
+    // Persist order to Nutri Elan Foods Backend API (feeds Admin Orders & deducts live stock)
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: generatedId,
+          customerName: shippingDetails.fullName,
+          customerEmail: shippingDetails.email,
+          customerPhone: shippingDetails.phone,
+          addressType,
+          address: shippingDetails.address,
+          city: shippingDetails.city,
+          state: shippingDetails.state,
+          pincode: shippingDetails.pincode,
+          occasion,
+          kitchenNote: giftNote || undefined,
+          items: items.map((it) => ({
+            productId: it.product.id,
+            slug: it.product.slug,
+            name: it.product.name,
+            netQty: it.product.netQty,
+            unitPrice: it.product.mrp,
+            quantity: it.quantity,
+          })),
+          couponCode: discountAmount > 0 && appliedCoupon ? appliedCoupon.code : null,
+          shippingCharge: shippingCost ?? 0,
+          shippingCourier: shippingQuote?.courierName || 'Shiprocket Courier',
+          shippingEtd: shippingQuote?.etd || 'Dispatched in 3–4 days',
+          parcelWeightKg,
+          paymentMethod: paymentSummaryLabel,
+        }),
+      });
+    } catch {
+      // Non-blocking fallback so customer checkout never fails on transient network hiccup
+    }
+
     recordOrder({
       id: generatedId,
       date: new Date().toLocaleDateString('en-IN', {
@@ -347,7 +385,7 @@ export default function CheckoutPage() {
       paymentMethod: paymentSummaryLabel,
       city: shippingDetails.city,
       occasion,
-      status: 'Confirmed · Preparing Dispatch',
+      status: 'Confirmed · Dispatched in 3–4 Days',
     });
     setOrderId(generatedId);
     setConfirmedTotal(grandTotal);

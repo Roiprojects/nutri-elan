@@ -115,6 +115,17 @@ export const OrderReviewCard: React.FC<OrderReviewCardProps> = ({
     };
 
     persistReview(review);
+    fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: review.orderId,
+        reviewerName: review.reviewerName,
+        rating: review.rating,
+        tags: review.tags,
+        comment: review.comment,
+      }),
+    }).catch(() => {});
     setSavedReview(review);
     setError(null);
     onSubmitted?.(review);
