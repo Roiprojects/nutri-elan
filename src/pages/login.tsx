@@ -7,6 +7,12 @@ import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { Logo } from '../components/layout/Logo';
+import {
+  InteractiveLoginMascot,
+  MascotField,
+  MascotMood,
+} from '../components/auth/InteractiveLoginMascot';
+import { InteractiveBrandStage } from '../components/auth/InteractiveBrandStage';
 import { useAuth } from '../context/AuthContext';
 import {
   validateFullName,
@@ -44,6 +50,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [showPassword, setShowPassword] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [focusedField, setFocusedField] = useState<MascotField>('idle');
+  const [shakeCount, setShakeCount] = useState(0);
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [loginTouched, setLoginTouched] = useState<{ email?: boolean; password?: boolean }>({});
@@ -101,6 +109,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoginTouched({ email: true, password: true });
     if (!loginV.email.valid || !loginV.password.valid) {
+      setShakeCount((c) => c + 1);
       setFeedback({
         ok: false,
         text: loginV.email.error || loginV.password.error || 'Please check your login details.',
@@ -108,6 +117,7 @@ export default function LoginPage() {
       return;
     }
     const res = login(loginForm.email, loginForm.password);
+    if (!res.ok) setShakeCount((c) => c + 1);
     setFeedback({ ok: res.ok, text: res.message });
   };
 
@@ -120,6 +130,7 @@ export default function LoginPage() {
       !signupV.email.valid ||
       !signupV.password.valid
     ) {
+      setShakeCount((c) => c + 1);
       setFeedback({
         ok: false,
         text:
@@ -132,6 +143,7 @@ export default function LoginPage() {
       return;
     }
     const res = signup(signupForm);
+    if (!res.ok) setShakeCount((c) => c + 1);
     setFeedback({ ok: res.ok, text: res.message });
   };
 
@@ -143,6 +155,16 @@ export default function LoginPage() {
   const pwLen = signupForm.password.length;
   const pwStrength =
     pwLen === 0 ? 0 : pwLen < 6 ? 1 : pwLen < 9 ? 2 : 3;
+
+  const activeTextForTracking =
+    mode === 'login'
+      ? loginForm.email
+      : focusedField === 'email'
+      ? signupForm.email
+      : signupForm.name || signupForm.phone;
+  const mascotProgress = Math.min(1, activeTextForTracking.length / 22);
+  const mascotMood: MascotMood =
+    feedback?.ok ? 'success' : feedback && !feedback.ok ? 'error' : 'neutral';
 
   return (
     <>
@@ -162,14 +184,18 @@ export default function LoginPage() {
         id="main-content"
         className="relative min-h-screen pt-28 sm:pt-36 pb-28 sm:pb-28 bg-gradient-to-br from-[#DCF0FE] via-[#F2F9FF] to-[#FFFDF7] overflow-hidden"
       >
-        {/* Subtle Ambient Sky & Warm Golden Glow Orbs */}
-        <div
+        {/* Drifting Ambient Sky & Warm Golden Glow Orbs */}
+        <motion.div
           aria-hidden="true"
+          animate={{ x: [0, 35, -18, 0], y: [0, -25, 20, 0] }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
           className="pointer-events-none absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full blur-[110px]"
           style={{ background: 'radial-gradient(circle, rgba(92,168,246,0.28) 0%, transparent 70%)' }}
         />
-        <div
+        <motion.div
           aria-hidden="true"
+          animate={{ x: [0, -30, 22, 0], y: [0, 26, -18, 0] }}
+          transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
           className="pointer-events-none absolute bottom-0 right-0 w-[420px] h-[420px] rounded-full blur-[110px]"
           style={{ background: 'radial-gradient(circle, rgba(246,204,132,0.25) 0%, transparent 70%)' }}
         />
@@ -223,17 +249,8 @@ export default function LoginPage() {
                   </p>
                 </div>
 
-                {/* Framed Real Studio 4-Pack Lineup Photo */}
-                <div className="relative rounded-2xl overflow-hidden border border-white/25 shadow-[0_18px_40px_-14px_rgba(10,38,82,0.45)] aspect-[16/10] bg-[#F7F1E5]">
-                  <Image
-                    src="/products/studio/nutri-elan-lineup.webp"
-                    alt="Nutri Elan 4-pack millet and ragi snack lineup"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 400px"
-                    className="object-cover object-center"
-                  />
-                </div>
+                {/* Interactive 3D Tilt + Cursor Spotlight Product Showcase */}
+                <InteractiveBrandStage statusLabel="Small-Batch Bengaluru Kitchen" />
               </div>
 
               {/* Crisp Member Perks */}
@@ -260,7 +277,20 @@ export default function LoginPage() {
             </div>
 
             {/* RIGHT 7 COLS (Desktop) / TOP FIRST (Mobile) — ELEGANT INTERACTIVE SIGN IN / CREATE ACCOUNT STUDIO */}
-            <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5 sm:space-y-6">
+            <motion.div
+              key={shakeCount}
+              animate={shakeCount > 0 ? { x: [0, -7, 7, -4, 4, 0] } : { x: 0 }}
+              transition={{ duration: 0.36 }}
+              className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5 sm:space-y-6"
+            >
+              {/* Interactive Nutri Elan Sprout Buddy */}
+              <InteractiveLoginMascot
+                compact
+                focusedField={focusedField}
+                textProgress={mascotProgress}
+                showPassword={showPassword}
+                mood={mascotMood}
+              />
               {/* Context Banner When Redirected From Clicking Add to Bag */}
               {pendingCartAction && (
                 <motion.div
@@ -362,7 +392,11 @@ export default function LoginPage() {
                             type="email"
                             autoComplete="email"
                             value={loginForm.email}
-                            onBlur={() => setLoginTouched((t) => ({ ...t, email: true }))}
+                            onFocus={() => setFocusedField('email')}
+                            onBlur={() => {
+                              setFocusedField('idle');
+                              setLoginTouched((t) => ({ ...t, email: true }));
+                            }}
                             onChange={(e) => {
                               setLoginForm({ ...loginForm, email: e.target.value });
                               setFeedback(null);
@@ -397,7 +431,11 @@ export default function LoginPage() {
                             type={showPassword ? 'text' : 'password'}
                             autoComplete="current-password"
                             value={loginForm.password}
-                            onBlur={() => setLoginTouched((t) => ({ ...t, password: true }))}
+                            onFocus={() => setFocusedField('password')}
+                            onBlur={() => {
+                              setFocusedField('idle');
+                              setLoginTouched((t) => ({ ...t, password: true }));
+                            }}
                             onChange={(e) => {
                               setLoginForm({ ...loginForm, password: e.target.value });
                               setFeedback(null);
@@ -411,7 +449,11 @@ export default function LoginPage() {
                           />
                           <button
                             type="button"
-                            onClick={() => setShowPassword((v) => !v)}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setShowPassword((v) => !v);
+                              setFocusedField('password');
+                            }}
                             aria-label={showPassword ? 'Hide password' : 'Show password'}
                             className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#557494] hover:text-[#1565C0]"
                           >
@@ -512,7 +554,11 @@ export default function LoginPage() {
                             type="text"
                             autoComplete="name"
                             value={signupForm.name}
-                            onBlur={() => setSignupTouched((t) => ({ ...t, name: true }))}
+                            onFocus={() => setFocusedField('text')}
+                            onBlur={() => {
+                              setFocusedField('idle');
+                              setSignupTouched((t) => ({ ...t, name: true }));
+                            }}
                             onChange={(e) => {
                               setSignupForm({ ...signupForm, name: e.target.value });
                               setFeedback(null);
@@ -584,7 +630,11 @@ export default function LoginPage() {
                           type="email"
                           autoComplete="email"
                           value={signupForm.email}
-                          onBlur={() => setSignupTouched((t) => ({ ...t, email: true }))}
+                          onFocus={() => setFocusedField('email')}
+                          onBlur={() => {
+                            setFocusedField('idle');
+                            setSignupTouched((t) => ({ ...t, email: true }));
+                          }}
                           onChange={(e) => {
                             setSignupForm({ ...signupForm, email: e.target.value });
                             setFeedback(null);
@@ -619,7 +669,11 @@ export default function LoginPage() {
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="new-password"
                           value={signupForm.password}
-                          onBlur={() => setSignupTouched((t) => ({ ...t, password: true }))}
+                          onFocus={() => setFocusedField('password')}
+                          onBlur={() => {
+                            setFocusedField('idle');
+                            setSignupTouched((t) => ({ ...t, password: true }));
+                          }}
                           onChange={(e) => {
                             setSignupForm({ ...signupForm, password: e.target.value });
                             setFeedback(null);
@@ -635,7 +689,11 @@ export default function LoginPage() {
                         />
                         <button
                           type="button"
-                          onClick={() => setShowPassword((v) => !v)}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setShowPassword((v) => !v);
+                            setFocusedField('password');
+                          }}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                           className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#557494] hover:text-[#1565C0]"
                         >
@@ -736,7 +794,7 @@ export default function LoginPage() {
                   Privacy Policy
                 </Link>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </main>
