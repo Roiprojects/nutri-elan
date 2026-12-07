@@ -557,8 +557,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         <div className="relative z-10 flex-1 lg:pl-[272px] flex flex-col min-w-0">
           {/* Frosted Floating Command Header */}
           <header className="sticky top-0 z-20 bg-white/85 backdrop-blur-xl border-b border-[#D8E8F8] px-4 sm:px-8 py-3.5 shadow-[0_6px_24px_-16px_rgba(14,42,71,0.12)]">
-            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="max-w-7xl mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 sm:gap-4">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(true)}
@@ -567,13 +567,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 >
                   <Menu className="w-5 h-5" />
                 </button>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="hidden sm:flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#557494]">
                     <span>Nutri Elan Foods</span>
                     <ChevronRight className="w-3 h-3 text-[#9CCBF7]" />
                     <span className="text-[#1565C0]">{title}</span>
                   </div>
-                  <h1 className="font-sans text-lg sm:text-2xl font-extrabold text-[#0E2A47] truncate tracking-tight">
+                  <h1 className="font-sans text-lg sm:text-xl xl:text-2xl font-extrabold text-[#0E2A47] truncate tracking-tight">
                     {title}
                   </h1>
                   {subtitle && (
@@ -584,7 +584,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-2.5 flex-shrink-0">
                 {/* Quick Jump Command Button */}
                 <button
                   type="button"

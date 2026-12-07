@@ -109,8 +109,13 @@ export default function AdminSettingsPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left 7 Cols: Unified Business Profile + Website Controls */}
-        {settings && (
+        {/* Left 7 Cols: Unified Business Profile + Website Controls (or crisp skeleton while loading) */}
+        {!settings ? (
+          <div className="lg:col-span-7 space-y-6">
+            <div className="h-[460px] rounded-3xl bg-white border border-[#D9E8F7] animate-pulse" />
+            <div className="h-52 rounded-3xl bg-white border border-[#D9E8F7] animate-pulse" />
+          </div>
+        ) : (
           <form onSubmit={handleSave} className="lg:col-span-7 space-y-6 text-xs">
             {/* Section 1: Official Brand Profile */}
             <div className="relative bg-white rounded-3xl p-6 sm:p-7 border border-[#D9E8F7] shadow-[0_12px_32px_-18px_rgba(14,42,71,0.16)] overflow-hidden space-y-4">

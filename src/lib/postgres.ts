@@ -183,7 +183,7 @@ function buildPoolConfig(useSsl: boolean): PoolConfig {
   const base: PoolConfig = {
     max: 5,
     idleTimeoutMillis: 15000,
-    connectionTimeoutMillis: 4500,
+    connectionTimeoutMillis: 1200,
     ssl: useSsl ? { rejectUnauthorized: false } : false,
   };
 
@@ -250,11 +250,15 @@ export async function getActivePool(forceRetry = false): Promise<Pool | null> {
     } catch (err) {
       lastErr = err instanceof Error ? err.message : String(err);
       await candidate.end().catch(() => {});
+      // If TCP itself timed out or was refused, retrying without SSL won't succeed
+      if (/timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND/i.test(lastErr)) {
+        break;
+      }
     }
   }
 
   globalForPg.__nutriPgLastError = lastErr;
-  globalForPg.__nutriPgRetryAfter = Date.now() + 20_000;
+  globalForPg.__nutriPgRetryAfter = Date.now() + 180_000;
   return null;
 }
 

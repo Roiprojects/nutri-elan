@@ -197,6 +197,16 @@ export default function AdminCouponsPage() {
 
         {/* Perforated Promo Ticket Cards */}
         <div className="lg:col-span-7 space-y-4">
+          {loading && coupons.length === 0 && (
+            <>
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-28 rounded-3xl bg-white border border-[#D9E8F7] animate-pulse"
+                />
+              ))}
+            </>
+          )}
           {coupons.map((cpn) => (
             <div
               key={cpn.id}
