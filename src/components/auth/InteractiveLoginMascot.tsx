@@ -222,9 +222,9 @@ export const InteractiveLoginMascot: React.FC<InteractiveLoginMascotProps> = ({
           <motion.g
             initial={false}
             animate={{
-              y: isCovering || isPeeking ? -18 : 6,
-              x: isCovering || isPeeking ? 6 : 0,
-              rotate: isCovering || isPeeking ? 14 : 0,
+              y: isCovering || isPeeking ? -24 : 6,
+              x: isCovering || isPeeking ? 8 : 0,
+              rotate: isCovering || isPeeking ? 12 : 0,
             }}
             transition={{ type: 'spring', stiffness: 320, damping: 22 }}
             style={{ originX: '30px', originY: '72px' }}
@@ -248,9 +248,9 @@ export const InteractiveLoginMascot: React.FC<InteractiveLoginMascotProps> = ({
           <motion.g
             initial={false}
             animate={{
-              y: isCovering ? -18 : isPeeking ? -6 : 6,
-              x: isCovering ? -6 : isPeeking ? -2 : 0,
-              rotate: isCovering ? -14 : isPeeking ? -6 : 0,
+              y: isCovering ? -24 : isPeeking ? -8 : 6,
+              x: isCovering ? -8 : isPeeking ? -2 : 0,
+              rotate: isCovering ? -12 : isPeeking ? -6 : 0,
             }}
             transition={{ type: 'spring', stiffness: 320, damping: 22 }}
             style={{ originX: '66px', originY: '72px' }}

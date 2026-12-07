@@ -101,25 +101,31 @@ export const InteractiveBrandStage: React.FC<InteractiveBrandStageProps> = ({
           onClick={() => setActiveIdx((i) => (i + 1) % SLIDES.length)}
           title="Click to cycle signature packs"
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, scale: 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.45, ease: 'easeOut' }}
-              className="absolute inset-0"
-            >
-              <Image
-                src={current.image}
-                alt={current.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 460px"
-                className="object-cover"
-                priority
-              />
-            </motion.div>
-          </AnimatePresence>
+          {/* Seamless Preloaded Stacked Cross-Fade (Zero Blank Flash Between Slides) */}
+          {SLIDES.map((slide, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <motion.div
+                key={slide.id}
+                initial={false}
+                animate={{
+                  opacity: isActive ? 1 : 0,
+                  scale: isActive ? 1 : 1.04,
+                }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
+                className="absolute inset-0 pointer-events-none"
+              >
+                <Image
+                  src={slide.image}
+                  alt={slide.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="object-cover"
+                  priority={idx === 0}
+                />
+              </motion.div>
+            );
+          })}
 
           {/* Interactive Cursor Spotlight Sheen */}
           <div
