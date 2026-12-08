@@ -203,11 +203,11 @@ export function printGstInvoice(order: StoreOrder, settings?: Partial<StoreSetti
   const companyName = settings?.companyName || 'Nutri Elan Foods';
   const streetAddress =
     settings?.streetAddress ||
-    'No. 142, 4th Main Road, Hanumagiri, Banashankari 3rd Stage, Bengaluru, Karnataka 560050';
+    '#3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka – 560050';
   const supportPhone = settings?.supportPhone || '+91 99723 87879';
-  const supportEmail = settings?.supportEmail || 'info@nutrielan.com';
-  const fssaiMkt = settings?.fssaiMarketing || '21226188000511';
-  const fssaiMfg = settings?.fssaiManufacturing || '11224334000836';
+  const supportEmail = settings?.supportEmail || 'nutrielanfoods@gmail.com';
+  const fssaiMkt = settings?.fssaiMarketing || '11224999000111';
+  const fssaiMfg = settings?.fssaiManufacturing || '11225334001585';
   const gstNumber = settings?.gstNumber || '';
   const logoUrl = `${window.location.origin}/logo/nutri-elan-logo.png`;
 

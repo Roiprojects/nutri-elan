@@ -2,14 +2,25 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../../context/CartContext';
-import { CheckCircle2, ShoppingBag, X, Truck } from 'lucide-react';
+import { useStorefront } from '../../context/StorefrontContext';
+import { CheckCircle2, ShoppingBag, X, Truck, Sparkles } from 'lucide-react';
 
 export const CartToast: React.FC = () => {
   const { activeToast, dismissToast, subtotal, setIsCartOpen } = useCart();
+  const { settings, coupons } = useStorefront();
 
-  const freeThreshold = 499;
-  const remaining = Math.max(0, freeThreshold - subtotal);
-  const pct = Math.min(100, (subtotal / freeThreshold) * 100);
+  const freeThreshold = settings.freeShippingAbove > 0 ? settings.freeShippingAbove : 0;
+  const featuredCoupon =
+    coupons.find((c) => c.active && c.code === settings.announcementPromoCode) ||
+    coupons.find((c) => c.active) || {
+      code: 'DASARA10',
+      percentOff: 10,
+      minSubtotal: 399,
+    };
+
+  const targetThreshold = freeThreshold > 0 ? freeThreshold : featuredCoupon.minSubtotal || 399;
+  const remaining = Math.max(0, targetThreshold - subtotal);
+  const pct = Math.min(100, targetThreshold > 0 ? (subtotal / targetThreshold) * 100 : 100);
 
   return (
     <div
@@ -33,6 +44,7 @@ export const CartToast: React.FC = () => {
                   alt={activeToast.product.name}
                   fill
                   sizes="56px"
+                  unoptimized={activeToast.product.primaryImage.startsWith('data:')}
                   className="object-cover"
                 />
               </div>
@@ -49,7 +61,7 @@ export const CartToast: React.FC = () => {
                   {activeToast.customLabel || activeToast.product.name}
                 </p>
                 <p className="text-[11px] font-mono text-[#4A5B72]">
-                  Bag subtotal: <strong className="text-[#0C458F]">₹{subtotal}</strong>
+                  Bag subtotal: <strong className="text-[#0C458F]">₹{subtotal}</strong> · Shiprocket PIN delivery
                 </p>
               </div>
 
@@ -66,11 +78,28 @@ export const CartToast: React.FC = () => {
             <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#0C458F]/10">
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#4A5B72] truncate">
-                  <Truck className="w-3 h-3 text-[#0C458F] flex-shrink-0" />
-                  {remaining > 0 ? (
-                    <span>₹{remaining} away from FREE delivery</span>
+                  {freeThreshold > 0 ? (
+                    <>
+                      <Truck className="w-3 h-3 text-[#0C458F] flex-shrink-0" />
+                      {remaining > 0 ? (
+                        <span>₹{remaining} away from FREE delivery</span>
+                      ) : (
+                        <span className="text-[#176440] font-bold">FREE Shipping Unlocked!</span>
+                      )}
+                    </>
                   ) : (
-                    <span className="text-[#176440] font-bold">FREE Shipping Unlocked!</span>
+                    <>
+                      <Sparkles className="w-3 h-3 text-[#0C458F] flex-shrink-0" />
+                      {remaining > 0 ? (
+                        <span>
+                          ₹{remaining} away from {featuredCoupon.percentOff}% OFF ({featuredCoupon.code})
+                        </span>
+                      ) : (
+                        <span className="text-[#176440] font-bold">
+                          {featuredCoupon.percentOff}% OFF ready · Code {featuredCoupon.code}
+                        </span>
+                      )}
+                    </>
                   )}
                 </div>
                 <div className="h-1.5 rounded-full bg-[#E3F1FC] overflow-hidden">

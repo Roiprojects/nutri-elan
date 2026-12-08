@@ -473,20 +473,24 @@ export default function ShippingAndRefundPolicyPage() {
                       <span className="text-xs font-extrabold text-[#0F223D] block">
                         Bengaluru Metro
                       </span>
-                      <span className="text-xs text-[#4A5B72]">1–2 business days</span>
+                      <span className="text-xs text-[#4A5B72]">
+                        1–2 business days transit after dispatch
+                      </span>
                     </div>
                     <div className="rounded-xl bg-[#F2F8FD] border border-[#0C458F]/10 p-4">
                       <span className="text-xs font-extrabold text-[#0F223D] block">
                         South India Tier 1 &amp; 2 Cities
                       </span>
-                      <span className="text-xs text-[#4A5B72]">2–3 business days</span>
+                      <span className="text-xs text-[#4A5B72]">
+                        2–3 business days transit after dispatch
+                      </span>
                     </div>
                     <div className="rounded-xl bg-[#F2F8FD] border border-[#0C458F]/10 p-4">
                       <span className="text-xs font-extrabold text-[#0F223D] block">
                         Rest of India
                       </span>
                       <span className="text-xs text-[#4A5B72]">
-                        3–6 business days via trusted courier partners
+                        3–6 business days transit after dispatch
                       </span>
                     </div>
                     <div className="rounded-xl bg-[#E6F6F0] border border-[#A3D1C2]/60 p-4">
