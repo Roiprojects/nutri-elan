@@ -7,8 +7,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
+import { useStorefront } from '../context/StorefrontContext';
 import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
-import { PRODUCTS } from '../data/products';
 import {
   MAX_PACK_QTY,
   MAX_GIFT_NOTE_LEN,
@@ -39,6 +39,7 @@ const COUPON_THRESHOLD = COUPON_MIN_SUBTOTAL;
 
 export default function CartPage() {
   const router = useRouter();
+  const { products: liveProducts } = useStorefront();
   const { user, isAuthenticated, isAuthReady } = useAuth();
   const {
     items,
@@ -103,8 +104,9 @@ export default function CartPage() {
   const progressPct = Math.min(100, Math.round((subtotal / COUPON_THRESHOLD) * 100));
 
   const inBagIds = new Set(items.map((i) => i.product.id));
-  const recommended = PRODUCTS.filter((p) => !inBagIds.has(p.id));
-  const allFourPrice = PRODUCTS.reduce((acc, p) => acc + p.mrp, 0);
+  const recommended = liveProducts.filter((p) => p.inStock && !inBagIds.has(p.id));
+  const starterBundle = liveProducts.filter((p) => p.inStock).slice(0, 4);
+  const allFourPrice = starterBundle.reduce((acc, p) => acc + p.mrp, 0);
 
   const totalProteinG = items.reduce((sum, it) => {
     const s = it.product.nutritionPerServing || it.product.nutrition;
@@ -338,7 +340,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Bundle' })
+                          addBundle(starterBundle, 1, { label: '4-Pack Family Taster Bundle' })
                         }
                         className="btn-shimmer inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#1662C4] to-[#2B82E5] text-white text-xs sm:text-sm font-extrabold shadow-md"
                       >
@@ -363,7 +365,7 @@ export default function CartPage() {
                     Hand-Pick From Our 4 Signature Packs
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    {PRODUCTS.map((prod) => (
+                    {liveProducts.map((prod) => (
                       <div
                         key={prod.id}
                         className="rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] p-3.5 flex flex-col justify-between gap-3 hover:border-[#9CCBF7] transition-colors"
@@ -374,6 +376,7 @@ export default function CartPage() {
                               src={prod.primaryImage}
                               alt={prod.name}
                               fill
+                              unoptimized={prod.primaryImage.startsWith('data:')}
                               sizes="48px"
                               className="object-cover"
                             />
@@ -832,6 +835,31 @@ export default function CartPage() {
           </div>
         </section>
       </main>
+
+      {/* Sticky One-Thumb Mobile Checkout Bar Above MobileBottomNav */}
+      {items.length > 0 && (
+        <div className="lg:hidden fixed bottom-[58px] inset-x-0 z-20 px-3 pb-2 pointer-events-none">
+          <div className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-[#0A254D]/95 backdrop-blur-xl text-white px-4 py-3 shadow-[0_14px_34px_-8px_rgba(10,37,77,0.55)] border border-white/15 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-[#A8D4FC]">
+                {totalItems} {totalItems === 1 ? 'Pack' : 'Packs'}
+                {shippingCost !== null ? ' · Incl. Delivery' : ''}
+              </span>
+              <span className="font-mono text-lg font-extrabold text-white leading-tight">
+                ₹{grandTotal}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleProceedToCheckout}
+              className="btn-shimmer inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#2580E6] to-[#3B95F0] text-white text-xs font-extrabold shadow-md active:scale-95 flex-shrink-0"
+            >
+              <span>Checkout</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </>

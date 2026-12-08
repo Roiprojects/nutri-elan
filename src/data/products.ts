@@ -188,9 +188,9 @@ export const PRODUCTS: Product[] = [
     fssaiNumber: '11225334001585',
     marketingFssai: '11225334001585',
     manufacturer:
-      'NUTRI ELAN FOODS, #133, 3rd cross, 2nd stage, Kumaraswamy Layout, Bangalore - 560078',
+      'NUTRI ELAN FOODS, #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
     marketingBy:
-      'NUTRI ELAN FOODS, #133, 3rd cross, 2nd stage, Kumaraswamy Layout, Bangalore - 560078',
+      'NUTRI ELAN FOODS, #3/23, 6th A Cross, BSK 1st Stage, Bengaluru, Karnataka - 560050',
     customerCare: '+91 99723 87879',
     ingredients: [
       'ragi',

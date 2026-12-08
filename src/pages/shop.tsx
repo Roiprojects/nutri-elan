@@ -24,6 +24,8 @@ import {
   ShieldCheck,
   Truck,
   X,
+  Coffee,
+  MessageCircle,
 } from 'lucide-react';
 
 export default function ShopPage() {
@@ -72,6 +74,15 @@ export default function ShopPage() {
     () => liveProducts.filter((p) => p.inStock).slice(0, 4),
     [liveProducts]
   );
+  const healthMixProducts = useMemo(
+    () =>
+      liveProducts.filter((p) => {
+        const c = p.category.toLowerCase();
+        return c.includes('mix') || c.includes('drink') || c.includes('porridge');
+      }),
+    [liveProducts]
+  );
+  const waDigits = (settings.whatsappNumber || '919972387879').replace(/\D/g, '');
   const singleBundleTotal = inStockBundle.reduce((sum, p) => sum + p.mrp, 0);
   const familyBoxTotal = singleBundleTotal * 2;
   const familyBoxDiscounted = familyBoxTotal - Math.round(familyBoxTotal * 0.1);
@@ -385,6 +396,152 @@ export default function ShopPage() {
                 {filteredProducts.map((product, idx) => (
                   <ProductCard key={product.id} product={product} index={idx} />
                 ))}
+              </div>
+            )}
+
+            {/* 2.5 Dedicated Powder-Based Health Drink & Porridge Mixes Spotlight */}
+            {healthMixProducts.length > 0 && (
+              <div className="rounded-[2.25rem] bg-gradient-to-br from-[#FFFDF7] via-[#FFFFFF] to-[#EDF7F2] border border-[#CBE4FC] shadow-[0_24px_65px_-28px_rgba(21,101,192,0.18)] p-6 sm:p-10 space-y-7">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DCEEFB] pb-5">
+                  <div className="space-y-2 max-w-2xl">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#ECF9F2] border border-[#BBE5CE] text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#1E6B47]">
+                      <Coffee className="w-3.5 h-3.5" />
+                      <span>Powder-Based Health Drink &amp; Porridge Mixes</span>
+                    </span>
+                    <h2 className="editorial-display text-2xl sm:text-4xl text-[#0E2A47] leading-tight">
+                      Wholesome daily{' '}
+                      <span className="italic font-normal text-[#1565C0]">
+                        powder mixes
+                      </span>{' '}
+                      — ready in 5 minutes.
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#4A647E] leading-relaxed">
+                      Crafted in small batches in Bengaluru using sprouted ragi, roasted lentils,
+                      nuts &amp; seeds — zero maida, zero maltodextrin, zero refined sugar.
+                    </p>
+                  </div>
+
+                  <a
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                      'Hi Nutri Elan Foods! Please share updates on your powder-based health drink mixes.'
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#ECF9F2] hover:bg-[#2E9E52] border border-[#BBE5CE] text-[#1E6B47] hover:text-white text-xs font-bold transition-colors self-start md:self-auto flex-shrink-0"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Ask About New Health Mix Flavors</span>
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {healthMixProducts.map((mix) => {
+                    const isAdded = addedId === mix.id;
+                    return (
+                      <div
+                        key={mix.id}
+                        className="rounded-3xl bg-white border border-[#DCEEFB] p-5 sm:p-6 flex flex-col sm:flex-row gap-5 items-start shadow-sm hover:shadow-md transition-shadow"
+                      >
+                        <Link
+                          href={`/products/${mix.slug}`}
+                          className="relative w-full sm:w-40 aspect-square rounded-2xl overflow-hidden bg-[#F4FAFF] border border-[#DCEEFB] flex-shrink-0"
+                        >
+                          <Image
+                            src={mix.primaryImage}
+                            alt={mix.name}
+                            fill
+                            unoptimized={mix.primaryImage.startsWith('data:')}
+                            sizes="(max-width: 640px) 100vw, 160px"
+                            className="object-cover hover:scale-105 transition-transform duration-500"
+                          />
+                        </Link>
+
+                        <div className="flex-1 min-w-0 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-[#1565C0] block">
+                                {mix.category} · {mix.netQty}
+                              </span>
+                              <Link href={`/products/${mix.slug}`}>
+                                <h3 className="font-sans text-lg font-extrabold text-[#0E2A47] hover:text-[#1565C0] transition-colors">
+                                  {mix.name}
+                                </h3>
+                              </Link>
+                            </div>
+                            <span className="font-mono text-xl font-extrabold text-[#1565C0] flex-shrink-0">
+                              ₹{mix.mrp}
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-[#4A647E] leading-relaxed">
+                            {mix.shortDescription}
+                          </p>
+
+                          <div className="flex flex-wrap gap-1.5 text-[10px] font-mono font-bold">
+                            <span className="px-2.5 py-1 rounded-full bg-[#F4FAFF] text-[#1565C0] border border-[#DCEEFB]">
+                              {mix.nutrition.proteinG}g Protein / 100g
+                            </span>
+                            <span className="px-2.5 py-1 rounded-full bg-[#ECF9F2] text-[#1E6B47] border border-[#BBE5CE]">
+                              {mix.nutrition.dietaryFibreG}g Fibre
+                            </span>
+                            <span className="px-2.5 py-1 rounded-full bg-[#FFFDF2] text-[#9A6310] border border-[#F1DDA8]">
+                              {mix.nutrition.addedSugarsG}g Added Sugar
+                            </span>
+                          </div>
+
+                          {mix.preparation && mix.preparation.length > 0 && (
+                            <div className="rounded-2xl bg-[#F7FBFF] border border-[#E6F2FC] p-3 space-y-1 text-[11px] text-[#2B4C6F]">
+                              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1565C0] block">
+                                Quick Preparation
+                              </span>
+                              {mix.preparation.slice(0, 3).map((step, i) => (
+                                <p key={i} className="leading-snug">
+                                  {step}
+                                </p>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                            <button
+                              type="button"
+                              disabled={!mix.inStock}
+                              onClick={() => handleQuickAdd(mix)}
+                              className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold transition-all ${
+                                !mix.inStock
+                                  ? 'bg-[#E2E8F0] text-[#64748B] cursor-not-allowed'
+                                  : isAdded
+                                  ? 'bg-[#2E9E52] text-white'
+                                  : 'bg-[#1565C0] hover:bg-[#0C458F] text-white shadow-sm'
+                              }`}
+                            >
+                              {!mix.inStock ? (
+                                <span>Out of Stock</span>
+                              ) : isAdded ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>Added</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-3.5 h-3.5" />
+                                  <span>Add to Bag</span>
+                                </>
+                              )}
+                            </button>
+                            <Link
+                              href={`/products/${mix.slug}`}
+                              className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full border border-[#CBE4FC] hover:bg-[#F2F8FE] text-[#1565C0] text-xs font-bold transition-colors"
+                            >
+                              <span>Full Label</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
 

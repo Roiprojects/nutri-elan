@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
-import { PRODUCTS } from '../data/products';
+import { useStorefront } from '../context/StorefrontContext';
 import {
   ChevronRight,
   Heart,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function StoryPage() {
+  const { products: liveProducts } = useStorefront();
   const videoWrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -263,9 +264,9 @@ export default function StoryPage() {
                   </div>
                 </div>
 
-                {/* Quiet Quick-Jump Links to All 4 Signature Packs */}
+                {/* Quiet Quick-Jump Links to All Signature Packs & Health Mixes */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {PRODUCTS.map((prod) => (
+                  {liveProducts.map((prod) => (
                     <Link
                       key={prod.id}
                       href={`/products/${prod.slug}`}
@@ -299,7 +300,7 @@ export default function StoryPage() {
                     <video
                       ref={videoRef}
                       src="/nutrielan/brand-film.mp4"
-                      poster="/nutrielan/poster.webp"
+                      poster="/products/studio/nutri-elan-lineup.webp"
                       muted
                       loop
                       playsInline

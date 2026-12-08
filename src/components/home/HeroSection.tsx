@@ -14,7 +14,7 @@ import {
   Plus,
   RotateCcw,
 } from 'lucide-react';
-import { PRODUCTS } from '../../data/products';
+import { useStorefront } from '../../context/StorefrontContext';
 import { useCart } from '../../context/CartContext';
 
 interface FilmProductChapter {
@@ -66,6 +66,7 @@ const FILM_PRODUCT_CHAPTERS: FilmProductChapter[] = [
 ];
 
 export const HeroSection: React.FC = () => {
+  const { products: liveProducts } = useStorefront();
   const { addBundle, addToCart } = useCart();
   const [filmEnded, setFilmEnded] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
@@ -75,7 +76,8 @@ export const HeroSection: React.FC = () => {
   const [manualSlug, setManualSlug] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const tasterPrice = PRODUCTS.reduce((sum, p) => sum + p.mrp, 0);
+  const starterFour = liveProducts.filter((p) => p.inStock).slice(0, 4);
+  const tasterPrice = starterFour.reduce((sum, p) => sum + p.mrp, 0);
 
   // Render only one active video element (desktop OR mobile) to avoid duplicate downloads
   useEffect(() => {
@@ -117,7 +119,7 @@ export const HeroSection: React.FC = () => {
       : FILM_PRODUCT_CHAPTERS[0]);
 
   const activeProduct =
-    PRODUCTS.find((p) => p.slug === activeChapter.slug) || PRODUCTS[0];
+    liveProducts.find((p) => p.slug === activeChapter.slug) || liveProducts[0];
 
   const handleJumpToChapter = (chapter: FilmProductChapter) => {
     setManualSlug(chapter.slug);
@@ -150,13 +152,13 @@ export const HeroSection: React.FC = () => {
   };
 
   const handleTryAllFour = () => {
-    const ok = addBundle(PRODUCTS, 1, { label: '4-Pack Family Taster Box' });
+    const ok = addBundle(starterFour, 1, { label: '4-Pack Family Taster Box' });
     if (!ok) return;
     setBundleAdded(true);
     setTimeout(() => setBundleAdded(false), 1800);
   };
 
-  const handleQuickAddSpotlight = (product: (typeof PRODUCTS)[number]) => {
+  const handleQuickAddSpotlight = (product: (typeof liveProducts)[number]) => {
     if (!addToCart(product, 1)) return;
     setQuickAddedId(product.id);
     setTimeout(() => setQuickAddedId((curr) => (curr === product.id ? null : curr)), 1600);
