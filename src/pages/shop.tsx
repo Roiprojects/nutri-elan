@@ -541,6 +541,65 @@ export default function ShopPage() {
                       </div>
                     );
                   })}
+
+                  {/* Balanced Companion Card While Expanding Health Drink Mix Range (Auto-replaces once 2nd mix is added in Admin!) */}
+                  {healthMixProducts.length === 1 && (
+                    <div className="rounded-3xl bg-gradient-to-br from-[#0A254D] via-[#114285] to-[#1C71D4] text-white p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden shadow-md">
+                      <div
+                        aria-hidden="true"
+                        className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl opacity-35 pointer-events-none"
+                        style={{
+                          background: 'radial-gradient(circle, #82C1FA 0%, transparent 70%)',
+                        }}
+                      />
+                      <div className="relative z-10 space-y-3">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#FEF4DF]">
+                          <Sparkles className="w-3 h-3" />
+                          <span>Expanding Our Kitchen Lineup</span>
+                        </span>
+                        <h3 className="editorial-display text-2xl sm:text-3xl text-white leading-tight">
+                          More powder health drink mixes{' '}
+                          <span className="italic font-normal text-[#FEF4DF]">on the way.</span>
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#D6EBFE] leading-relaxed">
+                          We are crafting new daily health drink powders made with sprouted millets,
+                          roasted nuts &amp; natural spices — zero maltodextrin, zero refined sugar,
+                          zero artificial flavors.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-[11px] text-[#E3F2FD]">
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                            <Check className="w-3.5 h-3.5 text-[#4ADE80] flex-shrink-0" />
+                            <span>0% Maida &amp; Maltodextrin</span>
+                          </div>
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                            <Check className="w-3.5 h-3.5 text-[#4ADE80] flex-shrink-0" />
+                            <span>Mixes in Warm Milk or Water</span>
+                          </div>
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                            <Check className="w-3.5 h-3.5 text-[#4ADE80] flex-shrink-0" />
+                            <span>Small-Batch Bengaluru Craft</span>
+                          </div>
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 border border-white/15">
+                            <Check className="w-3.5 h-3.5 text-[#4ADE80] flex-shrink-0" />
+                            <span>Kid &amp; Family Friendly</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="relative z-10 pt-2">
+                        <a
+                          href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                            'Hi Nutri Elan Foods! Please notify me when your new powder-based health drink mixes launch.'
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#FEF4DF] hover:bg-white text-[#0E2A47] text-xs font-extrabold shadow-sm transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 text-[#1565C0]" />
+                          <span>Get Early Launch Updates on WhatsApp</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
