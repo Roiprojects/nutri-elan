@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { ConfirmModal } from '../../components/admin/ConfirmModal';
 import { StoreReview } from '../../types/admin';
 import { Star, Check, EyeOff, Sparkles, Trash2, RefreshCw } from 'lucide-react';
 
@@ -8,6 +9,10 @@ export default function AdminReviewsPage() {
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'hidden'>('all');
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<StoreReview | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchReviews = useCallback(async () => {
     setLoading(true);
@@ -46,12 +51,31 @@ export default function AdminReviewsPage() {
     }
   };
 
-  const deleteReview = async (id: string) => {
-    if (!window.confirm('Delete this review permanently?')) return;
-    const res = await fetch(`/api/admin/reviews/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setReviews((prev) => prev.filter((r) => r.id !== id));
+  const requestDeleteReview = (rev: StoreReview) => {
+    setDeleteTarget(rev);
+    setDeleteError(null);
+    setConfirmOpen(true);
+  };
+
+  const confirmDeleteReview = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/admin/reviews/${deleteTarget.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(data.error || 'Could not delete review. Please try again.');
+        return;
+      }
+      setReviews((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+      window.dispatchEvent(new CustomEvent('nutrielan:alerts-refresh'));
+      setConfirmOpen(false);
       showNotice('Review deleted.');
+    } catch {
+      setDeleteError('Network error while deleting review. Please try again.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -213,7 +237,7 @@ export default function AdminReviewsPage() {
                   )}
                   <button
                     type="button"
-                    onClick={() => deleteReview(rev.id)}
+                    onClick={() => requestDeleteReview(rev)}
                     aria-label="Delete review"
                     className="p-2 rounded-full text-[#8CA3BA] hover:text-[#B42318] hover:bg-[#FFF1F2]"
                   >
@@ -242,6 +266,46 @@ export default function AdminReviewsPage() {
           ))
         )}
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmDeleteReview}
+        eyebrow="Nutri Elan Foods · Customer Reviews"
+        title="Delete this review permanently?"
+        description="This customer review will be permanently removed from the admin portal and will no longer appear on the storefront."
+        confirmLabel="Delete Review"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        error={deleteError}
+        preview={
+          deleteTarget && (
+            <div className="rounded-2xl border border-[#F1DDA8] bg-[#FFFDF6] p-3.5 max-w-sm mx-auto text-left space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#0E2A47] truncate">
+                  {deleteTarget.reviewerName}
+                </span>
+                <span className="inline-flex items-center gap-0.5 text-[#E59A2E] flex-shrink-0">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star
+                      key={s}
+                      className={`w-3 h-3 ${
+                        s <= deleteTarget.rating ? 'fill-current' : 'text-slate-200'
+                      }`}
+                    />
+                  ))}
+                </span>
+              </div>
+              <p className="text-xs text-[#4A647E] line-clamp-2">
+                &ldquo;{deleteTarget.comment}&rdquo;
+              </p>
+              <span className="inline-block font-mono text-[10px] font-bold text-[#1565C0]">
+                Order {deleteTarget.orderId}
+              </span>
+            </div>
+          )
+        }
+      />
     </AdminLayout>
   );
 }

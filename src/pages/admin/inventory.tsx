@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { ConfirmModal } from '../../components/admin/ConfirmModal';
 import { ManagedProduct } from '../../types/admin';
 import {
   Plus,
@@ -74,6 +75,10 @@ export default function AdminInventoryPage() {
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ManagedProduct | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -319,13 +324,31 @@ export default function AdminInventoryPage() {
     }
   };
 
-  const handleDeleteProduct = async (prod: ManagedProduct) => {
-    if (!window.confirm(`Remove "${prod.name}" from the catalog?`)) return;
-    const res = await fetch(`/api/admin/products/${prod.id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setProducts((prev) => prev.filter((p) => p.id !== prod.id));
+  const handleDeleteProduct = (prod: ManagedProduct) => {
+    setDeleteTarget(prod);
+    setDeleteError(null);
+    setConfirmOpen(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/admin/products/${deleteTarget.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(data.error || 'Could not remove product. Please try again.');
+        return;
+      }
+      setProducts((prev) => prev.filter((p) => p.id !== deleteTarget.id));
       notifyBellRefresh();
-      showNotice(`Removed "${prod.name}".`);
+      setConfirmOpen(false);
+      showNotice(`Removed "${deleteTarget.name}".`);
+    } catch {
+      setDeleteError('Network error while removing product. Please try again.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -1283,6 +1306,46 @@ export default function AdminInventoryPage() {
           </form>
         </div>
       )}
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmDeleteProduct}
+        eyebrow="Nutri Elan Foods · Products & Stock"
+        title={`Remove "${deleteTarget?.name ?? ''}"?`}
+        description="This product will be removed from your live Nutri Elan Foods catalog and storefront immediately. This action cannot be undone."
+        confirmLabel="Remove Product"
+        loadingLabel="Removing..."
+        loading={deleting}
+        error={deleteError}
+        preview={
+          deleteTarget && (
+            <div className="rounded-2xl border border-[#CBE4FC] bg-[#F7FBFF] p-3 flex items-center gap-3 max-w-xs mx-auto text-left">
+              <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#DCEEFB] flex-shrink-0">
+                <Image
+                  src={deleteTarget.primaryImage}
+                  alt={deleteTarget.name}
+                  fill
+                  unoptimized={deleteTarget.primaryImage.startsWith('data:')}
+                  sizes="48px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-extrabold text-[#0E2A47] truncate">
+                  {deleteTarget.name}
+                </p>
+                <p className="text-[11px] font-mono text-[#557494] truncate">
+                  ₹{deleteTarget.mrp} · {deleteTarget.netQty} · {deleteTarget.stockUnits} packs
+                </p>
+                <p className="text-[10px] font-mono text-[#1565C0] font-bold truncate">
+                  Batch {deleteTarget.batchNo}
+                </p>
+              </div>
+            </div>
+          )
+        }
+      />
     </AdminLayout>
   );
 }

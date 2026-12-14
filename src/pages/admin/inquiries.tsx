@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { ConfirmModal } from '../../components/admin/ConfirmModal';
 import { ContactInquiry } from '../../types/admin';
 import { Mail, MessageCircle, Check, Trash2, RefreshCw, Phone } from 'lucide-react';
 
@@ -9,6 +10,10 @@ export default function AdminInquiriesPage() {
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ContactInquiry | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchInquiries = useCallback(async () => {
     setLoading(true);
@@ -53,12 +58,31 @@ export default function AdminInquiriesPage() {
     }
   };
 
-  const deleteInquiry = async (id: string) => {
-    if (!window.confirm('Delete this inquiry?')) return;
-    const res = await fetch(`/api/admin/inquiries/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setInquiries((prev) => prev.filter((i) => i.id !== id));
+  const requestDeleteInquiry = (inq: ContactInquiry) => {
+    setDeleteTarget(inq);
+    setDeleteError(null);
+    setConfirmOpen(true);
+  };
+
+  const confirmDeleteInquiry = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/admin/inquiries/${deleteTarget.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(data.error || 'Could not delete inquiry. Please try again.');
+        return;
+      }
+      setInquiries((prev) => prev.filter((i) => i.id !== deleteTarget.id));
+      window.dispatchEvent(new CustomEvent('nutrielan:alerts-refresh'));
+      setConfirmOpen(false);
       showNotice('Inquiry removed.');
+    } catch {
+      setDeleteError('Network error while deleting inquiry. Please try again.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -216,7 +240,7 @@ export default function AdminInquiriesPage() {
                     </select>
                     <button
                       type="button"
-                      onClick={() => deleteInquiry(inq.id)}
+                      onClick={() => requestDeleteInquiry(inq)}
                       aria-label="Delete inquiry"
                       className="p-1.5 rounded-full text-[#8CA3BA] hover:text-[#B42318] hover:bg-[#FFF1F2]"
                     >
@@ -250,6 +274,34 @@ export default function AdminInquiriesPage() {
           })
         )}
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmDeleteInquiry}
+        eyebrow="Nutri Elan Foods · Inquiries"
+        title="Delete this inquiry?"
+        description="This message and any internal team notes attached to it will be permanently deleted."
+        confirmLabel="Delete Inquiry"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        error={deleteError}
+        preview={
+          deleteTarget && (
+            <div className="rounded-2xl border border-[#CBE4FC] bg-[#F7FBFF] p-3.5 max-w-sm mx-auto text-left space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#0E2A47] truncate">
+                  {deleteTarget.name}
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EBF5FE] text-[#1565C0] truncate max-w-[140px]">
+                  {deleteTarget.subject}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#557494] truncate">{deleteTarget.email}</p>
+            </div>
+          )
+        }
+      />
     </AdminLayout>
   );
 }

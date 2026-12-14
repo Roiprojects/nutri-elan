@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
+import { ConfirmModal } from '../../components/admin/ConfirmModal';
 import { StoreCoupon } from '../../types/admin';
 import { Tag, Plus, Check, Trash2, RefreshCw, Copy } from 'lucide-react';
 
@@ -15,6 +16,10 @@ export default function AdminCouponsPage() {
     description: '',
   });
   const [creating, setCreating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<StoreCoupon | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const fetchCoupons = async () => {
     setLoading(true);
@@ -79,12 +84,30 @@ export default function AdminCouponsPage() {
     }
   };
 
-  const deleteCoupon = async (cpn: StoreCoupon) => {
-    if (!window.confirm(`Delete coupon "${cpn.code}"?`)) return;
-    const res = await fetch(`/api/admin/coupons/${cpn.id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setCoupons((prev) => prev.filter((c) => c.id !== cpn.id));
-      showNotice(`Coupon ${cpn.code} deleted.`);
+  const requestDeleteCoupon = (cpn: StoreCoupon) => {
+    setDeleteTarget(cpn);
+    setDeleteError(null);
+    setConfirmOpen(true);
+  };
+
+  const confirmDeleteCoupon = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch(`/api/admin/coupons/${deleteTarget.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setDeleteError(data.error || 'Could not delete coupon. Please try again.');
+        return;
+      }
+      setCoupons((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+      setConfirmOpen(false);
+      showNotice(`Coupon ${deleteTarget.code} deleted.`);
+    } catch {
+      setDeleteError('Network error while deleting coupon. Please try again.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -293,7 +316,7 @@ export default function AdminCouponsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => deleteCoupon(cpn)}
+                    onClick={() => requestDeleteCoupon(cpn)}
                     aria-label={`Delete ${cpn.code}`}
                     className="p-2 rounded-full text-[#8CA3BA] hover:text-[#B42318] hover:bg-[#FFF1F2] transition-colors"
                   >
@@ -305,6 +328,49 @@ export default function AdminCouponsPage() {
           ))}
         </div>
       </div>
+
+      <ConfirmModal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmDeleteCoupon}
+        eyebrow="Nutri Elan Foods · Coupons & Offers"
+        title={`Delete coupon "${deleteTarget?.code ?? ''}"?`}
+        description="Customers will no longer be able to apply this promo code at Cart or Checkout. This action cannot be undone."
+        confirmLabel="Delete Coupon"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        error={deleteError}
+        preview={
+          deleteTarget && (
+            <div className="rounded-2xl border border-[#CBE4FC] overflow-hidden flex items-stretch max-w-xs mx-auto bg-white shadow-sm">
+              <div
+                className={`px-3.5 py-2.5 flex flex-col items-center justify-center border-r border-dashed ${
+                  deleteTarget.active
+                    ? 'bg-gradient-to-br from-[#0E3F8A] to-[#1D74D6] text-white border-white/30'
+                    : 'bg-[#F1F5F9] text-[#64748B] border-[#CBD5E1]'
+                }`}
+              >
+                <span className="font-mono text-base font-extrabold leading-none">
+                  {deleteTarget.percentOff}%
+                </span>
+                <span className="text-[9px] font-mono uppercase tracking-[0.18em] opacity-85 mt-0.5">
+                  OFF
+                </span>
+              </div>
+              <div className="flex-1 px-3.5 py-2.5 bg-[#F7FBFF] text-left min-w-0 flex flex-col justify-center">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-extrabold text-[#0E2A47] truncate">
+                  <Tag className="w-3 h-3 text-[#1565C0] flex-shrink-0" />
+                  <span className="truncate">{deleteTarget.code}</span>
+                </span>
+                <span className="text-[11px] font-mono text-[#557494] mt-0.5">
+                  Min ₹{deleteTarget.minSubtotal} · {deleteTarget.usageCount}{' '}
+                  {deleteTarget.usageCount === 1 ? 'redemption' : 'redemptions'}
+                </span>
+              </div>
+            </div>
+          )
+        }
+      />
     </AdminLayout>
   );
 }
