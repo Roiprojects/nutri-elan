@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { readDatabase, writeDatabase } from '../../../lib/db';
+import { evaluateCoupon, normalizePhoneDigits } from '../../../lib/coupons';
 import { notifyLowStockItems } from '../../../lib/lowStockNotifier';
 import { ManagedProduct, OrderLineItem, StoreOrder } from '../../../types/admin';
 
@@ -75,16 +76,52 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       }
     }
 
-    // Validate & record coupon redemption if provided
+    // Validate & record coupon redemption using shared rule engine
     let discountAmount = 0;
     let appliedCode: string | null = null;
     if (body.couponCode) {
       const code = String(body.couponCode).trim().toUpperCase();
-      const foundCoupon = db.coupons.find((c) => c.code === code && c.active);
-      if (foundCoupon && subtotal >= foundCoupon.minSubtotal) {
-        discountAmount = Math.round((subtotal * foundCoupon.percentOff) / 100);
-        appliedCode = foundCoupon.code;
-        foundCoupon.usageCount += 1;
+      const foundCoupon = db.coupons.find((c) => c.code === code);
+      if (foundCoupon) {
+        const cleanPhone = normalizePhoneDigits(customerPhone);
+        const isReturningCustomer = db.orders.some((o) => {
+          if (o.status === 'cancelled') return false;
+          if (o.customerEmail.toLowerCase() === customerEmail) return true;
+          if (cleanPhone.length === 10 && normalizePhoneDigits(o.customerPhone) === cleanPhone) {
+            return true;
+          }
+          return false;
+        });
+
+        const evaluation = evaluateCoupon(foundCoupon, {
+          items: lineItems.map((it) => {
+            const matchedProd = db.products.find(
+              (p) => p.id === it.productId || p.slug === it.slug
+            );
+            return {
+              productId: it.productId,
+              slug: it.slug,
+              name: it.name,
+              category: matchedProd?.category,
+              unitPrice: it.unitPrice,
+              quantity: it.quantity,
+            };
+          }),
+          catalogProducts: db.products.map((p) => ({
+            id: p.id,
+            slug: p.slug,
+            name: p.name,
+            category: p.category,
+            inStock: p.inStock,
+          })),
+          isReturningCustomer,
+        });
+
+        if (evaluation.eligible && evaluation.discountAmount > 0) {
+          discountAmount = evaluation.discountAmount;
+          appliedCode = foundCoupon.code;
+          foundCoupon.usageCount += 1;
+        }
       }
     }
 

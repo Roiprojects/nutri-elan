@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { useCart, COUPON_MIN_SUBTOTAL } from '../../context/CartContext';
+import { useStorefront } from '../../context/StorefrontContext';
+import { formatCouponDiscountLabel } from '../../lib/coupons';
 import { PRODUCTS } from '../../data/products';
 import {
   X,
@@ -20,6 +22,8 @@ import {
 
 export const CartDrawer: React.FC = () => {
   const { isAuthenticated } = useAuth();
+  const { coupons: liveCoupons } = useStorefront();
+  const featuredCoupon = liveCoupons[0];
   const {
     items,
     addToCart,
@@ -30,6 +34,7 @@ export const CartDrawer: React.FC = () => {
     totalItems,
     appliedCoupon,
     discountAmount,
+    couponStatusMessage,
     shippingQuote,
     shippingCost,
     grandTotal,
@@ -384,8 +389,8 @@ export const CartDrawer: React.FC = () => {
                               </span>
                               <span className="text-[11px] text-[#176440]/85 block truncate">
                                 {discountAmount > 0
-                                  ? `Saving ₹${discountAmount} (10% OFF)`
-                                  : `Add ₹${appliedCoupon.minSubtotal - subtotal} more to unlock 10% OFF`}
+                                  ? `Saving ₹${discountAmount} (${formatCouponDiscountLabel(appliedCoupon)})`
+                                  : couponStatusMessage || appliedCoupon.description}
                               </span>
                             </div>
                           </div>
@@ -405,13 +410,15 @@ export const CartDrawer: React.FC = () => {
                               <Tag className="w-3 h-3 text-[#0C458F]" />
                               Have a coupon?
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => handleApplyCoupon('DASARA10')}
-                              className="font-mono font-bold text-[#0C458F] bg-[#E3F1FC] hover:bg-[#0C458F] hover:text-white px-2.5 py-0.5 rounded-full transition-colors"
-                            >
-                              Tap: DASARA10 (10% OFF ₹399+)
-                            </button>
+                            {featuredCoupon && (
+                              <button
+                                type="button"
+                                onClick={() => handleApplyCoupon(featuredCoupon.code)}
+                                className="font-mono font-bold text-[#0C458F] bg-[#E3F1FC] hover:bg-[#0C458F] hover:text-white px-2.5 py-0.5 rounded-full transition-colors"
+                              >
+                                Tap: {featuredCoupon.code} ({formatCouponDiscountLabel(featuredCoupon)})
+                              </button>
+                            )}
                           </div>
                           <div className="flex items-center gap-2">
                             <input

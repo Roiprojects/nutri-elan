@@ -11,7 +11,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 const NAME_REGEX = /^[a-zA-Z][a-zA-Z\s.'-]{1,59}$/;
 const CITY_STATE_REGEX = /^[a-zA-Z][a-zA-Z\s.-]{1,49}$/;
 const INDIAN_PIN_REGEX = /^[1-9][0-9]{5}$/;
-const COUPON_REGEX = /^[A-Z0-9]{3,16}$/;
+const COUPON_REGEX = /^[A-Z0-9]{3,20}$/;
 
 export function normalizeIndianPhone(raw: string): string {
   const digits = raw.replace(/\D/g, '');

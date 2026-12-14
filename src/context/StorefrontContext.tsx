@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Product } from '../types/product';
 import { StoreCoupon, StoreReview, StoreSettings } from '../types/admin';
 import { PRODUCTS } from '../data/products';
+import { normalizeCoupon } from '../lib/coupons';
 
 export type PublicStoreSettings = Omit<StoreSettings, 'adminPasswordHash'>;
 
@@ -31,6 +32,8 @@ const DEFAULT_COUPONS: StoreCoupon[] = [
   {
     id: 'cp-dasara',
     code: 'DASARA10',
+    couponType: 'all_orders',
+    discountType: 'percent',
     percentOff: 10,
     minSubtotal: 399,
     description: '10% OFF on orders above ₹399',
@@ -41,6 +44,8 @@ const DEFAULT_COUPONS: StoreCoupon[] = [
   {
     id: 'cp-welcome',
     code: 'WELCOME10',
+    couponType: 'first_time_user',
+    discountType: 'percent',
     percentOff: 10,
     minSubtotal: 399,
     description: '10% OFF first family order above ₹399',
@@ -51,9 +56,12 @@ const DEFAULT_COUPONS: StoreCoupon[] = [
   {
     id: 'cp-family',
     code: 'FAMILY10',
+    couponType: 'min_quantity',
+    discountType: 'percent',
     percentOff: 10,
     minSubtotal: 399,
-    description: '10% OFF family tiffin box above ₹399',
+    minQuantity: 4,
+    description: '10% OFF family tiffin box (4+ packs above ₹399)',
     active: true,
     usageCount: 0,
     createdAt: '',
@@ -96,7 +104,7 @@ export const StorefrontProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           setReviews(data.reviews);
         }
         if (Array.isArray(data.coupons)) {
-          setCoupons(data.coupons);
+          setCoupons(data.coupons.map((c: StoreCoupon) => normalizeCoupon(c)));
         }
         if (data.settings && typeof data.settings === 'object') {
           setSettings((prev) => ({ ...prev, ...data.settings }));

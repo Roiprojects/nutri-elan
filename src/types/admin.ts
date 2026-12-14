@@ -82,11 +82,30 @@ export interface ContactInquiry {
   createdAt: string;
 }
 
+export type CouponType =
+  | 'all_orders'
+  | 'first_time_user'
+  | 'selected_products'
+  | 'all_products'
+  | 'category'
+  | 'min_quantity';
+
+export type CouponDiscountType = 'percent' | 'flat';
+
 export interface StoreCoupon {
   id: string;
   code: string;
+  couponType: CouponType;
+  discountType: CouponDiscountType;
   percentOff: number;
+  flatAmount?: number;
+  maxDiscount?: number;
   minSubtotal: number;
+  productIds?: string[];
+  category?: string;
+  minQuantity?: number;
+  expiresAt?: string;
+  maxUses?: number;
   description: string;
   active: boolean;
   usageCount: number;

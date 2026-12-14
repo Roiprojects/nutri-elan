@@ -117,8 +117,11 @@ CREATE TABLE IF NOT EXISTS coupons (
   description TEXT NOT NULL DEFAULT '',
   active BOOLEAN NOT NULL DEFAULT TRUE,
   usage_count INTEGER NOT NULL DEFAULT 0,
+  rules JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE coupons ADD COLUMN IF NOT EXISTS rules JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- 7. STORE SETTINGS
 CREATE TABLE IF NOT EXISTS store_settings (
@@ -180,11 +183,11 @@ INSERT INTO store_settings (
   }'::jsonb
 ) ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO coupons (id, code, percent_off, min_subtotal, description, active, usage_count)
+INSERT INTO coupons (id, code, percent_off, min_subtotal, description, active, usage_count, rules)
 VALUES
-  ('cp-dasara', 'DASARA10', 10, 399, '10% OFF on orders above ₹399', TRUE, 24),
-  ('cp-welcome', 'WELCOME10', 10, 399, '10% OFF first family order above ₹399', TRUE, 18),
-  ('cp-family', 'FAMILY10', 10, 399, '10% OFF family tiffin box above ₹399', TRUE, 9)
+  ('cp-dasara', 'DASARA10', 10, 399, '10% OFF on orders above ₹399', TRUE, 24, '{"couponType":"all_orders","discountType":"percent"}'::jsonb),
+  ('cp-welcome', 'WELCOME10', 10, 399, '10% OFF first family order above ₹399', TRUE, 18, '{"couponType":"first_time_user","discountType":"percent"}'::jsonb),
+  ('cp-family', 'FAMILY10', 10, 399, '10% OFF family tiffin box (4+ packs above ₹399)', TRUE, 9, '{"couponType":"min_quantity","discountType":"percent","minQuantity":4}'::jsonb)
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO products (

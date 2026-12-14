@@ -8,6 +8,7 @@ import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useStorefront } from '../context/StorefrontContext';
 import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
+import { formatCouponDiscountLabel, getCouponTypeMeta } from '../lib/coupons';
 import { OrderReviewCard } from '../components/reviews/OrderReviewCard';
 import { PRODUCTS } from '../data/products';
 import {
@@ -93,13 +94,14 @@ const UPI_APPS = ['GPay', 'PhonePe', 'Paytm', 'BHIM'];
 
 export default function CheckoutPage() {
   const { user, isAuthenticated, isAuthReady, recordOrder } = useAuth();
-  const { settings } = useStorefront();
+  const { settings, coupons: liveCoupons } = useStorefront();
   const {
     items,
     subtotal,
     totalItems,
     appliedCoupon,
     discountAmount,
+    couponStatusMessage,
     parcelWeightKg,
     shippingQuote,
     shippingLoading,
@@ -229,10 +231,6 @@ export default function CheckoutPage() {
 
   const offerRemaining = Math.max(0, COUPON_MIN_SUBTOTAL - subtotal);
   const offerProgress = Math.min(100, Math.round((subtotal / COUPON_MIN_SUBTOTAL) * 100));
-  const couponUnlockRemaining =
-    appliedCoupon && subtotal < appliedCoupon.minSubtotal
-      ? appliedCoupon.minSubtotal - subtotal
-      : 0;
 
   const quickUpsellProducts = PRODUCTS.filter(
     (p) => !items.some((it) => it.product.id === p.id)
@@ -1530,24 +1528,44 @@ export default function CheckoutPage() {
                       <div className="pt-4 border-t border-[#EBF4FC] space-y-2.5 text-xs">
                         {appliedCoupon ? (
                           <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#ECF9F2] border border-[#BBE5CE]">
-                              <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#1E6B47]">
+                            <div
+                              className={`flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border ${
+                                discountAmount > 0
+                                  ? 'bg-[#ECF9F2] border-[#BBE5CE]'
+                                  : 'bg-[#FFFBEB] border-[#FDE68A]'
+                              }`}
+                            >
+                              <span
+                                className={`inline-flex items-center gap-1.5 font-mono font-bold ${
+                                  discountAmount > 0 ? 'text-[#1E6B47]' : 'text-[#9A6310]'
+                                }`}
+                              >
                                 <Tag className="w-3.5 h-3.5" />
                                 <span>{appliedCoupon.code}</span>
+                                <span className="px-1.5 py-0.5 rounded-full bg-white/80 font-sans text-[9px] font-bold text-[#1565C0]">
+                                  {getCouponTypeMeta(appliedCoupon.couponType).shortLabel}
+                                </span>
                               </span>
                               <button
                                 type="button"
                                 onClick={removeCoupon}
-                                className="text-[11px] font-bold text-[#1E6B47] hover:underline"
+                                className={`text-[11px] font-bold hover:underline ${
+                                  discountAmount > 0 ? 'text-[#1E6B47]' : 'text-[#9A6310]'
+                                }`}
                               >
                                 Remove
                               </button>
                             </div>
-                            {couponUnlockRemaining > 0 && (
-                              <p className="text-[11px] text-[#9A6310] font-medium px-1">
-                                Add ₹{couponUnlockRemaining} more to activate 10% OFF with{' '}
-                                <span className="font-mono font-bold">{appliedCoupon.code}</span>.
+                            {discountAmount > 0 ? (
+                              <p className="text-[11px] text-[#1E6B47] font-semibold px-1">
+                                Saving ₹{discountAmount} ({formatCouponDiscountLabel(appliedCoupon)})
                               </p>
+                            ) : (
+                              couponStatusMessage && (
+                                <p className="text-[11px] text-[#9A6310] font-medium px-1">
+                                  {couponStatusMessage}
+                                </p>
+                              )
                             )}
                           </div>
                         ) : (
@@ -1556,8 +1574,8 @@ export default function CheckoutPage() {
                               <input
                                 type="text"
                                 value={couponInput}
-                                onChange={(e) => setCouponInput(e.target.value)}
-                                placeholder="Coupon (DASARA10)"
+                                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                                placeholder="Enter promo code"
                                 className="flex-1 px-3.5 py-2 rounded-full bg-[#F7FBFF] border border-[#CBE4FC] text-[11px] font-mono uppercase text-[#0E2A47] focus:outline-none focus:border-[#1565C0]"
                               />
                               <button
@@ -1568,13 +1586,24 @@ export default function CheckoutPage() {
                                 Apply
                               </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleApplyCoupon('DASARA10')}
-                              className="text-[11px] font-semibold text-[#1565C0] hover:underline"
-                            >
-                              Tap to apply DASARA10 (10% OFF ₹399+)
-                            </button>
+                            {liveCoupons.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                {liveCoupons.slice(0, 3).map((cpn) => (
+                                  <button
+                                    key={cpn.id}
+                                    type="button"
+                                    onClick={() => handleApplyCoupon(cpn.code)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F2F8FE] hover:bg-[#E3F1FD] border border-[#CBE4FC] text-[10px] font-semibold text-[#1565C0] transition-colors"
+                                  >
+                                    <Tag className="w-3 h-3" />
+                                    <span className="font-mono font-extrabold">{cpn.code}</span>
+                                    <span className="text-[#557494]">
+                                      · {formatCouponDiscountLabel(cpn)}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
                         {couponMsg && (

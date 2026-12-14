@@ -1,4 +1,5 @@
 import { Product } from './product';
+import { CouponDiscountType, CouponType } from './admin';
 
 export interface CartItem {
   product: Product;
@@ -14,8 +15,19 @@ export interface CartToastItem {
 
 export interface AppliedCoupon {
   code: string;
+  couponType: CouponType;
+  discountType: CouponDiscountType;
   percentOff: number;
+  flatAmount?: number;
+  maxDiscount?: number;
   minSubtotal: number;
+  productIds?: string[];
+  category?: string;
+  minQuantity?: number;
+  expiresAt?: string;
+  maxUses?: number;
+  usageCount?: number;
+  active?: boolean;
   description: string;
 }
 
@@ -51,6 +63,8 @@ export interface CartContextType {
   parcelWeightKg: number;
   appliedCoupon: AppliedCoupon | null;
   discountAmount: number;
+  couponEligible: boolean;
+  couponStatusMessage: string | null;
   shippingQuote: ShippingQuote | null;
   shippingLoading: boolean;
   shippingError: string | null;

@@ -10,6 +10,7 @@ import {
   StoreSettings,
   OrderStatus,
 } from '../types/admin';
+import { normalizeCoupon } from './coupons';
 
 const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS products (
@@ -109,8 +110,10 @@ const SCHEMA_STATEMENTS = [
     description TEXT NOT NULL DEFAULT '',
     active BOOLEAN NOT NULL DEFAULT TRUE,
     usage_count INTEGER NOT NULL DEFAULT 0,
+    rules JSONB NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  `ALTER TABLE coupons ADD COLUMN IF NOT EXISTS rules JSONB NOT NULL DEFAULT '{}'::jsonb`,
   `CREATE TABLE IF NOT EXISTS store_settings (
     id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
     company_name TEXT NOT NULL,
@@ -468,16 +471,39 @@ export async function writeFullDatabaseToPg(
       await client.query('DELETE FROM coupons');
     }
     for (const c of db.coupons) {
+      const safePct = Math.max(1, Math.min(90, Math.round(c.percentOff || 10)));
+      const rulesPayload = {
+        couponType: c.couponType || 'all_orders',
+        discountType: c.discountType || 'percent',
+        flatAmount: c.flatAmount,
+        maxDiscount: c.maxDiscount,
+        productIds: c.productIds,
+        category: c.category,
+        minQuantity: c.minQuantity,
+        expiresAt: c.expiresAt,
+        maxUses: c.maxUses,
+      };
       await client.query(
-        `INSERT INTO coupons (id, code, percent_off, min_subtotal, description, active, usage_count, created_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+        `INSERT INTO coupons (id, code, percent_off, min_subtotal, description, active, usage_count, rules, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
          ON CONFLICT (id) DO UPDATE SET
            percent_off = EXCLUDED.percent_off,
            min_subtotal = EXCLUDED.min_subtotal,
            description = EXCLUDED.description,
            active = EXCLUDED.active,
-           usage_count = EXCLUDED.usage_count`,
-        [c.id, c.code, c.percentOff, c.minSubtotal, c.description, c.active, c.usageCount, c.createdAt]
+           usage_count = EXCLUDED.usage_count,
+           rules = EXCLUDED.rules`,
+        [
+          c.id,
+          c.code,
+          safePct,
+          c.minSubtotal,
+          c.description,
+          c.active,
+          c.usageCount,
+          JSON.stringify(rulesPayload),
+          c.createdAt,
+        ]
       );
     }
 
@@ -669,16 +695,20 @@ export async function readFullDatabaseFromPg(
     createdAt: new Date(r.created_at).toISOString(),
   }));
 
-  const coupons: StoreCoupon[] = cpnRes.rows.map((r) => ({
-    id: r.id,
-    code: r.code,
-    percentOff: Number(r.percent_off),
-    minSubtotal: Number(r.min_subtotal),
-    description: r.description,
-    active: Boolean(r.active),
-    usageCount: Number(r.usage_count),
-    createdAt: new Date(r.created_at).toISOString(),
-  }));
+  const coupons: StoreCoupon[] = cpnRes.rows.map((r) => {
+    const rules = (typeof r.rules === 'object' && r.rules ? r.rules : {}) as Partial<StoreCoupon>;
+    return normalizeCoupon({
+      ...rules,
+      id: r.id,
+      code: r.code,
+      percentOff: Number(r.percent_off),
+      minSubtotal: Number(r.min_subtotal),
+      description: r.description,
+      active: Boolean(r.active),
+      usageCount: Number(r.usage_count),
+      createdAt: new Date(r.created_at).toISOString(),
+    });
+  });
 
   const sr = setRes.rows[0];
   const defaultSettings = seedFactory().settings;

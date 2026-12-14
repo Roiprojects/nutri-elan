@@ -9,6 +9,7 @@ import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useStorefront } from '../context/StorefrontContext';
 import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
+import { formatCouponDiscountLabel, getCouponTypeMeta } from '../lib/coupons';
 import {
   MAX_PACK_QTY,
   MAX_GIFT_NOTE_LEN,
@@ -39,7 +40,7 @@ const COUPON_THRESHOLD = COUPON_MIN_SUBTOTAL;
 
 export default function CartPage() {
   const router = useRouter();
-  const { products: liveProducts } = useStorefront();
+  const { products: liveProducts, coupons: liveCoupons } = useStorefront();
   const { user, isAuthenticated, isAuthReady } = useAuth();
   const {
     items,
@@ -51,6 +52,7 @@ export default function CartPage() {
     totalItems,
     appliedCoupon,
     discountAmount,
+    couponStatusMessage,
     parcelWeightKg,
     shippingQuote,
     shippingLoading,
@@ -617,24 +619,49 @@ export default function CartPage() {
                   {/* Validated Coupon Input */}
                   <div className="space-y-2.5">
                     {appliedCoupon ? (
-                      <div className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-[#ECF9F2] border border-[#BBE5CE]">
+                      <div
+                        className={`flex items-center justify-between gap-2 p-3.5 rounded-2xl border ${
+                          discountAmount > 0
+                            ? 'bg-[#ECF9F2] border-[#BBE5CE]'
+                            : 'bg-[#FFFBEB] border-[#FDE68A]'
+                        }`}
+                      >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Tag className="w-4 h-4 text-[#1E6B47] flex-shrink-0" />
+                          <Tag
+                            className={`w-4 h-4 flex-shrink-0 ${
+                              discountAmount > 0 ? 'text-[#1E6B47]' : 'text-[#9A6310]'
+                            }`}
+                          />
                           <div className="min-w-0">
-                            <span className="font-mono text-xs font-extrabold text-[#1E6B47] block">
-                              {appliedCoupon.code}
-                            </span>
-                            <span className="text-[11px] text-[#1E6B47] block">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`font-mono text-xs font-extrabold ${
+                                  discountAmount > 0 ? 'text-[#1E6B47]' : 'text-[#9A6310]'
+                                }`}
+                              >
+                                {appliedCoupon.code}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-white/80 text-[10px] font-bold text-[#1565C0]">
+                                {getCouponTypeMeta(appliedCoupon.couponType).shortLabel}
+                              </span>
+                            </div>
+                            <span
+                              className={`text-[11px] block mt-0.5 ${
+                                discountAmount > 0 ? 'text-[#1E6B47]' : 'text-[#9A6310]'
+                              }`}
+                            >
                               {discountAmount > 0
-                                ? `Saving ₹${discountAmount} (10% OFF)`
-                                : `Add ₹${appliedCoupon.minSubtotal - subtotal} more to unlock`}
+                                ? `Saving ₹${discountAmount} (${formatCouponDiscountLabel(appliedCoupon)})`
+                                : couponStatusMessage || appliedCoupon.description}
                             </span>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={removeCoupon}
-                          className="text-xs font-bold text-[#1E6B47] hover:underline"
+                          className={`text-xs font-bold hover:underline flex-shrink-0 ${
+                            discountAmount > 0 ? 'text-[#1E6B47]' : 'text-[#9A6310]'
+                          }`}
                         >
                           Remove
                         </button>
@@ -655,7 +682,7 @@ export default function CartPage() {
                                 handleApplyCoupon();
                               }
                             }}
-                            placeholder="Coupon (DASARA10)"
+                            placeholder="Enter promo code"
                             aria-label="Coupon code"
                             className="flex-1 px-4 py-2.5 rounded-full bg-[#F7FBFF] border border-[#CBE4FC] text-xs font-mono uppercase text-[#0E2A47] placeholder:text-[#8CA3BA] focus:bg-white focus:outline-none focus:border-[#1565C0]"
                           />
@@ -667,17 +694,30 @@ export default function CartPage() {
                             Apply
                           </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleApplyCoupon('DASARA10')}
-                          className="w-full text-left px-3.5 py-2 rounded-xl bg-[#F2F8FE] hover:bg-[#E3F1FD] text-[11px] text-[#1565C0] font-semibold flex items-center justify-between transition-colors"
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            <Tag className="w-3 h-3" />
-                            <span>Tap to apply DASARA10 (10% OFF ₹399+)</span>
-                          </span>
-                          <span className="font-mono font-extrabold">APPLY</span>
-                        </button>
+                        {liveCoupons.length > 0 && (
+                          <div className="space-y-1.5">
+                            {liveCoupons.slice(0, 3).map((cpn) => (
+                              <button
+                                key={cpn.id}
+                                type="button"
+                                onClick={() => handleApplyCoupon(cpn.code)}
+                                className="w-full text-left px-3.5 py-2 rounded-xl bg-[#F2F8FE] hover:bg-[#E3F1FD] text-[11px] text-[#1565C0] font-semibold flex items-center justify-between gap-2 transition-colors"
+                              >
+                                <span className="inline-flex items-center gap-1.5 min-w-0">
+                                  <Tag className="w-3 h-3 flex-shrink-0" />
+                                  <span className="font-mono font-extrabold flex-shrink-0">
+                                    {cpn.code}
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded-md bg-white text-[9px] font-bold text-[#0E2A47] flex-shrink-0">
+                                    {getCouponTypeMeta(cpn.couponType).shortLabel}
+                                  </span>
+                                  <span className="truncate text-[#4A647E]">{cpn.description}</span>
+                                </span>
+                                <span className="font-mono font-extrabold flex-shrink-0">APPLY</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
 

@@ -11,6 +11,7 @@ import { PRODUCTS } from '../data/products';
 import { useAuth } from './AuthContext';
 import { useStorefront } from './StorefrontContext';
 import { MAX_PACK_QTY } from '../utils/validation';
+import { couponToApplied, evaluateCoupon } from '../lib/coupons';
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
@@ -21,21 +22,31 @@ const PIN_STORAGE_KEY = 'nutrielan_shiprocket_pin_v1';
 const VALID_COUPONS: Record<string, AppliedCoupon> = {
   DASARA10: {
     code: 'DASARA10',
+    couponType: 'all_orders',
+    discountType: 'percent',
     percentOff: 10,
     minSubtotal: 399,
     description: '10% OFF on orders above ₹399',
+    active: true,
   },
   WELCOME10: {
     code: 'WELCOME10',
+    couponType: 'first_time_user',
+    discountType: 'percent',
     percentOff: 10,
     minSubtotal: 399,
     description: '10% OFF first family order above ₹399',
+    active: true,
   },
   FAMILY10: {
     code: 'FAMILY10',
+    couponType: 'min_quantity',
+    discountType: 'percent',
     percentOff: 10,
     minSubtotal: 399,
-    description: '10% OFF family tiffin box above ₹399',
+    minQuantity: 4,
+    description: '10% OFF family tiffin box (4+ packs above ₹399)',
+    active: true,
   },
 };
 
@@ -49,8 +60,14 @@ function parsePackWeightGrams(netQty: string): number {
 }
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isAuthenticated, isAuthReady, requireLoginForCart, consumePendingCartAction } =
-    useAuth();
+  const {
+    user,
+    orders: userOrders,
+    isAuthenticated,
+    isAuthReady,
+    requireLoginForCart,
+    consumePendingCartAction,
+  } = useAuth();
   const { products: liveProducts, coupons: liveCoupons, settings } = useStorefront();
   const catalogProducts = liveProducts.length > 0 ? liveProducts : PRODUCTS;
 
@@ -59,12 +76,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (liveCoupons.length > 0) {
       for (const c of liveCoupons) {
         if (!c.active) continue;
-        map[c.code.toUpperCase()] = {
-          code: c.code.toUpperCase(),
-          percentOff: c.percentOff,
-          minSubtotal: c.minSubtotal,
-          description: c.description,
-        };
+        map[c.code.toUpperCase()] = couponToApplied(c);
       }
       return map;
     }
@@ -72,6 +84,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [liveCoupons]);
   const [items, setItems] = useState<CartItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
+  const [serverHasPriorOrders, setServerHasPriorOrders] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCartHydrated, setIsCartHydrated] = useState(false);
   const [activeToast, setActiveToast] = useState<CartToastItem | null>(null);
@@ -102,14 +115,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!user || !userCartKey) {
       setItems([]);
       setIsCartHydrated(true);
-      try {
-        const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
-        if (storedCoupon && VALID_COUPONS[storedCoupon]) {
-          setAppliedCoupon(VALID_COUPONS[storedCoupon]);
-        }
-      } catch {
-        // ignore
-      }
       return;
     }
 
@@ -118,10 +123,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const stored = localStorage.getItem(userCartKey);
       if (stored) {
         loadedItems = JSON.parse(stored);
-      }
-      const storedCoupon = localStorage.getItem(COUPON_STORAGE_KEY);
-      if (storedCoupon && VALID_COUPONS[storedCoupon]) {
-        setAppliedCoupon(VALID_COUPONS[storedCoupon]);
       }
     } catch {
       loadedItems = [];
@@ -208,6 +209,50 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  // Check backend order history for signed-in user to enforce First-Time User coupons accurately
+  useEffect(() => {
+    if (!user?.email) {
+      setServerHasPriorOrders(false);
+      return;
+    }
+    let active = true;
+    fetch('/api/coupons/eligibility', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: user.email, phone: user.phone }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.hasPreviousOrders === 'boolean') {
+          setServerHasPriorOrders(data.hasPreviousOrders);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.email, user?.phone]);
+
+  // Keep applied coupon hydrated & synced with latest Admin coupon rules once storefront loads
+  useEffect(() => {
+    if (!isCartHydrated) return;
+    setAppliedCoupon((prev) => {
+      if (prev) {
+        const latest = couponDirectory[prev.code.toUpperCase()];
+        return latest ?? prev;
+      }
+      try {
+        const storedCode = localStorage.getItem(COUPON_STORAGE_KEY);
+        if (storedCode && couponDirectory[storedCode.toUpperCase()]) {
+          return couponDirectory[storedCode.toUpperCase()];
+        }
+      } catch {
+        // ignore
+      }
+      return null;
+    });
+  }, [couponDirectory, isCartHydrated]);
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0);
@@ -422,11 +467,46 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAppliedCoupon(null);
   };
 
-  const isCouponEligible =
-    appliedCoupon !== null && subtotal >= appliedCoupon.minSubtotal;
-  const discountAmount = isCouponEligible
-    ? Math.round((subtotal * appliedCoupon.percentOff) / 100)
-    : 0;
+  const isReturningCustomer = serverHasPriorOrders || userOrders.length > 0;
+
+  const evalItems = React.useMemo(
+    () =>
+      items.map((it) => ({
+        productId: it.product.id,
+        slug: it.product.slug,
+        name: it.product.name,
+        category: it.product.category,
+        unitPrice: it.product.mrp,
+        quantity: it.quantity,
+      })),
+    [items]
+  );
+
+  const evalCatalog = React.useMemo(
+    () =>
+      catalogProducts.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        category: p.category,
+        inStock: p.inStock,
+      })),
+    [catalogProducts]
+  );
+
+  const couponEvaluation = React.useMemo(() => {
+    if (!appliedCoupon) return null;
+    return evaluateCoupon(appliedCoupon, {
+      items: evalItems,
+      catalogProducts: evalCatalog,
+      isReturningCustomer,
+    });
+  }, [appliedCoupon, evalItems, evalCatalog, isReturningCustomer]);
+
+  const couponEligible = Boolean(couponEvaluation?.eligible);
+  const discountAmount = couponEvaluation?.eligible ? couponEvaluation.discountAmount : 0;
+  const couponStatusMessage =
+    couponEvaluation && !couponEvaluation.eligible ? couponEvaluation.reason : null;
   const freeShippingThreshold = settings?.freeShippingAbove || 0;
   const qualifiesForFreeShipping =
     freeShippingThreshold > 0 && subtotal >= freeShippingThreshold;
@@ -450,22 +530,41 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const sampleCodes = Object.keys(couponDirectory).slice(0, 2).join(' or ') || 'DASARA10';
       return { ok: false, message: `Code "${code}" is invalid or inactive. Try ${sampleCodes}.` };
     }
-    if (subtotal < found.minSubtotal) {
-      setAppliedCoupon(found);
+
+    const evaluation = evaluateCoupon(found, {
+      items: evalItems,
+      catalogProducts: evalCatalog,
+      isReturningCustomer,
+    });
+
+    if (evaluation.hardBlock) {
       return {
-        ok: true,
-        message: `${found.code} saved! Add ₹${found.minSubtotal - subtotal} more to unlock ${found.percentOff}% OFF.`,
+        ok: false,
+        message: evaluation.reason || `Coupon "${found.code}" cannot be used on this order.`,
       };
     }
+
     setAppliedCoupon(found);
+    if (!evaluation.eligible) {
+      return {
+        ok: true,
+        message: `${found.code} saved! ${evaluation.reason || ''}`.trim(),
+      };
+    }
+
     return {
       ok: true,
-      message: `${found.code} applied — saving ₹${Math.round((subtotal * found.percentOff) / 100)}!`,
+      message: `${found.code} applied — saving ₹${evaluation.discountAmount} (${evaluation.discountLabel})!`,
     };
   };
 
   const removeCoupon = () => {
     setAppliedCoupon(null);
+    try {
+      localStorage.removeItem(COUPON_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   };
 
   return (
@@ -482,6 +581,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         parcelWeightKg,
         appliedCoupon,
         discountAmount,
+        couponEligible,
+        couponStatusMessage,
         shippingQuote,
         shippingLoading,
         shippingError,

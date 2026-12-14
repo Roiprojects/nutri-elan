@@ -18,6 +18,7 @@ import {
   readFullDatabaseFromPg,
   writeFullDatabaseToPg,
 } from './postgres';
+import { normalizeCoupon } from './coupons';
 
 const KV_STORAGE_KEY = 'nutrielan:backend:db:v1';
 
@@ -367,6 +368,8 @@ export function buildSeedDatabase(): BackendDatabase {
     {
       id: 'cpn-dasara10',
       code: 'DASARA10',
+      couponType: 'all_orders',
+      discountType: 'percent',
       percentOff: 10,
       minSubtotal: 399,
       description: '10% OFF on orders above ₹399',
@@ -377,6 +380,8 @@ export function buildSeedDatabase(): BackendDatabase {
     {
       id: 'cpn-welcome10',
       code: 'WELCOME10',
+      couponType: 'first_time_user',
+      discountType: 'percent',
       percentOff: 10,
       minSubtotal: 399,
       description: '10% OFF first family order above ₹399',
@@ -387,9 +392,12 @@ export function buildSeedDatabase(): BackendDatabase {
     {
       id: 'cpn-family10',
       code: 'FAMILY10',
+      couponType: 'min_quantity',
+      discountType: 'percent',
       percentOff: 10,
       minSubtotal: 399,
-      description: '10% OFF family tiffin box above ₹399',
+      minQuantity: 4,
+      description: '10% OFF family tiffin box (4+ packs above ₹399)',
       active: true,
       usageCount: 9,
       createdAt: nowIso,
@@ -478,6 +486,7 @@ export async function readDatabase(): Promise<BackendDatabase> {
   if (kvCfg) {
     const remote = await kvGet();
     if (remote && Array.isArray(remote.products) && Array.isArray(remote.orders)) {
+      remote.coupons = (remote.coupons || []).map((c) => normalizeCoupon(c));
       globalForDb.__nutriElanDb = remote;
       return remote;
     }
@@ -489,6 +498,9 @@ export async function readDatabase(): Promise<BackendDatabase> {
 
   // 3. Warm in-memory cache
   if (globalForDb.__nutriElanDb) {
+    globalForDb.__nutriElanDb.coupons = (globalForDb.__nutriElanDb.coupons || []).map((c) =>
+      normalizeCoupon(c)
+    );
     return globalForDb.__nutriElanDb;
   }
 
@@ -499,6 +511,7 @@ export async function readDatabase(): Promise<BackendDatabase> {
       const raw = fs.readFileSync(storePath, 'utf8');
       const parsed = JSON.parse(raw) as BackendDatabase;
       if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.orders)) {
+        parsed.coupons = (parsed.coupons || []).map((c) => normalizeCoupon(c));
         globalForDb.__nutriElanDb = parsed;
         return parsed;
       }
