@@ -5,6 +5,7 @@ import { buildDefaultCouponDescription, VALID_COUPON_TYPES } from '../../../../l
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!requireAdmin(req, res)) return;
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
 
   const id = String(req.query.id || '');
   const db = await readDatabase();

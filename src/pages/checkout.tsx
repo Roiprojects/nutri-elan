@@ -7,7 +7,7 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useStorefront } from '../context/StorefrontContext';
-import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
+import { useCart } from '../context/CartContext';
 import { formatCouponDiscountLabel, getCouponTypeMeta } from '../lib/coupons';
 import { OrderReviewCard } from '../components/reviews/OrderReviewCard';
 import { PRODUCTS } from '../data/products';
@@ -229,8 +229,11 @@ export default function CheckoutPage() {
     ? 'Dispatched in 3–4 days · 1–2 days Bengaluru transit'
     : 'Dispatched in 3–4 days · Pan-India via Shiprocket';
 
-  const offerRemaining = Math.max(0, COUPON_MIN_SUBTOTAL - subtotal);
-  const offerProgress = Math.min(100, Math.round((subtotal / COUPON_MIN_SUBTOTAL) * 100));
+  const featuredCoupon = liveCoupons[0] || null;
+  const offerThreshold = featuredCoupon ? featuredCoupon.minSubtotal : 0;
+  const offerRemaining = Math.max(0, offerThreshold - subtotal);
+  const offerProgress =
+    offerThreshold > 0 ? Math.min(100, Math.round((subtotal / offerThreshold) * 100)) : 100;
 
   const quickUpsellProducts = PRODUCTS.filter(
     (p) => !items.some((it) => it.product.id === p.id)
@@ -1398,32 +1401,38 @@ export default function CheckoutPage() {
                     </div>
                   ) : (
                     <>
-                      {/* 10% OFF Reward Progress Meter */}
-                      <div className="rounded-2xl bg-[#F4FAFF] border border-[#DCEEFB] p-3.5 space-y-2">
-                        <div className="flex items-center justify-between text-[11px] font-bold">
-                          {offerRemaining === 0 ? (
-                            <span className="text-[#1E6B47] inline-flex items-center gap-1.5">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9E52]" />
-                              <span>10% OFF Unlocked (Code DASARA10)</span>
-                            </span>
-                          ) : (
-                            <span className="text-[#1E3B5A]">
-                              Add <strong className="text-[#1565C0]">₹{offerRemaining}</strong>{' '}
-                              more for 10% OFF (DASARA10)
-                            </span>
-                          )}
-                          <span className="font-mono text-[#1565C0]">{offerProgress}%</span>
+                      {/* Live Coupon Reward Progress Meter */}
+                      {featuredCoupon && (
+                        <div className="rounded-2xl bg-[#F4FAFF] border border-[#DCEEFB] p-3.5 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-bold">
+                            {offerRemaining === 0 ? (
+                              <span className="text-[#1E6B47] inline-flex items-center gap-1.5">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#2E9E52]" />
+                                <span>
+                                  {formatCouponDiscountLabel(featuredCoupon)} Ready (Code{' '}
+                                  {featuredCoupon.code})
+                                </span>
+                              </span>
+                            ) : (
+                              <span className="text-[#1E3B5A]">
+                                Add <strong className="text-[#1565C0]">₹{offerRemaining}</strong>{' '}
+                                more for {formatCouponDiscountLabel(featuredCoupon)} (
+                                {featuredCoupon.code})
+                              </span>
+                            )}
+                            <span className="font-mono text-[#1565C0]">{offerProgress}%</span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-[#DCEEFB] overflow-hidden">
+                            <motion.div
+                              animate={{ width: `${offerProgress}%` }}
+                              transition={{ duration: 0.4 }}
+                              className={`h-full rounded-full ${
+                                offerRemaining === 0 ? 'bg-[#2E9E52]' : 'bg-[#2B82E5]'
+                              }`}
+                            />
+                          </div>
                         </div>
-                        <div className="h-1.5 rounded-full bg-[#DCEEFB] overflow-hidden">
-                          <motion.div
-                            animate={{ width: `${offerProgress}%` }}
-                            transition={{ duration: 0.4 }}
-                            className={`h-full rounded-full ${
-                              offerRemaining === 0 ? 'bg-[#2E9E52]' : 'bg-[#2B82E5]'
-                            }`}
-                          />
-                        </div>
-                      </div>
+                      )}
 
                       {/* Cart Items with Inline +/- Controls */}
                       <div className="space-y-3 max-h-60 overflow-y-auto divide-y divide-[#EFF6FC] text-xs pr-0.5">

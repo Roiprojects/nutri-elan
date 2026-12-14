@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
-import { useCart, COUPON_MIN_SUBTOTAL } from '../../context/CartContext';
+import { useCart } from '../../context/CartContext';
 import { useStorefront } from '../../context/StorefrontContext';
 import { formatCouponDiscountLabel } from '../../lib/coupons';
 import { PRODUCTS } from '../../data/products';
@@ -23,7 +23,7 @@ import {
 export const CartDrawer: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const { coupons: liveCoupons } = useStorefront();
-  const featuredCoupon = liveCoupons[0];
+  const featuredCoupon = liveCoupons[0] || null;
   const {
     items,
     addToCart,
@@ -47,8 +47,10 @@ export const CartDrawer: React.FC = () => {
   const [couponInput, setCouponInput] = useState('');
   const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const remainingForOffer = Math.max(0, COUPON_MIN_SUBTOTAL - subtotal);
-  const progressPct = Math.min(100, (subtotal / COUPON_MIN_SUBTOTAL) * 100);
+  const offerThreshold = featuredCoupon ? featuredCoupon.minSubtotal : 0;
+  const remainingForOffer = Math.max(0, offerThreshold - subtotal);
+  const progressPct =
+    offerThreshold > 0 ? Math.min(100, (subtotal / offerThreshold) * 100) : 100;
 
   const inCartIds = new Set(items.map((i) => i.product.id));
   const suggestions = PRODUCTS.filter((p) => !inCartIds.has(p.id));
@@ -115,8 +117,8 @@ export const CartDrawer: React.FC = () => {
                 </button>
               </div>
 
-              {/* Animated 10% OFF Offer Progress Bar */}
-              {items.length > 0 && (
+              {/* Animated Live Coupon Offer Progress Bar */}
+              {items.length > 0 && featuredCoupon && (
                 <div
                   className={`px-6 py-3.5 border-b border-[#0C458F]/10 space-y-2 transition-colors ${
                     remainingForOffer === 0 ? 'bg-[#E6F6F0]' : 'bg-[#E3F1FC]/60'
@@ -127,7 +129,8 @@ export const CartDrawer: React.FC = () => {
                       <>
                         <CheckCircle2 className="w-4 h-4 text-[#2E9E52] flex-shrink-0" />
                         <span className="text-[#176440] font-bold">
-                          10% OFF Unlocked! Use code DASARA10
+                          {formatCouponDiscountLabel(featuredCoupon)} Ready! Use code{' '}
+                          {featuredCoupon.code}
                         </span>
                       </>
                     ) : (
@@ -135,7 +138,10 @@ export const CartDrawer: React.FC = () => {
                         <Truck className="w-4 h-4 text-[#0C458F] flex-shrink-0" />
                         <span>
                           Add <strong className="font-mono text-[#0C458F]">₹{remainingForOffer}</strong>{' '}
-                          more for <strong>10% OFF (DASARA10)</strong>
+                          more for{' '}
+                          <strong>
+                            {formatCouponDiscountLabel(featuredCoupon)} ({featuredCoupon.code})
+                          </strong>
                         </span>
                       </>
                     )}
@@ -431,7 +437,11 @@ export const CartDrawer: React.FC = () => {
                                   handleApplyCoupon();
                                 }
                               }}
-                              placeholder="Enter code (DASARA10)"
+                              placeholder={
+                                featuredCoupon
+                                  ? `Enter code (${featuredCoupon.code})`
+                                  : 'Enter coupon code'
+                              }
                               className="flex-1 px-3.5 py-2 rounded-full bg-[#F7FAFE] border border-[#0C458F]/15 text-xs font-mono uppercase text-[#0F223D] focus:outline-none focus:border-[#0C458F]"
                             />
                             <button

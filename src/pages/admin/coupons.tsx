@@ -131,6 +131,12 @@ export default function AdminCouponsPage() {
     setTimeout(() => setToast(null), 3200);
   };
 
+  const notifyStorefrontRefresh = () => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nutrielan:storefront-refresh'));
+    }
+  };
+
   const availableCategories = useMemo(() => {
     const set = new Set<string>(DEFAULT_CATEGORIES);
     for (const p of products) {
@@ -258,10 +264,12 @@ export default function AdminCouponsPage() {
         setCoupons((prev) => prev.map((c) => (c.id === editingId ? data.coupon : c)));
         setEditingId(null);
         setForm(createEmptyCouponForm());
+        notifyStorefrontRefresh();
         showNotice(`Updated coupon ${data.coupon.code}!`);
       } else {
         setCoupons((prev) => [data.coupon, ...prev]);
         setForm(createEmptyCouponForm());
+        notifyStorefrontRefresh();
         showNotice(`Coupon ${data.coupon.code} created & live!`);
       }
     } finally {
@@ -278,6 +286,7 @@ export default function AdminCouponsPage() {
     if (res.ok) {
       const data = await res.json();
       setCoupons((prev) => prev.map((c) => (c.id === cpn.id ? data.coupon : c)));
+      notifyStorefrontRefresh();
       showNotice(`Coupon ${cpn.code} ${data.coupon.active ? 'activated' : 'paused'}.`);
     }
   };
@@ -304,6 +313,7 @@ export default function AdminCouponsPage() {
         cancelEdit();
       }
       setConfirmOpen(false);
+      notifyStorefrontRefresh();
       showNotice(`Coupon ${deleteTarget.code} deleted.`);
     } catch {
       setDeleteError('Network error while deleting coupon. Please try again.');

@@ -8,7 +8,7 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useStorefront } from '../context/StorefrontContext';
-import { useCart, COUPON_MIN_SUBTOTAL } from '../context/CartContext';
+import { useCart } from '../context/CartContext';
 import { formatCouponDiscountLabel, getCouponTypeMeta } from '../lib/coupons';
 import {
   MAX_PACK_QTY,
@@ -35,8 +35,6 @@ import {
   Check,
   MapPin,
 } from 'lucide-react';
-
-const COUPON_THRESHOLD = COUPON_MIN_SUBTOTAL;
 
 export default function CartPage() {
   const router = useRouter();
@@ -102,8 +100,11 @@ export default function CartPage() {
   const firstName = user?.name.trim().split(/\s+/)[0] || '';
   const giftNoteValidation = validateGiftNote(giftNote);
 
-  const remainingForCoupon = Math.max(0, COUPON_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / COUPON_THRESHOLD) * 100));
+  const featuredCoupon = liveCoupons[0] || null;
+  const offerThreshold = featuredCoupon ? featuredCoupon.minSubtotal : 0;
+  const remainingForCoupon = Math.max(0, offerThreshold - subtotal);
+  const progressPct =
+    offerThreshold > 0 ? Math.min(100, Math.round((subtotal / offerThreshold) * 100)) : 100;
 
   const inBagIds = new Set(items.map((i) => i.product.id));
   const recommended = liveProducts.filter((p) => p.inStock && !inBagIds.has(p.id));
@@ -120,15 +121,18 @@ export default function CartPage() {
     if (items.length === 0) {
       return isAuthenticated
         ? `Ready whenever you are, ${firstName}! Tap a 4-pack starter box below or hand-pick your family's favorite zero-maida recipes.`
-        : 'Welcome! Sign in to start packing your family snack box — we save your selections securely and unlock 10% OFF on ₹399+.';
+        : 'Welcome! Sign in to start packing your family snack box — we save your selections securely for quick checkout.';
     }
     if (discountAmount > 0 && shippingQuote) {
       return `Wonderful choices${firstName ? `, ${firstName}` : ''}! You're saving ₹${discountAmount} with ${appliedCoupon?.code}, and Shiprocket delivery to ${shippingQuote.pincode} is ₹${shippingQuote.charge}.`;
     }
-    if (remainingForCoupon === 0) {
-      return `Awesome${firstName ? `, ${firstName}` : ''}! You've qualified for 10% OFF with DASARA10 — enter your 6-digit PIN code on the right to calculate exact Shiprocket delivery charges.`;
+    if (featuredCoupon && remainingForCoupon === 0) {
+      return `Awesome${firstName ? `, ${firstName}` : ''}! Try code ${featuredCoupon.code} (${formatCouponDiscountLabel(featuredCoupon)}) on the right, and enter your 6-digit PIN code for exact Shiprocket delivery charges.`;
     }
-    return `Great start${firstName ? `, ${firstName}` : ''}! Add ₹${remainingForCoupon} more to unlock 10% OFF (DASARA10). Enter your PIN code anytime to see live Shiprocket delivery charges.`;
+    if (featuredCoupon) {
+      return `Great start${firstName ? `, ${firstName}` : ''}! Add ₹${remainingForCoupon} more to unlock ${formatCouponDiscountLabel(featuredCoupon)} (${featuredCoupon.code}). Enter your PIN code anytime to see live Shiprocket delivery charges.`;
+    }
+    return `Great choices${firstName ? `, ${firstName}` : ''}! Enter your 6-digit PIN code on the right to see live Shiprocket delivery charges and dispatch timeline.`;
   })();
 
   const handleQtyChange = (productId: string, productName: string, nextQty: number) => {
@@ -258,20 +262,20 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {items.length > 0 && remainingForCoupon === 0 && !appliedCoupon && (
+                {items.length > 0 && featuredCoupon && remainingForCoupon === 0 && !appliedCoupon && (
                   <button
                     type="button"
-                    onClick={() => handleApplyCoupon('DASARA10')}
+                    onClick={() => handleApplyCoupon(featuredCoupon.code)}
                     className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FEF4DF] hover:bg-[#FDE6B8] border border-[#E8C57B] text-[#0E2A47] text-xs font-extrabold transition-colors self-start sm:self-center"
                   >
                     <Tag className="w-3.5 h-3.5 text-[#9A6310]" />
-                    <span>Apply DASARA10</span>
+                    <span>Apply {featuredCoupon.code}</span>
                   </button>
                 )}
               </div>
 
-              {/* Live 10% OFF Reward + Shiprocket Dispatch Bar */}
-              {items.length > 0 && (
+              {/* Live Coupon Reward + Shiprocket Dispatch Bar */}
+              {items.length > 0 && featuredCoupon && (
                 <div className="pt-1 space-y-2">
                   <div className="relative h-2 w-full rounded-full bg-[#E6F2FC] overflow-hidden">
                     <motion.div
@@ -292,7 +296,10 @@ export default function CartPage() {
                       ) : (
                         <Tag className="w-3 h-3 text-[#1565C0]" />
                       )}
-                      <span>₹399 · 10% OFF (DASARA10)</span>
+                      <span>
+                        {featuredCoupon.minSubtotal > 0 ? `₹${featuredCoupon.minSubtotal} · ` : ''}
+                        {formatCouponDiscountLabel(featuredCoupon)} ({featuredCoupon.code})
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1 font-bold text-[#1565C0]">
                       <Truck className="w-3.5 h-3.5 text-[#1565C0]" />

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../../context/CartContext';
 import { useStorefront } from '../../context/StorefrontContext';
+import { formatCouponDiscountLabel } from '../../lib/coupons';
 import { CheckCircle2, ShoppingBag, X, Truck, Sparkles } from 'lucide-react';
 
 export const CartToast: React.FC = () => {
@@ -12,13 +13,11 @@ export const CartToast: React.FC = () => {
   const freeThreshold = settings.freeShippingAbove > 0 ? settings.freeShippingAbove : 0;
   const featuredCoupon =
     coupons.find((c) => c.active && c.code === settings.announcementPromoCode) ||
-    coupons.find((c) => c.active) || {
-      code: 'DASARA10',
-      percentOff: 10,
-      minSubtotal: 399,
-    };
+    coupons.find((c) => c.active) ||
+    null;
 
-  const targetThreshold = freeThreshold > 0 ? freeThreshold : featuredCoupon.minSubtotal || 399;
+  const targetThreshold =
+    freeThreshold > 0 ? freeThreshold : featuredCoupon ? featuredCoupon.minSubtotal : 0;
   const remaining = Math.max(0, targetThreshold - subtotal);
   const pct = Math.min(100, targetThreshold > 0 ? (subtotal / targetThreshold) * 100 : 100);
 
@@ -87,18 +86,25 @@ export const CartToast: React.FC = () => {
                         <span className="text-[#176440] font-bold">FREE Shipping Unlocked!</span>
                       )}
                     </>
-                  ) : (
+                  ) : featuredCoupon ? (
                     <>
                       <Sparkles className="w-3 h-3 text-[#0C458F] flex-shrink-0" />
                       {remaining > 0 ? (
                         <span>
-                          ₹{remaining} away from {featuredCoupon.percentOff}% OFF ({featuredCoupon.code})
+                          ₹{remaining} away from {formatCouponDiscountLabel(featuredCoupon)} (
+                          {featuredCoupon.code})
                         </span>
                       ) : (
                         <span className="text-[#176440] font-bold">
-                          {featuredCoupon.percentOff}% OFF ready · Code {featuredCoupon.code}
+                          {formatCouponDiscountLabel(featuredCoupon)} ready · Code{' '}
+                          {featuredCoupon.code}
                         </span>
                       )}
+                    </>
+                  ) : (
+                    <>
+                      <Truck className="w-3 h-3 text-[#0C458F] flex-shrink-0" />
+                      <span>Dispatched fresh in {settings.dispatchTimeline || '3–4 days'}</span>
                     </>
                   )}
                 </div>

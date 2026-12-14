@@ -107,9 +107,9 @@ export function validatePassword(raw: string, isSignup = false): FieldValidation
 
 export function validateCouponInput(raw: string): FieldValidation {
   const v = raw.trim().toUpperCase();
-  if (!v) return { valid: false, error: 'Enter a coupon code first (try DASARA10).' };
+  if (!v) return { valid: false, error: 'Enter a coupon code first.' };
   if (!COUPON_REGEX.test(v)) {
-    return { valid: false, error: 'Coupon codes only use letters and numbers (e.g. DASARA10).' };
+    return { valid: false, error: 'Coupon codes only use letters and numbers (3–20 chars).' };
   }
   return { valid: true, error: null };
 }

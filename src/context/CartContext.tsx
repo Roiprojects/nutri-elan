@@ -19,37 +19,6 @@ const CART_STORAGE_PREFIX = 'nutrielan_cart_v2_';
 const COUPON_STORAGE_KEY = 'nutrielan_coupon_v1';
 const PIN_STORAGE_KEY = 'nutrielan_shiprocket_pin_v1';
 
-const VALID_COUPONS: Record<string, AppliedCoupon> = {
-  DASARA10: {
-    code: 'DASARA10',
-    couponType: 'all_orders',
-    discountType: 'percent',
-    percentOff: 10,
-    minSubtotal: 399,
-    description: '10% OFF on orders above ₹399',
-    active: true,
-  },
-  WELCOME10: {
-    code: 'WELCOME10',
-    couponType: 'first_time_user',
-    discountType: 'percent',
-    percentOff: 10,
-    minSubtotal: 399,
-    description: '10% OFF first family order above ₹399',
-    active: true,
-  },
-  FAMILY10: {
-    code: 'FAMILY10',
-    couponType: 'min_quantity',
-    discountType: 'percent',
-    percentOff: 10,
-    minSubtotal: 399,
-    minQuantity: 4,
-    description: '10% OFF family tiffin box (4+ packs above ₹399)',
-    active: true,
-  },
-};
-
 export const COUPON_MIN_SUBTOTAL = 399;
 
 function parsePackWeightGrams(netQty: string): number {
@@ -68,19 +37,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     requireLoginForCart,
     consumePendingCartAction,
   } = useAuth();
-  const { products: liveProducts, coupons: liveCoupons, settings } = useStorefront();
+  const { products: liveProducts, coupons: liveCoupons, settings, synced } = useStorefront();
   const catalogProducts = liveProducts.length > 0 ? liveProducts : PRODUCTS;
 
   const couponDirectory: Record<string, AppliedCoupon> = React.useMemo(() => {
     const map: Record<string, AppliedCoupon> = {};
-    if (liveCoupons.length > 0) {
-      for (const c of liveCoupons) {
-        if (!c.active) continue;
-        map[c.code.toUpperCase()] = couponToApplied(c);
-      }
-      return map;
+    for (const c of liveCoupons) {
+      if (!c.active) continue;
+      map[c.code.toUpperCase()] = couponToApplied(c);
     }
-    return VALID_COUPONS;
+    return map;
   }, [liveCoupons]);
   const [items, setItems] = useState<CartItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<AppliedCoupon | null>(null);
@@ -236,11 +202,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Keep applied coupon hydrated & synced with latest Admin coupon rules once storefront loads
   useEffect(() => {
-    if (!isCartHydrated) return;
+    if (!isCartHydrated || !synced) return;
     setAppliedCoupon((prev) => {
       if (prev) {
         const latest = couponDirectory[prev.code.toUpperCase()];
-        return latest ?? prev;
+        return latest ?? null;
       }
       try {
         const storedCode = localStorage.getItem(COUPON_STORAGE_KEY);
@@ -252,7 +218,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return null;
     });
-  }, [couponDirectory, isCartHydrated]);
+  }, [couponDirectory, isCartHydrated, synced]);
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce((sum, item) => sum + item.product.mrp * item.quantity, 0);
@@ -523,12 +489,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const applyCoupon = (rawCode: string): { ok: boolean; message: string } => {
     const code = rawCode.trim().toUpperCase();
     if (!code) {
-      return { ok: false, message: 'Enter a coupon code (try DASARA10).' };
+      return { ok: false, message: 'Enter a coupon code first.' };
     }
     const found = couponDirectory[code];
     if (!found) {
-      const sampleCodes = Object.keys(couponDirectory).slice(0, 2).join(' or ') || 'DASARA10';
-      return { ok: false, message: `Code "${code}" is invalid or inactive. Try ${sampleCodes}.` };
+      const sampleCodes = Object.keys(couponDirectory).slice(0, 2).join(' or ');
+      return {
+        ok: false,
+        message: sampleCodes
+          ? `Code "${code}" is invalid or inactive. Try ${sampleCodes}.`
+          : `Code "${code}" is invalid or inactive.`,
+      };
     }
 
     const evaluation = evaluateCoupon(found, {

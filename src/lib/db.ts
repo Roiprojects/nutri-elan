@@ -496,15 +496,7 @@ export async function readDatabase(): Promise<BackendDatabase> {
     return seeded;
   }
 
-  // 3. Warm in-memory cache
-  if (globalForDb.__nutriElanDb) {
-    globalForDb.__nutriElanDb.coupons = (globalForDb.__nutriElanDb.coupons || []).map((c) =>
-      normalizeCoupon(c)
-    );
-    return globalForDb.__nutriElanDb;
-  }
-
-  // 4. Local / tmp JSON fallback
+  // 3. Local / tmp JSON file (always check disk before warm RAM so routes sharing /tmp or data/store.json see latest writes)
   const storePath = getLocalStorePath();
   try {
     if (fs.existsSync(storePath)) {
@@ -518,6 +510,14 @@ export async function readDatabase(): Promise<BackendDatabase> {
     }
   } catch {
     // fall through
+  }
+
+  // 4. Warm in-memory cache fallback (if filesystem was unavailable)
+  if (globalForDb.__nutriElanDb) {
+    globalForDb.__nutriElanDb.coupons = (globalForDb.__nutriElanDb.coupons || []).map((c) =>
+      normalizeCoupon(c)
+    );
+    return globalForDb.__nutriElanDb;
   }
 
   const seeded = buildSeedDatabase();

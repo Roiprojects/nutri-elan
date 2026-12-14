@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import { Product } from '../types/product';
 import { StoreCoupon, StoreReview, StoreSettings } from '../types/admin';
 import { PRODUCTS } from '../data/products';
@@ -19,8 +20,8 @@ const DEFAULT_SETTINGS: PublicStoreSettings = {
   businessHours: 'Mon – Sat · 9:30 AM – 6:30 PM IST',
   gstNumber: '',
   announcementVisible: true,
-  announcementText: 'Small-Batch Bengaluru · Dispatched in 3–4 Days · 10% OFF ₹399+ with',
-  announcementPromoCode: 'DASARA10',
+  announcementText: 'Small-Batch Bengaluru · Dispatched in 3–4 Days',
+  announcementPromoCode: '',
   codEnabled: true,
   codExtraFee: 25,
   freeShippingAbove: 0,
@@ -28,99 +29,88 @@ const DEFAULT_SETTINGS: PublicStoreSettings = {
   updatedAt: '',
 };
 
-const DEFAULT_COUPONS: StoreCoupon[] = [
-  {
-    id: 'cp-dasara',
-    code: 'DASARA10',
-    couponType: 'all_orders',
-    discountType: 'percent',
-    percentOff: 10,
-    minSubtotal: 399,
-    description: '10% OFF on orders above ₹399',
-    active: true,
-    usageCount: 0,
-    createdAt: '',
-  },
-  {
-    id: 'cp-welcome',
-    code: 'WELCOME10',
-    couponType: 'first_time_user',
-    discountType: 'percent',
-    percentOff: 10,
-    minSubtotal: 399,
-    description: '10% OFF first family order above ₹399',
-    active: true,
-    usageCount: 0,
-    createdAt: '',
-  },
-  {
-    id: 'cp-family',
-    code: 'FAMILY10',
-    couponType: 'min_quantity',
-    discountType: 'percent',
-    percentOff: 10,
-    minSubtotal: 399,
-    minQuantity: 4,
-    description: '10% OFF family tiffin box (4+ packs above ₹399)',
-    active: true,
-    usageCount: 0,
-    createdAt: '',
-  },
-];
-
 interface StorefrontContextValue {
   products: Product[];
   reviews: StoreReview[];
   coupons: StoreCoupon[];
   settings: PublicStoreSettings;
   synced: boolean;
+  refreshStorefront: () => Promise<void>;
 }
 
 const StorefrontContext = createContext<StorefrontContextValue>({
   products: PRODUCTS,
   reviews: [],
-  coupons: DEFAULT_COUPONS,
+  coupons: [],
   settings: DEFAULT_SETTINGS,
   synced: false,
+  refreshStorefront: async () => {},
 });
 
 export const StorefrontProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const router = useRouter();
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [reviews, setReviews] = useState<StoreReview[]>([]);
-  const [coupons, setCoupons] = useState<StoreCoupon[]>(DEFAULT_COUPONS);
+  const [coupons, setCoupons] = useState<StoreCoupon[]>([]);
   const [settings, setSettings] = useState<PublicStoreSettings>(DEFAULT_SETTINGS);
   const [synced, setSynced] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    fetch('/api/storefront')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
-        }
-        if (Array.isArray(data.reviews)) {
-          setReviews(data.reviews);
-        }
-        if (Array.isArray(data.coupons)) {
-          setCoupons(data.coupons.map((c: StoreCoupon) => normalizeCoupon(c)));
-        }
-        if (data.settings && typeof data.settings === 'object') {
-          setSettings((prev) => ({ ...prev, ...data.settings }));
-        }
-        setSynced(true);
-      })
-      .catch(() => {
-        // Gracefully retain static fallback data if offline
-      });
-    return () => {
-      active = false;
-    };
+  const refreshStorefront = useCallback(async () => {
+    try {
+      const res = await fetch('/api/storefront', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data) return;
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        setProducts(data.products);
+      }
+      if (Array.isArray(data.reviews)) {
+        setReviews(data.reviews);
+      }
+      if (Array.isArray(data.coupons)) {
+        setCoupons(data.coupons.map((c: StoreCoupon) => normalizeCoupon(c)));
+      }
+      if (data.settings && typeof data.settings === 'object') {
+        setSettings((prev) => ({ ...prev, ...data.settings }));
+      }
+      setSynced(true);
+    } catch {
+      // Gracefully retain last known data if offline
+    }
   }, []);
 
+  // Fetch on mount and whenever navigating between pages (e.g. Admin -> Cart/Checkout)
+  useEffect(() => {
+    refreshStorefront();
+  }, [refreshStorefront, router.asPath]);
+
+  // Re-sync live Admin changes when returning to tab or receiving in-app refresh event
+  useEffect(() => {
+    const onFocus = () => {
+      refreshStorefront();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshStorefront();
+      }
+    };
+    const onCustomRefresh = () => {
+      refreshStorefront();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('nutrielan:storefront-refresh', onCustomRefresh);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('nutrielan:storefront-refresh', onCustomRefresh);
+    };
+  }, [refreshStorefront]);
+
   return (
-    <StorefrontContext.Provider value={{ products, reviews, coupons, settings, synced }}>
+    <StorefrontContext.Provider
+      value={{ products, reviews, coupons, settings, synced, refreshStorefront }}
+    >
       {children}
     </StorefrontContext.Provider>
   );
