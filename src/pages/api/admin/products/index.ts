@@ -22,13 +22,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method === 'POST') {
     try {
       const body = req.body || {};
+      const parseNum = (val: unknown, fallback = 0): number => {
+        if (val === undefined || val === null || String(val).trim() === '') return fallback;
+        const n = Number(val);
+        return Number.isFinite(n) ? Math.max(0, n) : fallback;
+      };
+
       const name = String(body.name || '').trim();
-      const category = String(body.category || 'Porridge & Health Mix').trim();
-      const netQty = String(body.netQty || '100 g').trim();
-      const mrp = Math.max(1, Math.round(Number(body.mrp) || 0));
-      const stockUnits = Math.max(0, Math.round(Number(body.stockUnits) || 100));
-      const lowStockThreshold = Math.max(5, Math.round(Number(body.lowStockThreshold) || 30));
-      const batchNo = String(body.batchNo || `NE-${Date.now().toString().slice(-6)}`).trim();
+      const category = String(body.category || '').trim() || 'Health Drink Mix';
+      const netQty = String(body.netQty || '').trim();
+      const mrp = Math.max(0, Math.round(parseNum(body.mrp, 0)));
+      const stockUnits = Math.round(parseNum(body.stockUnits, 0));
+      const lowStockThreshold = Math.max(5, Math.round(parseNum(body.lowStockThreshold, 20)));
+      const batchNo = String(body.batchNo || '').trim() || `NE-${Date.now().toString().slice(-6)}`;
       const shortDescription = String(body.shortDescription || '').trim();
       const rawIngredientsText = String(body.rawIngredientsText || '').trim();
       const tagline = String(
@@ -37,6 +43,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       if (name.length < 2 || mrp <= 0) {
         return res.status(400).json({ error: 'Product name and valid MRP (₹) are required.' });
+      }
+
+      const primaryImg = String(body.primaryImage || '').trim();
+      if (!primaryImg) {
+        return res.status(400).json({ error: 'Please upload a front pack photo for this product.' });
       }
 
       const db = await readDatabase();
@@ -50,7 +61,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .split(',')
             .map((s) => s.trim().toLowerCase())
             .filter(Boolean)
-        : ['sprouted ragi', 'ancient millets', 'roasted nuts', 'natural sweeteners'];
+        : [];
 
       const rawPrep = Array.isArray(body.preparation)
         ? body.preparation.map((s: unknown) => String(s || '').trim()).filter(Boolean)
@@ -61,8 +72,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             .filter(Boolean)
         : [];
 
-      const primaryImg =
-        String(body.primaryImage || '').trim() || '/products/studio/nutri-ragi-mix-hero.webp';
       const backImg = String(body.backImage || '').trim();
       const galleryImages = Array.isArray(body.galleryImages) && body.galleryImages.length > 0
         ? body.galleryImages.map((u: unknown) => String(u || '').trim()).filter(Boolean)
@@ -73,7 +82,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const mfdDate =
         typeof body.mfdDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.mfdDate.trim())
           ? body.mfdDate.trim()
-          : new Date().toISOString().slice(0, 10);
+          : undefined;
       const expiryDate =
         typeof body.expiryDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.expiryDate.trim())
           ? body.expiryDate.trim()
@@ -101,9 +110,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         marketingBy: `${db.settings.companyName.toUpperCase()}, ${db.settings.streetAddress}`,
         customerCare: db.settings.supportPhone,
         ingredients: ingList,
-        rawIngredientsText:
-          rawIngredientsText ||
-          'Sprouted Ragi, Ancient Millets, Roasted Nuts, Seeds & Natural Spices.',
+        rawIngredientsText,
         allergens: body.allergens
           ? Array.isArray(body.allergens)
             ? body.allergens.map((a: unknown) => String(a || '').trim()).filter(Boolean)
@@ -120,17 +127,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         preparation: rawPrep.length > 0 ? rawPrep : undefined,
         nutrition: {
           servingSize: '100 g',
-          energyKcal: Number(body.energyKcal) || 375,
-          proteinG: Number(body.proteinG) || 11.0,
-          carbsG: Number(body.carbsG) || 68.0,
-          totalSugarsG: Number(body.totalSugarsG) || 2.0,
-          addedSugarsG: Number(body.addedSugarsG) || 0.0,
-          dietaryFibreG: Number(body.dietaryFibreG) || 7.2,
-          totalFatG: Number(body.totalFatG) || 5.5,
-          saturatedFatG: 1.1,
-          transFatG: 0.0,
-          cholesterolMg: 0.0,
-          sodiumMg: 15.0,
+          energyKcal: parseNum(body.energyKcal, 0),
+          proteinG: parseNum(body.proteinG, 0),
+          carbsG: parseNum(body.carbsG, 0),
+          totalSugarsG: parseNum(body.totalSugarsG, 0),
+          addedSugarsG: parseNum(body.addedSugarsG, 0),
+          dietaryFibreG: parseNum(body.dietaryFibreG, 0),
+          totalFatG: parseNum(body.totalFatG, 0),
+          saturatedFatG: parseNum(body.saturatedFatG, 0),
+          transFatG: parseNum(body.transFatG, 0),
+          cholesterolMg: parseNum(body.cholesterolMg, 0),
+          sodiumMg: parseNum(body.sodiumMg, 0),
         },
         primaryImage: primaryImg,
         galleryImages,

@@ -31,10 +31,27 @@ function getDaysUntil(dateStr?: string): number | null {
   return Math.ceil((ms - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
-function defaultExpirySixMonths(): string {
-  const d = new Date();
-  d.setMonth(d.getMonth() + 6);
-  return d.toISOString().slice(0, 10);
+function createEmptyProductForm() {
+  return {
+    name: '',
+    category: '',
+    netQty: '',
+    mrp: '',
+    stockUnits: '',
+    lowStockThreshold: '',
+    batchNo: '',
+    mfdDate: '',
+    expiryDate: '',
+    shortDescription: '',
+    rawIngredientsText: '',
+    preparationText: '',
+    primaryImage: '',
+    backImage: '',
+    energyKcal: '',
+    proteinG: '',
+    dietaryFibreG: '',
+    carbsG: '',
+  };
 }
 
 interface EditProductDraft extends ManagedProduct {
@@ -50,27 +67,7 @@ export default function AdminInventoryPage() {
   const [editing, setEditing] = useState<EditProductDraft | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  const [newForm, setNewForm] = useState({
-    name: '',
-    category: 'Health Drink Mix',
-    netQty: '200 g',
-    mrp: '195',
-    stockUnits: '120',
-    lowStockThreshold: '35',
-    batchNo: `NE-${new Date().toISOString().slice(2, 7).replace('-', '')}-05`,
-    mfdDate: new Date().toISOString().slice(0, 10),
-    expiryDate: defaultExpirySixMonths(),
-    shortDescription: '',
-    rawIngredientsText: '',
-    preparationText:
-      'Mix 2 tbsp (25g) in 200 ml warm milk or water.\nStir gently until smooth and lump-free.\nServe warm or chilled as a nourishing daily health drink.',
-    primaryImage: '/products/studio/nutri-ragi-mix-hero.webp',
-    backImage: '',
-    energyKcal: '375',
-    proteinG: '11.5',
-    dietaryFibreG: '7.4',
-    carbsG: '68.0',
-  });
+  const [newForm, setNewForm] = useState(createEmptyProductForm);
 
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -103,11 +100,17 @@ export default function AdminInventoryPage() {
     return () => window.removeEventListener('nutrielan:inventory-updated', onExternalUpdate);
   }, [fetchProducts]);
 
+  const openAddModal = useCallback(() => {
+    setNewForm(createEmptyProductForm());
+    setModalError(null);
+    setShowAddModal(true);
+  }, []);
+
   useEffect(() => {
     if (router.query.new === '1') {
-      setShowAddModal(true);
+      openAddModal();
     }
-  }, [router.query.new]);
+  }, [router.query.new, openAddModal]);
 
   const notifyBellRefresh = () => {
     if (typeof window !== 'undefined') {
@@ -262,8 +265,14 @@ export default function AdminInventoryPage() {
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!newForm.primaryImage) {
+      setModalError('Please upload a Front Pack Photo before publishing.');
+      return;
+    }
     setSubmitting(true);
     setModalError(null);
+    const parseOptionalNumber = (val: string) =>
+      val.trim() === '' ? undefined : Number(val);
     try {
       const res = await fetch('/api/admin/products', {
         method: 'POST',
@@ -273,8 +282,8 @@ export default function AdminInventoryPage() {
           category: newForm.category,
           netQty: newForm.netQty,
           mrp: Number(newForm.mrp),
-          stockUnits: Number(newForm.stockUnits),
-          lowStockThreshold: Number(newForm.lowStockThreshold) || 35,
+          stockUnits: newForm.stockUnits.trim() === '' ? 0 : Number(newForm.stockUnits),
+          lowStockThreshold: parseOptionalNumber(newForm.lowStockThreshold),
           batchNo: newForm.batchNo,
           mfdDate: newForm.mfdDate,
           expiryDate: newForm.expiryDate,
@@ -283,10 +292,10 @@ export default function AdminInventoryPage() {
           preparationText: newForm.preparationText,
           primaryImage: newForm.primaryImage,
           backImage: newForm.backImage,
-          energyKcal: Number(newForm.energyKcal) || 375,
-          proteinG: Number(newForm.proteinG) || 11.5,
-          dietaryFibreG: Number(newForm.dietaryFibreG) || 7.4,
-          carbsG: Number(newForm.carbsG) || 68.0,
+          energyKcal: parseOptionalNumber(newForm.energyKcal),
+          proteinG: parseOptionalNumber(newForm.proteinG),
+          dietaryFibreG: parseOptionalNumber(newForm.dietaryFibreG),
+          carbsG: parseOptionalNumber(newForm.carbsG),
         }),
       });
       const data = await res.json();
@@ -297,27 +306,7 @@ export default function AdminInventoryPage() {
       setProducts((prev) => [...prev, data.product]);
       setShowAddModal(false);
       notifyBellRefresh();
-      setNewForm({
-        name: '',
-        category: 'Health Drink Mix',
-        netQty: '200 g',
-        mrp: '195',
-        stockUnits: '120',
-        lowStockThreshold: '35',
-        batchNo: `NE-${new Date().toISOString().slice(2, 7).replace('-', '')}-0${products.length + 2}`,
-        mfdDate: new Date().toISOString().slice(0, 10),
-        expiryDate: defaultExpirySixMonths(),
-        shortDescription: '',
-        rawIngredientsText: '',
-        preparationText:
-          'Mix 2 tbsp (25g) in 200 ml warm milk or water.\nStir gently until smooth and lump-free.\nServe warm or chilled as a nourishing daily health drink.',
-        primaryImage: '/products/studio/nutri-ragi-mix-hero.webp',
-        backImage: '',
-        energyKcal: '375',
-        proteinG: '11.5',
-        dietaryFibreG: '7.4',
-        carbsG: '68.0',
-      });
+      setNewForm(createEmptyProductForm());
       showNotice(`Added "${data.product.name}" to your live Nutri Elan Foods catalog!`);
     } finally {
       setSubmitting(false);
@@ -368,10 +357,7 @@ export default function AdminInventoryPage() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setModalError(null);
-              setShowAddModal(true);
-            }}
+            onClick={openAddModal}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white text-xs font-bold shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -557,7 +543,8 @@ export default function AdminInventoryPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <span className="text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-[#1565C0] block">
-                        {prod.category} · {prod.netQty}
+                        {prod.category}
+                        {prod.netQty ? ` · ${prod.netQty}` : ''}
                       </span>
                       <h2 className="font-sans text-base font-extrabold text-[#0E2A47] truncate">
                         {prod.name}
@@ -700,6 +687,7 @@ export default function AdminInventoryPage() {
           onClick={() => setShowAddModal(false)}
         >
           <form
+            autoComplete="off"
             onSubmit={handleCreateProduct}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-2xl bg-white rounded-3xl border border-[#CBE4FC] shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] overflow-y-auto"
@@ -725,21 +713,31 @@ export default function AdminInventoryPage() {
             {/* Product Pack Photo Uploads */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-[#F7FBFF] border border-[#DCEEFB] flex items-center gap-3">
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#CBE4FC] flex-shrink-0">
-                  <Image
-                    src={newForm.primaryImage}
-                    alt="Front pack preview"
-                    fill
-                    unoptimized={newForm.primaryImage.startsWith('data:')}
-                    sizes="64px"
-                    className="object-cover"
-                  />
+                <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-[#CBE4FC] flex-shrink-0 flex items-center justify-center text-[#8CA3BA]">
+                  {newForm.primaryImage ? (
+                    <Image
+                      src={newForm.primaryImage}
+                      alt="Front pack preview"
+                      fill
+                      unoptimized={newForm.primaryImage.startsWith('data:')}
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-6 h-6" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <span className="block font-bold text-[#0E2A47]">Front Pack Photo</span>
+                  <span className="block font-bold text-[#0E2A47]">Front Pack Photo *</span>
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1565C0] hover:bg-[#0C458F] text-white font-bold cursor-pointer">
                     <Upload className="w-3 h-3" />
-                    <span>{uploadingSlot === 'new-front' ? 'Optimizing...' : 'Upload Photo'}</span>
+                    <span>
+                      {uploadingSlot === 'new-front'
+                        ? 'Optimizing...'
+                        : newForm.primaryImage
+                        ? 'Replace Photo'
+                        : 'Upload Photo'}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
@@ -747,9 +745,10 @@ export default function AdminInventoryPage() {
                       onChange={(e) => {
                         const f = e.target.files?.[0];
                         if (f) {
-                          uploadProductImage(f, 'new-front', (url) =>
-                            setNewForm((prev) => ({ ...prev, primaryImage: url }))
-                          );
+                          uploadProductImage(f, 'new-front', (url) => {
+                            setNewForm((prev) => ({ ...prev, primaryImage: url }));
+                            setModalError(null);
+                          });
                         }
                       }}
                     />
@@ -806,19 +805,25 @@ export default function AdminInventoryPage() {
                   value={newForm.name}
                   onChange={(e) => setNewForm({ ...newForm, name: e.target.value })}
                   placeholder="e.g. Sprouted Ragi Malt Health Drink Mix"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] placeholder:text-[#8CA3BA]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-[#0E2A47] mb-1">Category</label>
+                <label className="block font-bold text-[#0E2A47] mb-1">Category *</label>
                 <select
+                  required
                   value={newForm.category}
                   onChange={(e) => setNewForm({ ...newForm, category: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-semibold"
+                  className={`w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-semibold ${
+                    newForm.category ? 'text-[#0E2A47]' : 'text-[#8CA3BA]'
+                  }`}
                 >
+                  <option value="" disabled>
+                    Select category...
+                  </option>
                   {CATEGORY_PRESETS.map((c) => (
-                    <option key={c} value={c}>
+                    <option key={c} value={c} className="text-[#0E2A47]">
                       {c}
                     </option>
                   ))}
@@ -831,8 +836,8 @@ export default function AdminInventoryPage() {
                   type="text"
                   value={newForm.netQty}
                   onChange={(e) => setNewForm({ ...newForm, netQty: e.target.value })}
-                  placeholder="200 g"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  placeholder="e.g. 200 g"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] placeholder:text-[#8CA3BA]"
                 />
               </div>
 
@@ -844,7 +849,8 @@ export default function AdminInventoryPage() {
                   min={1}
                   value={newForm.mrp}
                   onChange={(e) => setNewForm({ ...newForm, mrp: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                  placeholder="e.g. 195"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold placeholder:font-normal placeholder:text-[#8CA3BA]"
                 />
               </div>
 
@@ -858,8 +864,8 @@ export default function AdminInventoryPage() {
                     min={0}
                     value={newForm.stockUnits}
                     onChange={(e) => setNewForm({ ...newForm, stockUnits: e.target.value })}
-                    placeholder="Stock"
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold"
+                    placeholder="Opening stock"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono font-bold placeholder:font-normal placeholder:text-[#8CA3BA]"
                   />
                   <input
                     type="number"
@@ -867,7 +873,7 @@ export default function AdminInventoryPage() {
                     value={newForm.lowStockThreshold}
                     onChange={(e) => setNewForm({ ...newForm, lowStockThreshold: e.target.value })}
                     placeholder="Alert min"
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono placeholder:text-[#8CA3BA]"
                   />
                 </div>
               </div>
@@ -878,7 +884,8 @@ export default function AdminInventoryPage() {
                   type="text"
                   value={newForm.batchNo}
                   onChange={(e) => setNewForm({ ...newForm, batchNo: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                  placeholder="e.g. NE-2612-01"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono placeholder:text-[#8CA3BA]"
                 />
               </div>
 
@@ -910,7 +917,7 @@ export default function AdminInventoryPage() {
                   value={newForm.shortDescription}
                   onChange={(e) => setNewForm({ ...newForm, shortDescription: e.target.value })}
                   placeholder="Nourishing powder-based health drink mix made with sprouted ragi, roasted almonds & cardamom..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] placeholder:text-[#8CA3BA]"
                 />
               </div>
 
@@ -923,19 +930,20 @@ export default function AdminInventoryPage() {
                   value={newForm.rawIngredientsText}
                   onChange={(e) => setNewForm({ ...newForm, rawIngredientsText: e.target.value })}
                   placeholder="Sprouted Ragi, Roasted Almonds, Cashews, Cardamom, Natural Jaggery..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] placeholder:text-[#8CA3BA]"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block font-bold text-[#0E2A47] mb-1">
-                  Preparation Steps (1 step per line — great for powder health drink mixes)
+                  Preparation Steps (1 step per line — optional)
                 </label>
                 <textarea
                   rows={3}
                   value={newForm.preparationText}
                   onChange={(e) => setNewForm({ ...newForm, preparationText: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC]"
+                  placeholder={'e.g.\nMix 2 tbsp (25g) in 200 ml warm milk or water.\nStir gently until smooth and serve.'}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] placeholder:text-[#8CA3BA]"
                 />
               </div>
 
@@ -947,9 +955,11 @@ export default function AdminInventoryPage() {
                   <input
                     type="number"
                     step="0.1"
+                    min={0}
                     value={newForm.energyKcal}
                     onChange={(e) => setNewForm({ ...newForm, energyKcal: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                    placeholder="e.g. 375"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono placeholder:text-[#8CA3BA]"
                   />
                 </div>
                 <div>
@@ -959,9 +969,11 @@ export default function AdminInventoryPage() {
                   <input
                     type="number"
                     step="0.1"
+                    min={0}
                     value={newForm.proteinG}
                     onChange={(e) => setNewForm({ ...newForm, proteinG: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                    placeholder="e.g. 11.5"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono placeholder:text-[#8CA3BA]"
                   />
                 </div>
                 <div>
@@ -971,9 +983,11 @@ export default function AdminInventoryPage() {
                   <input
                     type="number"
                     step="0.1"
+                    min={0}
                     value={newForm.dietaryFibreG}
                     onChange={(e) => setNewForm({ ...newForm, dietaryFibreG: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                    placeholder="e.g. 7.4"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono placeholder:text-[#8CA3BA]"
                   />
                 </div>
                 <div>
@@ -983,9 +997,11 @@ export default function AdminInventoryPage() {
                   <input
                     type="number"
                     step="0.1"
+                    min={0}
                     value={newForm.carbsG}
                     onChange={(e) => setNewForm({ ...newForm, carbsG: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono"
+                    placeholder="e.g. 68.0"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F7FBFF] border border-[#CBE4FC] font-mono placeholder:text-[#8CA3BA]"
                   />
                 </div>
               </div>
